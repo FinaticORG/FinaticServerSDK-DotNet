@@ -1,0 +1,17 @@
+generatorName: csharp
+library: generichost
+inputSpec: /work/spec/curated/server.json
+outputDir: /work
+gitHost: github.com
+gitUserId: FinaticORG
+gitRepoId: FinaticServerSDK-DotNet
+additionalProperties:
+  packageName: Finatic.Server
+  packageVersion: 0.1.0
+  targetFramework: net8.0
+  nullableReferenceTypes: true
+  hideGenerationTimestamp: true
+  disallowAdditionalPropertiesIfNotPresent: false
+  packageCompany: Finatic
+  packageAuthors: Finatic
+  packageGuid: '{A2207301-55A4-4361-A1F9-EF78783CCB0F}'

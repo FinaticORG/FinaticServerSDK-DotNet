@@ -1,0 +1,189 @@
+# Finatic Server SDK (.NET)
+
+.NET SDK for embedding Finatic in **your backend**. Keep the company API key
+on the server. Mint a 90-second one-time token for a Client SDK (browser or
+mobile), or start a session and redirect to Connect.
+
+## Install
+
+```bash
+dotnet add package Finatic.Server
+```
+
+Targets .NET 8 (`net8.0`). Until the package is on nuget.org, download the
+`.nupkg` from the GitHub release and add it from a local feed.
+
+## Quick start
+
+```csharp
+using Finatic.Server;
+using Finatic.Server.Model;
+
+using var client = new FinaticServerClient(
+    Environment.GetEnvironmentVariable("FINATIC_API_KEY")!,
+    new FinaticClientOptions { Environment = FinaticEnvironment.Sandbox });
+
+// Client SDK (browser/mobile): 90-second token. Never send the API key to a device.
+var token = await client.GetTokenAsync();
+
+// Redirect flow: start a session first (GetPortalUrlAsync requires it).
+await client.StartSessionAsync();
+var portalUrl = await client.GetPortalUrlAsync(new PortalOptions { Mode = "dark" });
+
+// After account.grant.created, start a session for that portal user, then read.
+var session = await client.StartSessionAsync("user-from-connect-onSuccess");
+if (!session.Authenticated) throw new InvalidOperationException($"session is {session.Status}");
+var accounts = (await client.Accounts.ListAccountsAsync()).Ok()?.Success?.Data;
+await foreach (var position in client.IteratePositionsAsync(accountId))
+{
+    Console.WriteLine(position.SecurityId);
+}
+```
+
+Runnable versions: [`examples/Quickstart`](examples/Quickstart/Program.cs) and
+[`examples/Webhook`](examples/Webhook/Program.cs) (ASP.NET Core minimal API).
+
+`Environment = FinaticEnvironment.Sandbox` selects Finatic synthetic data
+(`fntc_sandbox_` keys). Broker paper/sim accounts stay `Live`.
+
+## Auth model
+
+| Credential | Where it lives | Used for |
+|------------|----------------|----------|
+| Company API key (`x-api-key`) | Your backend only | `GetTokenAsync`, `StartSessionAsync`, company session routes (`client.Sessions`) |
+| One-time token | Handed to a Client SDK, 90-second TTL | `POST /api/v1/session/start` |
+| Session id (`x-session-id`) | Held by the client after `StartSessionAsync` | Account-scoped reads and orders |
+
+`StartSessionAsync` reports `Authenticated` separately from success: account
+reads need an `Active` session that carries the server-authoritative user id.
+The result also exposes `Status`, `ProvidedUserIdRejected` and
+`PortalConnectionManagementPending`.
+
+Every generated operation is available on the client: `client.Accounts`,
+`client.AccountGrants`, `client.Session`, `client.Sessions`,
+`client.Integrations`, `client.UserLifecycle`, `client.Webhooks`. They
+authenticate with the client's API key and current session automatically. One
+client holds one session at a time; use one client per end-user session (or
+`SetSession(id)` to switch). Order commands take an `Idempotency-Key`; set one
+so the call is safe to retry. Generated calls return the raw response
+(`IsOk`, `Ok()`, `StatusCode`, `RawContent`) rather than throwing.
+
+## Embed Connect
+
+Connect is the hosted flow at `finatic.dev/connect`. `GetPortalUrlAsync`
+returns the URL for the current session; `PortalOptions` sets
+`Theme`/`CustomTheme`, `Brokers`, `Kind` (`broker`/`exchange`),
+`AssetClasses`, `Capabilities`, `Stage`, `Email` and `Mode`. Treat the full URL
+as secret. Wait for the `account.grant.created` webhook (or poll accounts on an
+active session) before account-scoped reads.
+
+## Verify webhook deliveries
+
+Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
+`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
+your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
+it). `FinaticWebhooks.Verify` checks it in constant time
+(`CryptographicOperations.FixedTimeEquals`), checks the signed `createdAt`
+against a replay window (default 300 seconds), and returns the decoded event:
+
+```csharp
+using var buffer = new MemoryStream();
+await request.Body.CopyToAsync(buffer); // raw bytes, before any JSON parsing
+try
+{
+    var ev = FinaticWebhooks.Verify(buffer.ToArray(),
+        request.Headers.Select(h => new KeyValuePair<string, IEnumerable<string>>(h.Key, h.Value.Select(v => v ?? ""))),
+        Environment.GetEnvironmentVariable("FINATIC_WEBHOOK_SECRET")!);
+    if (AlreadyProcessed(ev.EventId)) return Results.Ok();
+    Console.WriteLine($"{ev.EventType} {ev.EventId}");
+}
+catch (WebhookVerificationException e)
+{
+    return Results.BadRequest(e.Reason); // e.g. signature_mismatch
+}
+```
+
+- Pass the raw body (`byte[]` or the exact `string`), never a re-serialized
+  object: re-serializing cannot reproduce the signed bytes. Header names are
+  matched case-insensitively; a `Dictionary<string, string>` overload exists.
+- **Deduplicate on `EventId`.** Delivery is at-least-once: retries and
+  redeliveries send the same `eventId` and `createdAt`.
+- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
+  window is measured from the signed body's `createdAt`. Pass
+  `tolerance: TimeSpan.Zero` for a manual redelivery of an old event and rely
+  on `EventId` deduplication.
+- Failure reasons (`WebhookVerificationException.Reason`) are stable:
+  `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
+  `invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
+- An `eventType` newer than this SDK is accepted (`ev.IsKnownEventType` is
+  then false); unknown top-level fields are kept in `AdditionalProperties`.
+  Grouped-sync events (`account.orders.updated`,
+  `account.transactions.updated`) carry the decoded `FDXSyncSummaryData` in
+  `ev.SyncSummary`; `FinaticWebhooks.DecodeGroupedSync` decodes an
+  already-parsed payload.
+
+The tests verify deliveries signed by the Finatic webhook sender
+(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
+Node SDKs).
+
+## Errors and retries
+
+The helper methods throw `FinaticApiException` (`StatusCode`, `Code`,
+`TraceId`, `RawContent`) for non-success statuses and error envelopes.
+
+Requests are retried on 429/502/503/504 and connection errors
+(`HttpRequestException`, HttpClient timeouts): GET/HEAD/OPTIONS always, writes
+only when they carry an `Idempotency-Key`. Writes without one are never
+retried. Backoff is exponential with full jitter (0.5 s base, 8 s cap) and
+`Retry-After` is honored up to 60 seconds; a longer `Retry-After` returns the
+response. Configure with `FinaticClientOptions.MaxRetries` or
+`FINATIC_MAX_RETRIES` (default 3; `0` disables). The policy lives in
+`FinaticRetryHandler`, a `DelegatingHandler` you can reuse; your own
+`PrimaryHandler` is wrapped, not replaced.
+
+## Pagination
+
+```csharp
+await foreach (var order in client.IterateOrdersAsync(accountId))
+{
+    Console.WriteLine(order.OrderId);
+}
+```
+
+`IterateOrdersAsync`, `IteratePositionsAsync`, `IterateBalancesAsync`,
+`IterateTransactionsAsync` and `IterateAccountResourceAsync` follow
+`meta.next_page_token`; `IterateOrderFillsAsync` follows `meta.next_offset`.
+Iteration stops on a repeated token or a non-advancing offset, and an API
+error throws `FinaticApiException`.
+
+## SDK identification
+
+Each request sends `X-Finatic-SDK: Finatic.Server/<version>` so Finatic can
+tell which SDK versions are in use. It carries no user data.
+
+## Package layout
+
+| Path | Role |
+|------|------|
+| `src/Finatic.Server/Helpers/` | Hand-written client, retry handler, iterators, webhook verification (`*.g.cs` there are generated from the spec by scripts) |
+| `src/Finatic.Server/{Api,Client,Model,Extensions}/` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `generichost`) |
+| `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
+| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+
+## Common commands
+
+| Task | Command |
+|------|---------|
+| Test | `dotnet test tests/Finatic.Server.Tests` |
+| Regenerate | `scripts/generate.sh` (needs Docker) |
+| Drift check | `scripts/check_drift.sh` |
+| Smoke vs mock | `mock/run.sh server && dotnet run --project examples/Smoke` |
+
+## Documentation
+
+- Quick start: https://finatic.dev/docs/quick-start/quick-start
+- Embed Connect: https://finatic.dev/docs/quick-start/account-grants
+- API reference: https://finatic.dev/docs/api-reference
+- OpenAPI: https://finatic.dev/openapi.json
+- Python SDK: https://github.com/FinaticORG/FinaticServerSDK-Python
+- Node SDK: https://github.com/FinaticORG/FinaticServerSDK-Node

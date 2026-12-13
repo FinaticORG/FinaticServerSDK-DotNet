@@ -1,0 +1,143 @@
+using Xunit;
+
+namespace Finatic.Server.Tests;
+
+public class PaginationTests
+{
+    private static readonly string Base = $"/api/v1/accounts/{ClientTests.Account}";
+
+    private static object Order(string id) => new { orderId = id, accountId = ClientTests.Account.ToString(), status = "filled" };
+
+    private static object Fill(string id) => new
+    {
+        fillId = id, orderId = "ord_1", securityId = "AAPL", securityIdType = "ticker", assetType = "equity",
+        side = "buy", quantity = "1", price = "10", executedAt = "2026-12-12T15:00:00Z",
+    };
+
+    private static FinaticServerClient Client(Dictionary<string, FakeHttp.Route> routes)
+    {
+        var client = ClientTests.Client(new FakeHttp(routes));
+        client.SetSession("sess_1");
+        return client;
+    }
+
+    [Fact]
+    public async Task OrdersFollowPageToken()
+    {
+        var tokens = new List<string>();
+        using var client = Client(new()
+        {
+            [$"GET {Base}/orders"] = (r, _) =>
+            {
+                var token = FakeHttp.Query(r).GetValueOrDefault("pageToken", "");
+                tokens.Add(token);
+                return token switch
+                {
+                    "" => (200, FakeHttp.Envelope(new[] { Order("o1"), Order("o2") }, new { has_more = true, next_page_token = "p2" })),
+                    "p2" => (200, FakeHttp.Envelope(new[] { Order("o3") }, new { has_more = false })),
+                    _ => (500, "{}"),
+                };
+            },
+        });
+        var ids = new List<string>();
+        await foreach (var order in client.IterateOrdersAsync(ClientTests.Account, 2)) ids.Add(order.OrderId);
+        Assert.Equal(new[] { "o1", "o2", "o3" }, ids);
+        Assert.Equal(new[] { "", "p2" }, tokens);
+    }
+
+    [Fact]
+    public async Task StopsOnRepeatedToken()
+    {
+        var calls = 0;
+        using var client = Client(new()
+        {
+            [$"GET {Base}/transactions"] = (_, _) =>
+            {
+                calls++;
+                return (200, FakeHttp.Envelope(new[] { new { id = "t" } }, new { has_more = true, next_page_token = "same" }));
+            },
+        });
+        var n = 0;
+        await foreach (var _ in client.IterateTransactionsAsync(ClientTests.Account)) n++;
+        Assert.Equal(2, calls);
+        Assert.Equal(2, n);
+    }
+
+    [Fact]
+    public async Task FillsFollowOffset()
+    {
+        var offsets = new List<string>();
+        using var client = Client(new()
+        {
+            [$"GET {Base}/orders/ord_1/fills"] = (r, _) =>
+            {
+                var offset = FakeHttp.Query(r).GetValueOrDefault("offset", "");
+                offsets.Add(offset);
+                return offset is "" or "0"
+                    ? (200, FakeHttp.Envelope(new[] { Fill("f1"), Fill("f2") }, new { has_more = true, next_offset = 2 }))
+                    : (200, FakeHttp.Envelope(new[] { Fill("f3") }, new { has_more = false }));
+            },
+        });
+        var n = 0;
+        await foreach (var _ in client.IterateOrderFillsAsync(ClientTests.Account, "ord_1", 2)) n++;
+        Assert.Equal(3, n);
+        Assert.Equal("2", offsets[^1]);
+        Assert.Equal(2, offsets.Count);
+    }
+
+    [Fact]
+    public async Task ApiErrorSurfacesAndEarlyBreakStops()
+    {
+        var balanceCalls = 0;
+        using var client = Client(new()
+        {
+            [$"GET {Base}/positions"] = (_, _) => (403, """{"error":{"message":"no grant","code":"forbidden"},"trace_id":"t"}"""),
+            [$"GET {Base}/balances"] = (_, _) =>
+            {
+                balanceCalls++;
+                return (200, FakeHttp.Envelope(new[] { new { a = "1" }, new { a = "2" } }, new { has_more = true, next_page_token = "n" }));
+            },
+            [$"GET {Base}/lots"] = (_, _) => (200, FakeHttp.Envelope(new[] { new { a = "1" } }, new { has_more = false })),
+        });
+        var e = await Assert.ThrowsAsync<FinaticApiException>(async () =>
+        {
+            await foreach (var _ in client.IteratePositionsAsync(ClientTests.Account)) { }
+        });
+        Assert.Equal("forbidden", e.Code);
+        await foreach (var _ in client.IterateBalancesAsync(ClientTests.Account)) break;
+        Assert.Equal(1, balanceCalls);
+        var lots = 0;
+        await foreach (var _ in client.IterateAccountResourceAsync(ClientTests.Account, "lots")) lots++;
+        Assert.Equal(1, lots);
+    }
+}
+
+public class PrimitiveUnionTests
+{
+    [Fact]
+    public async Task ScalarUnionsRoundTrip()
+    {
+        var position = new
+        {
+            accountId = ClientTests.Account.ToString(), connectionId = "c1", securityId = "AAPL", securityIdType = "ticker",
+            assetType = "EQUITY", quantity = 10.5, marketValue = "1050.25",
+        };
+        using var client = ClientTests.Client(new FakeHttp(new()
+        {
+            [$"GET /api/v1/accounts/{ClientTests.Account}/positions"] = (_, _) => (200, FakeHttp.Envelope(new[] { position }, new { has_more = false })),
+        }));
+        client.SetSession("sess_1");
+        Finatic.Server.Model.FDXBrokerPosition? got = null;
+        await foreach (var p in client.IteratePositionsAsync(ClientTests.Account)) got = p;
+        Assert.NotNull(got);
+        Assert.Equal(10.5m, got!.Quantity.Decimal);
+        Assert.Equal("ticker", got.SecurityIdType.String);
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        new Finatic.Server.Client.HostConfiguration(services).ConfigureJsonOptions(PrimitiveUnionConverterFactory.Install);
+        using var provider = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services);
+        var json = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+            .GetRequiredService<Finatic.Server.Client.JsonSerializerOptionsProvider>(provider).Options;
+        Assert.Equal("\"ticker\"", System.Text.Json.JsonSerializer.Serialize(got.SecurityIdType, json));
+        Assert.Equal("10.5", System.Text.Json.JsonSerializer.Serialize(got.Quantity, json));
+    }
+}

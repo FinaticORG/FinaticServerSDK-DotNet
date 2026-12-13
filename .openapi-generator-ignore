@@ -1,0 +1,10 @@
+# Hand-written in this repo; never overwritten by the generator.
+README.md
+.gitignore
+appveyor.yml
+Finatic.Server.sln
+api/**
+docs/**
+src/Finatic.Server.Test/**
+src/Finatic.Server/README.md
+src/Finatic.Server/Finatic.Server.csproj

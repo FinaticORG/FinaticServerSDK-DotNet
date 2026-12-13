@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Hand-written (listed in .openapi-generator-ignore). Version: scripts/set_version.sh -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Finatic.Server</AssemblyName>
+    <RootNamespace>Finatic.Server</RootNamespace>
+    <PackageId>Finatic.Server</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Finatic</Authors>
+    <Company>Finatic</Company>
+    <Product>Finatic Server SDK</Product>
+    <Description>Finatic server SDK for .NET: sessions, Connect portal URLs, account data and orders, webhook verification, safe retries and pagination.</Description>
+    <Copyright>Copyright (c) Finatic. All rights reserved.</Copyright>
+    <PackageTags>finatic;brokerage;trading;sdk;fdx</PackageTags>
+    <PackageProjectUrl>https://finatic.dev</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/FinaticORG/FinaticServerSDK-DotNet.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>https://github.com/FinaticORG/FinaticServerSDK-DotNet/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS0618;CS8600;CS8602;CS8604</NoWarn>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="8.0.8" />
+    <PackageReference Include="Microsoft.Net.Http.Headers" Version="8.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Finatic.Server.Tests" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
