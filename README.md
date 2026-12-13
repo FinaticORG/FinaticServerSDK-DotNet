@@ -10,8 +10,8 @@ mobile), or start a session and redirect to Connect.
 dotnet add package Finatic.Server
 ```
 
-Targets .NET 8 (`net8.0`). Until the package is on nuget.org, download the
-`.nupkg` from the GitHub release and add it from a local feed.
+Targets .NET 8 (`net8.0`). Releases are published to nuget.org with Trusted
+Publishing; every release also attaches the `.nupkg` to its GitHub release.
 
 ## Quick start
 
@@ -68,6 +68,28 @@ client holds one session at a time; use one client per end-user session (or
 so the call is safe to retry. Generated calls return the raw response
 (`IsOk`, `Ok()`, `StatusCode`, `RawContent`) rather than throwing.
 
+## Trading
+
+Fetch the broker schema (`client.Accounts.GetOrderSchemasAsync`), then send an
+idempotent command. The order is the broker-specific payload; every field is
+sent as given, including provider-specific ones:
+
+```csharp
+var result = await client.PlaceOrderAsync(accountId, new Dictionary<string, object?>
+{
+    ["symbol"] = "AAPL", ["quantity"] = 1, ["side"] = "BUY", ["orderType"] = "MARKET",
+}, idempotencyKey: "partner-order-123");
+Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
+```
+
+`ModifyOrderAsync(accountId, orderId, fields, idempotencyKey)` works the same
+way, and `client.Accounts.CancelOrderAsync` cancels. The idempotency key is
+required. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
+the generated `client.Accounts.PlaceOrderAsync` directly, build the body with
+`AccountOrderPayload.FromFields(fields)`. Fields the generated models do not
+declare are kept in `AdditionalProperties` on both requests and responses
+(for example provider-specific order fields).
+
 ## Embed Connect
 
 Connect is the hosted flow at `finatic.dev/connect`. `GetPortalUrlAsync`
@@ -84,7 +106,7 @@ Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
 it). `FinaticWebhooks.Verify` checks it in constant time
 (`CryptographicOperations.FixedTimeEquals`), checks the signed `createdAt`
-against a replay window (default 300 seconds), and returns the decoded event:
+against a replay window (`toleranceSeconds`, default 300), and returns the decoded event:
 
 ```csharp
 using var buffer = new MemoryStream();
@@ -110,7 +132,7 @@ catch (WebhookVerificationException e)
   redeliveries send the same `eventId` and `createdAt`.
 - **Replay window.** The `Finatic-Timestamp` header is not signed, so the
   window is measured from the signed body's `createdAt`. Pass
-  `tolerance: TimeSpan.Zero` for a manual redelivery of an old event and rely
+  `toleranceSeconds: null` (or `0`) for a manual redelivery of an old event and rely
   on `EventId` deduplication.
 - Failure reasons (`WebhookVerificationException.Reason`) are stable:
   `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
