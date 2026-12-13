@@ -86,8 +86,8 @@ namespace Finatic.Server
     /// </summary>
     public static partial class FinaticWebhooks
     {
-        /// <summary>Default replay window.</summary>
-        public static readonly TimeSpan DefaultTolerance = TimeSpan.FromSeconds(300);
+        /// <summary>Default replay window in seconds (same as the Python and Node SDKs).</summary>
+        public const double DefaultToleranceSeconds = 300;
 
         /// <summary>Signature headers, checked in order (case-insensitive).</summary>
         public static readonly IReadOnlyList<string> SignatureHeaders = new[] { "Finatic-Signature", "X-Finatic-Signature" };
@@ -106,7 +106,7 @@ namespace Finatic.Server
         private static readonly Lazy<JsonSerializerOptions> ModelJson = new(() =>
         {
             var services = new ServiceCollection();
-            new HostConfiguration(services).ConfigureJsonOptions(PrimitiveUnionConverterFactory.Install);
+            new HostConfiguration(services).ConfigureJsonOptions(FinaticJson.Install);
             using var provider = services.BuildServiceProvider();
             return provider.GetRequiredService<JsonSerializerOptionsProvider>().Options;
         });
@@ -114,7 +114,7 @@ namespace Finatic.Server
         /// <summary>
         /// Whether <paramref name="signatureHeader"/> (sha256=&lt;hex&gt;) matches
         /// HMAC-SHA256(secret, rawBody), in constant time. Does not check the replay
-        /// window; prefer <see cref="Verify(byte[], IEnumerable{KeyValuePair{string, IEnumerable{string}}}, string, TimeSpan?, DateTimeOffset?)"/>.
+        /// window; prefer <see cref="Verify(byte[], IEnumerable{KeyValuePair{string, IEnumerable{string}}}, string, double?, DateTimeOffset?)"/>.
         /// </summary>
         public static bool VerifySignature(ReadOnlySpan<byte> rawBody, string? signatureHeader, string secret)
         {
@@ -129,25 +129,25 @@ namespace Finatic.Server
 
         /// <summary>Verify a delivery given a raw string body (encoded as UTF-8) and simple headers.</summary>
         public static WebhookEvent Verify(string rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret,
-            TimeSpan? tolerance = null, DateTimeOffset? now = null) =>
-            Verify(Encoding.UTF8.GetBytes(rawBody), headers.Select(h => new KeyValuePair<string, IEnumerable<string>>(h.Key, new[] { h.Value })), secret, tolerance, now);
+            double? toleranceSeconds = DefaultToleranceSeconds, DateTimeOffset? now = null) =>
+            Verify(Encoding.UTF8.GetBytes(rawBody), headers.Select(h => new KeyValuePair<string, IEnumerable<string>>(h.Key, new[] { h.Value })), secret, toleranceSeconds, now);
 
         /// <summary>Verify a delivery given raw body bytes and simple headers.</summary>
         public static WebhookEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, string>> headers, string secret,
-            TimeSpan? tolerance = null, DateTimeOffset? now = null) =>
-            Verify(rawBody, headers.Select(h => new KeyValuePair<string, IEnumerable<string>>(h.Key, new[] { h.Value })), secret, tolerance, now);
+            double? toleranceSeconds = DefaultToleranceSeconds, DateTimeOffset? now = null) =>
+            Verify(rawBody, headers.Select(h => new KeyValuePair<string, IEnumerable<string>>(h.Key, new[] { h.Value })), secret, toleranceSeconds, now);
 
         /// <summary>
         /// Verify a Finatic webhook delivery and return the decoded event.
         /// <paramref name="rawBody"/> must be the request body exactly as received.
         /// Headers are matched case-insensitively (works with HttpRequestHeaders and
-        /// ASP.NET Core's IHeaderDictionary via a Select). <paramref name="tolerance"/>
-        /// defaults to 300 seconds; <see cref="TimeSpan.Zero"/> skips the window (manual
-        /// redeliveries; dedupe on eventId either way).
+        /// ASP.NET Core's IHeaderDictionary via a Select). <paramref name="toleranceSeconds"/>
+        /// bounds |now - createdAt| and defaults to 300; <c>null</c> or <c>0</c> skips the
+        /// window (manual redeliveries; dedupe on eventId either way).
         /// </summary>
         /// <exception cref="WebhookVerificationException">Verification failed; see Reason.</exception>
         public static WebhookEvent Verify(byte[] rawBody, IEnumerable<KeyValuePair<string, IEnumerable<string>>> headers, string secret,
-            TimeSpan? tolerance = null, DateTimeOffset? now = null)
+            double? toleranceSeconds = DefaultToleranceSeconds, DateTimeOffset? now = null)
         {
             if (rawBody == null) throw new ArgumentNullException(nameof(rawBody));
             if (string.IsNullOrEmpty(secret)) throw new ArgumentException("the endpoint signing secret is required", nameof(secret));
@@ -183,17 +183,17 @@ namespace Finatic.Server
                 if (root.ValueKind != JsonValueKind.Object)
                     throw new WebhookVerificationException(WebhookVerificationException.InvalidPayload, "webhook body must be a JSON object");
 
-                var window = tolerance ?? DefaultTolerance;
+                var window = toleranceSeconds ?? 0;
                 DateTimeOffset? createdAt = root.TryGetProperty("createdAt", out var created) && created.ValueKind == JsonValueKind.String
                     ? ParseInstant(created.GetString()) : null;
-                if (window > TimeSpan.Zero)
+                if (window > 0)
                 {
                     if (createdAt == null)
                         throw new WebhookVerificationException(WebhookVerificationException.MissingTimestamp, "webhook body has no valid createdAt");
                     var skew = Math.Abs(((now ?? DateTimeOffset.UtcNow) - createdAt.Value).TotalSeconds);
-                    if (skew > window.TotalSeconds)
+                    if (skew > window)
                         throw new WebhookVerificationException(WebhookVerificationException.TimestampOutsideTolerance,
-                            string.Format(CultureInfo.InvariantCulture, "webhook createdAt is {0:0}s from now (tolerance {1:0}s)", skew, window.TotalSeconds));
+                            string.Format(CultureInfo.InvariantCulture, "webhook createdAt is {0:0}s from now (tolerance {1:0}s)", skew, window));
                 }
                 return Decode(root, createdAt, Encoding.UTF8.GetString(rawBody));
             }

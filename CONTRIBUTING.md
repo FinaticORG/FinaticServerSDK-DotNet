@@ -50,9 +50,27 @@ Locally: `GH_TOKEN=... scripts/pull_spec.sh main && scripts/generate.sh`.
 2. Merge it, then tag the merge commit: `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`.
 3. `release.yml` verifies the tag matches `Finatic.Server.csproj`, runs the
    tests, packs, creates the GitHub release from the CHANGELOG entry (with the
-   `.nupkg`/`.snupkg` attached), pushes to nuget.org when the `NUGET_API_KEY`
-   secret is set (skipped with a notice otherwise), and opens a version-sync PR
-   to `develop`.
+   `.nupkg`/`.snupkg` attached), and opens a version-sync PR to `develop`. Its
+   `publish` job then pushes to nuget.org with Trusted Publishing.
+
+### nuget.org Trusted Publishing
+
+No long-lived NuGet API key is stored. The `publish` job runs in the GitHub
+environment `nuget` with `id-token: write`; `NuGet/login@v1` exchanges the
+GitHub OIDC token for a short-lived API key, which `dotnet nuget push` uses.
+The policy on nuget.org (Account > Trusted Publishing) is:
+
+| Field | Value |
+|-------|-------|
+| Repository owner | `FinaticORG` |
+| Repository | `FinaticServerSDK-DotNet` |
+| Workflow file | `release.yml` (keep this file name) |
+| Environment | `nuget` |
+
+Set the repository variable `NUGET_USER` to the nuget.org user name that owns
+the policy (a user, not the org). Without it the publish job is skipped with a
+notice. The policy owner needs push rights on `Finatic.*` (the `Finatic` org,
+with the `Finatic.*` prefix reserved).
 
 Versions follow semver and live in `Finatic.Server.csproj`,
 `Helpers/SdkInfo.cs` and the generator config; `scripts/set_version.sh` updates

@@ -18,7 +18,8 @@ server SDKs.
   options, and per-client API key and session auth for every generated API.
 - `FinaticWebhooks.Verify`: HMAC-SHA256 over the raw body
   (`Finatic-Signature` / `X-Finatic-Signature: sha256=<hex>`), constant-time
-  compare, replay window on the signed `createdAt` (300 s default), stable
+  compare, replay window on the signed `createdAt` (`toleranceSeconds`,
+  300 by default; `null` or `0` skips it), stable
   failure reasons, grouped-sync summaries decoded into `SyncSummary`, newer
   event types accepted. Verified against the sender-signed fixtures shared
   with the Python and Node SDKs.
@@ -30,10 +31,17 @@ server SDKs.
   `IterateBalancesAsync`, `IterateTransactionsAsync`,
   `IterateAccountResourceAsync` (page tokens) and `IterateOrderFillsAsync`
   (offsets).
+- `PlaceOrderAsync` / `ModifyOrderAsync` taking broker-specific fields and a
+  required idempotency key; `AccountOrderPayload.FromFields`.
 - `X-Finatic-SDK: Finatic.Server/<version>` on every request.
+- Releases publish to nuget.org with Trusted Publishing (OIDC); no stored key.
 
 ### Fixes
 
 - Scalar unions in responses (order status, quantities, prices, security id
   types, ...) are read and written as the JSON strings/numbers the API sends;
   the generator's converters only accepted JSON objects for them.
+- Generated object models read and write `AdditionalProperties`. The
+  generator's converters dropped them, so order bodies lost every field but
+  `finaticInstrumentId`/`instrumentId` (`symbol`, `side`, `orderType`,
+  `quantity`, provider-specific fields) and responses lost undeclared fields.
