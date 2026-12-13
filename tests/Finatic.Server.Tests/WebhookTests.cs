@@ -89,9 +89,11 @@ public class WebhookTests
         var all = Load();
         var f = all.FixtureList[0];
         FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, now: At(f.CreatedAt, 299));
-        FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, tolerance: TimeSpan.Zero);
+        FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, toleranceSeconds: 0);
+        FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, toleranceSeconds: null);
+        Assert.Equal(300, FinaticWebhooks.DefaultToleranceSeconds);
         Assert.Equal("timestamp_outside_tolerance",
-            Reason(() => FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, tolerance: TimeSpan.FromSeconds(10), now: At(f.CreatedAt, 11))));
+            Reason(() => FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, toleranceSeconds: 10, now: At(f.CreatedAt, 11))));
     }
 
     [Fact]
@@ -99,7 +101,7 @@ public class WebhookTests
     {
         const string secret = "whsec_test";
         var body = """{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.future.thing","resource":{"resourceId":"r","resourceType":"x"},"newField":1}""";
-        var ev = FinaticWebhooks.Verify(body, new Dictionary<string, string> { ["Finatic-Signature"] = Sign(secret, body) }, secret, tolerance: TimeSpan.Zero);
+        var ev = FinaticWebhooks.Verify(body, new Dictionary<string, string> { ["Finatic-Signature"] = Sign(secret, body) }, secret, toleranceSeconds: 0);
         Assert.False(ev.IsKnownEventType);
         Assert.True(ev.AdditionalProperties.ContainsKey("newField"));
     }
@@ -126,6 +128,6 @@ public class WebhookTests
         const string secret = "whsec_test";
         var body = """{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"batchId":"6f0c5c1e-1111-4a5d-9e7f-1a2b3c4d5e6f","origin":"poll","completedAt":"2026-12-12T15:04:05Z","changeCounts":{"created":1,"updated":0,"deleted":0,"unchanged":0},"result":{"resourceUrl":"/api/v1/accounts/a/orders","cursor":"c"}}}""";
         Assert.Equal("invalid_payload", Reason(() =>
-            FinaticWebhooks.Verify(body, new Dictionary<string, string> { ["Finatic-Signature"] = Sign(secret, body) }, secret, tolerance: TimeSpan.Zero)));
+            FinaticWebhooks.Verify(body, new Dictionary<string, string> { ["Finatic-Signature"] = Sign(secret, body) }, secret, toleranceSeconds: 0)));
     }
 }

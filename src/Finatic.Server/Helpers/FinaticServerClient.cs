@@ -223,7 +223,7 @@ namespace Finatic.Server
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddSingleton<TokenProvider<ApiKeyToken>>(_tokens);
-            services.AddApi(config => config.ConfigureJsonOptions(PrimitiveUnionConverterFactory.Install).AddApiHttpClients(
+            services.AddApi(config => config.ConfigureJsonOptions(FinaticJson.Install).AddApiHttpClients(
                 client =>
                 {
                     client.BaseAddress = baseUri;

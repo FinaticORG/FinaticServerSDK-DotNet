@@ -2,9 +2,13 @@ name: Release
 
 # Tag-driven: pushing vX.Y.Z on main verifies the version, runs the tests,
 # packs Finatic.Server, creates the GitHub release from the CHANGELOG entry
-# (with the .nupkg attached), publishes to nuget.org when the NUGET_API_KEY
-# secret is set (skipped with a notice otherwise), and opens a version-sync
-# pull request against develop.
+# (with the .nupkg attached), opens a version-sync pull request against
+# develop, and publishes to nuget.org with Trusted Publishing: the publish job
+# runs in the "nuget" environment, exchanges a GitHub OIDC token for a
+# short-lived API key (NuGet/login), and is skipped with a notice when the
+# repository variable NUGET_USER (the nuget.org account that owns the trusted
+# publishing policy) is unset. No long-lived NuGet key is stored. Keep this
+# file name: the nuget.org policy is bound to release.yml.
 
 on:
   push:
@@ -25,6 +29,8 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     env:
       TAG: ${{ github.ref_name }}
     steps:
@@ -64,16 +70,11 @@ jobs:
           else
             gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" artifacts/*.nupkg artifacts/*.snupkg
           fi
-      - name: Publish to nuget.org
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::notice::NUGET_API_KEY is not set; skipping the nuget.org publish. The .nupkg is attached to the GitHub release."
-            exit 0
-          fi
-          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" \
-            --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: artifacts/*
+          if-no-files-found: error
       - name: Open develop version sync pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -103,3 +104,37 @@ jobs:
               -f body="v${VERSION} was released from main; this sets develop's version to ${VERSION} and copies the released CHANGELOG entry." \
               || echo "::warning::Could not open the develop version sync PR (Actions may not be allowed to create PRs)."
           fi
+
+  publish:
+    name: publish to nuget.org
+    needs: release
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Trusted publishing not configured
+        if: vars.NUGET_USER == ''
+        run: echo "::notice::Repository variable NUGET_USER is not set; skipping the nuget.org publish. The .nupkg is attached to the GitHub release."
+      - uses: actions/download-artifact@v8
+        if: vars.NUGET_USER != ''
+        with:
+          name: nupkg
+          path: artifacts
+      - uses: actions/setup-dotnet@v6
+        if: vars.NUGET_USER != ''
+        with:
+          dotnet-version: "8.0.x"
+      - name: Exchange the OIDC token for a short-lived NuGet API key
+        id: login
+        if: vars.NUGET_USER != ''
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push
+        if: vars.NUGET_USER != ''
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json --skip-duplicate
