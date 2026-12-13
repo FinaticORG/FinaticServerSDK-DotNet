@@ -3,7 +3,7 @@
 ## 0.1.0
 
 First release of the .NET server SDK, at parity with the Python and Node
-server SDKs.
+server SDKs. Licensed under the Apache License, Version 2.0.
 
 ### Features
 
