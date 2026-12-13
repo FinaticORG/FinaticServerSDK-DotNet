@@ -10,12 +10,12 @@
     <Company>Finatic</Company>
     <Product>Finatic Server SDK</Product>
     <Description>Finatic server SDK for .NET: sessions, Connect portal URLs, account data and orders, webhook verification, safe retries and pagination.</Description>
-    <Copyright>Copyright (c) Finatic. All rights reserved.</Copyright>
+    <Copyright>Copyright 2026 Finatic, Inc.</Copyright>
     <PackageTags>finatic;brokerage;trading;sdk;fdx</PackageTags>
     <PackageProjectUrl>https://finatic.dev</PackageProjectUrl>
     <RepositoryUrl>https://github.com/FinaticORG/FinaticServerSDK-DotNet.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>https://github.com/FinaticORG/FinaticServerSDK-DotNet/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <Nullable>enable</Nullable>
@@ -37,5 +37,6 @@
     <InternalsVisibleTo Include="Finatic.Server.Tests" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>
