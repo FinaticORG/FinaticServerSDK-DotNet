@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+### Features
+
+- **sdk:** helper-layer parity (typed errors, generic pagination, realtime beta, cancel + idempotency key)
+
 ## 0.3.0
 
 ### Features
