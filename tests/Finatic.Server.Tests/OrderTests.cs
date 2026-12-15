@@ -100,4 +100,35 @@ public class OrderTests
         var e = await Assert.ThrowsAsync<FinaticApiException>(() => client.PlaceOrderAsync(ClientTests.Account, Fields(), "k"));
         Assert.Equal("validation_error", e.Code);
     }
+
+    [Fact]
+    public async Task CancelOrderSendsAndRequiresKey()
+    {
+        var http = new FakeHttp(new() { [$"DELETE {Orders}/ord_1"] = (_, _) => (200, Result("CANCEL")) });
+        using var client = ClientTests.Client(http);
+        client.SetSession("sess_1");
+        await Assert.ThrowsAsync<ArgumentException>(() => client.CancelOrderAsync(ClientTests.Account, "ord_1", ""));
+        Assert.Empty(http.Seen);
+        await client.CancelOrderAsync(ClientTests.Account, "ord_1", "cancel-1", broker: "alpaca");
+        Assert.Equal("cancel-1", FakeHttp.Header(http.Seen.Single().Request, "Idempotency-Key"));
+    }
+
+    [Fact]
+    public async Task KeyedOrderIsRetriedOn503()
+    {
+        var calls = 0;
+        var http = new FakeHttp(new()
+        {
+            [$"POST {Orders}"] = (_, _) => ++calls == 1 ? (503, "{}") : (200, Result("PLACE")),
+        });
+        using var client = new FinaticServerClient("key_123", new FinaticClientOptions { BaseUrl = "https://api.test", PrimaryHandler = http, MaxRetries = 2 });
+        client.SetSession("sess_1");
+        var key = FinaticServerClient.NewIdempotencyKey();
+        Assert.False(string.IsNullOrWhiteSpace(key));
+        Assert.NotEqual(key, FinaticServerClient.NewIdempotencyKey());
+        var result = await client.PlaceOrderAsync(ClientTests.Account, Fields(), key);
+        Assert.True(result.Accepted);
+        Assert.Equal(2, http.Seen.Count);
+        Assert.All(http.Seen, s => Assert.Equal(key, FakeHttp.Header(s.Request, "Idempotency-Key")));
+    }
 }

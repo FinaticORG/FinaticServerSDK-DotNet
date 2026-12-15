@@ -13,7 +13,7 @@ dotnet add package Finatic.Server
 Targets .NET 8 (`net8.0`). Releases are published to nuget.org with Trusted
 Publishing; every release also attaches the `.nupkg` to its GitHub release.
 
-## Quick start
+## Create a client
 
 ```csharp
 using Finatic.Server;
@@ -43,10 +43,13 @@ await foreach (var position in client.IteratePositionsAsync(accountId))
 Runnable versions: [`examples/Quickstart`](examples/Quickstart/Program.cs) and
 [`examples/Webhook`](examples/Webhook/Program.cs) (ASP.NET Core minimal API).
 
+## Sandbox vs live
+
 `Environment = FinaticEnvironment.Sandbox` selects Finatic synthetic data
 (`fntc_sandbox_` keys). Broker paper/sim accounts stay `Live`. If you do not set it, the client
 infers it: `FINATIC_API_ENVIRONMENT` if set, otherwise sandbox for `fntc_sandbox_` keys and live
-for everything else. An explicit value always wins.
+for everything else. An explicit value always wins. `client.Environment` shows what was chosen,
+and it is sent as `X-Finatic-Environment` on every request.
 
 ## Auth model
 
@@ -70,7 +73,7 @@ client holds one session at a time; use one client per end-user session (or
 so the call is safe to retry. Generated calls return the raw response
 (`IsOk`, `Ok()`, `StatusCode`, `RawContent`) rather than throwing.
 
-## Trading
+## Place an order (idempotency key)
 
 Fetch the broker schema (`client.Accounts.GetOrderSchemasAsync`), then send an
 idempotent command. The order is the broker-specific payload; every field is
@@ -80,13 +83,16 @@ sent as given, including provider-specific ones:
 var result = await client.PlaceOrderAsync(accountId, new Dictionary<string, object?>
 {
     ["symbol"] = "AAPL", ["quantity"] = 1, ["side"] = "BUY", ["orderType"] = "MARKET",
-}, idempotencyKey: "partner-order-123");
+}, idempotencyKey: orderKey); // orderKey = FinaticServerClient.NewIdempotencyKey(), stored with your order intent
 Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
 ```
 
-`ModifyOrderAsync(accountId, orderId, fields, idempotencyKey)` works the same
-way, and `client.Accounts.CancelOrderAsync` cancels. The idempotency key is
-required. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
+`ModifyOrderAsync(accountId, orderId, fields, idempotencyKey)` and
+`CancelOrderAsync(accountId, orderId, idempotencyKey)` work the same way. The
+idempotency key is required (an empty one throws before any request) and is sent
+as `Idempotency-Key`; it is also what lets the retry layer resend the write.
+`FinaticServerClient.NewIdempotencyKey()` makes a fresh one: store it with your
+order intent and reuse it when you retry. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
 the generated `client.Accounts.PlaceOrderAsync` directly, build the body with
 `AccountOrderPayload.FromFields(fields)`. Fields the generated models do not
 declare are kept in `AdditionalProperties` on both requests and responses
@@ -101,7 +107,7 @@ returns the URL for the current session; `PortalOptions` sets
 as secret. Wait for the `account.grant.created` webhook (or poll accounts on an
 active session) before account-scoped reads.
 
-## Verify webhook deliveries
+## Verify a webhook
 
 Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 `X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
@@ -152,8 +158,11 @@ Node SDKs).
 
 ## Errors and retries
 
-The helper methods throw `FinaticApiException` (`StatusCode`, `Code`,
-`TraceId`, `RawContent`) for non-success statuses and error envelopes.
+The helper methods throw `FinaticApiException` for non-success statuses and
+error envelopes: `StatusCode`, `Code`, `ApiMessage`, `Field` (the offending
+field, when the API names one), `TraceId`, `Details` (the raw `error.details`),
+`RetryAfter` and `RawContent`. Network failures and non-JSON bodies surface as
+the same type.
 
 Requests are retried on 429/502/503/504 and connection errors
 (`HttpRequestException`, HttpClient timeouts): GET/HEAD/OPTIONS always, writes
@@ -165,7 +174,7 @@ response. Configure with `FinaticClientOptions.MaxRetries` or
 `FinaticRetryHandler`, a `DelegatingHandler` you can reuse; your own
 `PrimaryHandler` is wrapped, not replaced.
 
-## Pagination
+## Paginate
 
 ```csharp
 await foreach (var order in client.IterateOrdersAsync(accountId))
@@ -179,6 +188,46 @@ await foreach (var order in client.IterateOrdersAsync(accountId))
 `meta.next_page_token`; `IterateOrderFillsAsync` follows `meta.next_offset`.
 Iteration stops on a repeated token or a non-advancing offset, and an API
 error throws `FinaticApiException`.
+
+For any other generated list call, use the generic helper. Fetch one page per
+request with the generated method and turn it into a page with `ToPage`
+(rows from `success.data`, meta from `success.meta`); it follows
+`meta.next_page_token` or `meta.next_offset` lazily:
+
+```csharp
+await foreach (var order in FinaticPagination.PaginateAsync<FDXBrokerOrder>(async (req, ct) =>
+{
+    var r = await client.Accounts.ListOrdersAsync(accountId, pageToken: req.PageToken is { } t ? new(t) : default, cancellationToken: ct);
+    return FinaticServerClient.ToPage<FDXBrokerOrderListEnvelope, FDXBrokerOrder>(
+        "list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+}))
+{
+    Console.WriteLine(order.OrderId);
+}
+```
+
+## Realtime (beta)
+
+Realtime is rolling out and may not be enabled on every environment yet. Keep
+webhooks for your backend and REST for the first load and for recovery after a
+resume gap. It needs a started session (the ticket route is session-scoped):
+
+```csharp
+await client.StartSessionAsync(portalUserId);
+var realtime = client.Realtime();
+realtime.OnResumeGap += gap => Console.WriteLine("reload state through REST");
+realtime.OnError += e => Console.WriteLine(e.Message);
+var subscription = realtime.Subscribe(events: new[] { "order.created" }, accounts: null,
+    async message => Console.WriteLine($"{message.Sequence} {message.EventType}"));
+// ...
+subscription.Unsubscribe(); // the socket closes with the last subscription
+```
+
+The client fetches a one-time ticket on every connect, pings on the server's
+heartbeat, reconnects with backoff (a new ticket each time), resumes from the
+last sequence, and drops duplicate events. `Status` and `OnStatusChange` report
+`Idle`, `Connecting`, `Open`, `Reconnecting`, `Closed` or `Error`. The socket is
+`System.Net.WebSockets.ClientWebSocket` behind `IRealtimeSocket`.
 
 ## SDK identification
 
