@@ -85,6 +85,7 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new Contractmultiplier1JsonConverter());
             _jsonOptions.Converters.Add(new CostbasisJsonConverter());
             _jsonOptions.Converters.Add(new CostbasiswithcommissionJsonConverter());
+            _jsonOptions.Converters.Add(new CoverageDateRangeJsonConverter());
             _jsonOptions.Converters.Add(new CreateSessionRequestJsonConverter());
             _jsonOptions.Converters.Add(new CurrencyAllocationJsonConverter());
             _jsonOptions.Converters.Add(new CurrencyRealizedPnlJsonConverter());
@@ -247,6 +248,7 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new QuantityJsonConverter());
             _jsonOptions.Converters.Add(new Quantity1JsonConverter());
             _jsonOptions.Converters.Add(new Quantity2JsonConverter());
+            _jsonOptions.Converters.Add(new RealizedPnlCoverageJsonConverter());
             _jsonOptions.Converters.Add(new RealizedTradeJsonConverter());
             _jsonOptions.Converters.Add(new RealizedprofitlossJsonConverter());
             _jsonOptions.Converters.Add(new RealizedprofitlosspercentJsonConverter());
@@ -310,12 +312,14 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new TokenResponseDataPayloadJsonConverter());
             _jsonOptions.Converters.Add(new TotalcashvalueJsonConverter());
             _jsonOptions.Converters.Add(new TotalrealizedpnlJsonConverter());
+            _jsonOptions.Converters.Add(new TotalvaluebycurrencyValueJsonConverter());
             _jsonOptions.Converters.Add(new TradeStatsJsonConverter());
             _jsonOptions.Converters.Add(new TransactionamountJsonConverter());
             _jsonOptions.Converters.Add(new UnitsJsonConverter());
             _jsonOptions.Converters.Add(new UnrealizedprofitlossJsonConverter());
             _jsonOptions.Converters.Add(new Unrealizedprofitloss1JsonConverter());
             _jsonOptions.Converters.Add(new UnrealizedprofitlosspercentJsonConverter());
+            _jsonOptions.Converters.Add(new UnreconciledInstrumentJsonConverter());
             _jsonOptions.Converters.Add(new UserOffboardingConnectionResultJsonConverter());
             _jsonOptions.Converters.Add(new UserOffboardingResultJsonConverter());
             _jsonOptions.Converters.Add(new UserOffboardingResultEnvelopeJsonConverter());

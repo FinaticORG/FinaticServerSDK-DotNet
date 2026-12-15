@@ -35,25 +35,27 @@ namespace Finatic.Server.Model
         /// </summary>
         /// <param name="byPeriod">byPeriod</param>
         /// <param name="bySymbol">bySymbol</param>
-        /// <param name="fees">fees</param>
-        /// <param name="grossRealizedPnl">grossRealizedPnl</param>
         /// <param name="partialRealizedPnl">Net realized P&amp;L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.</param>
-        /// <param name="realizedPnl">Net realized P&amp;L of reconciled instruments in the period.</param>
         /// <param name="stats">stats</param>
         /// <param name="trades">Most recent closing trades in the period (at most 500).</param>
+        /// <param name="coverage">coverage</param>
         /// <param name="currency">currency</param>
+        /// <param name="fees">fees</param>
+        /// <param name="grossRealizedPnl">grossRealizedPnl</param>
+        /// <param name="realizedPnl">realizedPnl</param>
         [JsonConstructor]
-        public CurrencyRealizedPnl(List<PeriodRealizedPnl> byPeriod, List<SymbolRealizedPnl> bySymbol, decimal fees, decimal grossRealizedPnl, decimal partialRealizedPnl, decimal realizedPnl, TradeStats stats, List<RealizedTrade> trades, string? currency = default)
+        public CurrencyRealizedPnl(List<PeriodRealizedPnl> byPeriod, List<SymbolRealizedPnl> bySymbol, decimal partialRealizedPnl, TradeStats stats, List<RealizedTrade> trades, Option<RealizedPnlCoverage?> coverage = default, string? currency = default, decimal? fees = default, decimal? grossRealizedPnl = default, decimal? realizedPnl = default)
         {
             ByPeriod = byPeriod;
             BySymbol = bySymbol;
-            Fees = fees;
-            GrossRealizedPnl = grossRealizedPnl;
             PartialRealizedPnl = partialRealizedPnl;
-            RealizedPnl = realizedPnl;
             Stats = stats;
             Trades = trades;
+            CoverageOption = coverage;
             Currency = currency;
+            Fees = fees;
+            GrossRealizedPnl = grossRealizedPnl;
+            RealizedPnl = realizedPnl;
             OnCreated();
         }
 
@@ -72,30 +74,11 @@ namespace Finatic.Server.Model
         public List<SymbolRealizedPnl> BySymbol { get; set; }
 
         /// <summary>
-        /// Gets or Sets Fees
-        /// </summary>
-        [JsonPropertyName("fees")]
-        public decimal Fees { get; set; }
-
-        /// <summary>
-        /// Gets or Sets GrossRealizedPnl
-        /// </summary>
-        [JsonPropertyName("grossRealizedPnl")]
-        public decimal GrossRealizedPnl { get; set; }
-
-        /// <summary>
         /// Net realized P&amp;L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.
         /// </summary>
         /// <value>Net realized P&amp;L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.</value>
         [JsonPropertyName("partialRealizedPnl")]
         public decimal PartialRealizedPnl { get; set; }
-
-        /// <summary>
-        /// Net realized P&amp;L of reconciled instruments in the period.
-        /// </summary>
-        /// <value>Net realized P&amp;L of reconciled instruments in the period.</value>
-        [JsonPropertyName("realizedPnl")]
-        public decimal RealizedPnl { get; set; }
 
         /// <summary>
         /// Gets or Sets Stats
@@ -111,10 +94,41 @@ namespace Finatic.Server.Model
         public List<RealizedTrade> Trades { get; set; }
 
         /// <summary>
+        /// Used to track the state of Coverage
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<RealizedPnlCoverage?> CoverageOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Coverage
+        /// </summary>
+        [JsonPropertyName("coverage")]
+        public RealizedPnlCoverage? Coverage { get { return this.CoverageOption; } set { this.CoverageOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets Currency
         /// </summary>
         [JsonPropertyName("currency")]
         public string? Currency { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Fees
+        /// </summary>
+        [JsonPropertyName("fees")]
+        public decimal? Fees { get; set; }
+
+        /// <summary>
+        /// Gets or Sets GrossRealizedPnl
+        /// </summary>
+        [JsonPropertyName("grossRealizedPnl")]
+        public decimal? GrossRealizedPnl { get; set; }
+
+        /// <summary>
+        /// Gets or Sets RealizedPnl
+        /// </summary>
+        [JsonPropertyName("realizedPnl")]
+        public decimal? RealizedPnl { get; set; }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -132,13 +146,14 @@ namespace Finatic.Server.Model
             sb.Append("class CurrencyRealizedPnl {\n");
             sb.Append("  ByPeriod: ").Append(ByPeriod).Append("\n");
             sb.Append("  BySymbol: ").Append(BySymbol).Append("\n");
-            sb.Append("  Fees: ").Append(Fees).Append("\n");
-            sb.Append("  GrossRealizedPnl: ").Append(GrossRealizedPnl).Append("\n");
             sb.Append("  PartialRealizedPnl: ").Append(PartialRealizedPnl).Append("\n");
-            sb.Append("  RealizedPnl: ").Append(RealizedPnl).Append("\n");
             sb.Append("  Stats: ").Append(Stats).Append("\n");
             sb.Append("  Trades: ").Append(Trades).Append("\n");
+            sb.Append("  Coverage: ").Append(Coverage).Append("\n");
             sb.Append("  Currency: ").Append(Currency).Append("\n");
+            sb.Append("  Fees: ").Append(Fees).Append("\n");
+            sb.Append("  GrossRealizedPnl: ").Append(GrossRealizedPnl).Append("\n");
+            sb.Append("  RealizedPnl: ").Append(RealizedPnl).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -179,13 +194,14 @@ namespace Finatic.Server.Model
 
             Option<List<PeriodRealizedPnl>?> byPeriod = default;
             Option<List<SymbolRealizedPnl>?> bySymbol = default;
-            Option<decimal?> fees = default;
-            Option<decimal?> grossRealizedPnl = default;
             Option<decimal?> partialRealizedPnl = default;
-            Option<decimal?> realizedPnl = default;
             Option<TradeStats?> stats = default;
             Option<List<RealizedTrade>?> trades = default;
+            Option<RealizedPnlCoverage?> coverage = default;
             Option<string?> currency = default;
+            Option<decimal?> fees = default;
+            Option<decimal?> grossRealizedPnl = default;
+            Option<decimal?> realizedPnl = default;
 
             while (utf8JsonReader.Read())
             {
@@ -208,17 +224,8 @@ namespace Finatic.Server.Model
                         case "bySymbol":
                             bySymbol = new Option<List<SymbolRealizedPnl>?>(JsonSerializer.Deserialize<List<SymbolRealizedPnl>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
-                        case "fees":
-                            fees = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
-                            break;
-                        case "grossRealizedPnl":
-                            grossRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
-                            break;
                         case "partialRealizedPnl":
                             partialRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
-                            break;
-                        case "realizedPnl":
-                            realizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "stats":
                             stats = new Option<TradeStats?>(JsonSerializer.Deserialize<TradeStats>(ref utf8JsonReader, jsonSerializerOptions)!);
@@ -226,8 +233,20 @@ namespace Finatic.Server.Model
                         case "trades":
                             trades = new Option<List<RealizedTrade>?>(JsonSerializer.Deserialize<List<RealizedTrade>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
+                        case "coverage":
+                            coverage = new Option<RealizedPnlCoverage?>(JsonSerializer.Deserialize<RealizedPnlCoverage>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         case "currency":
                             currency = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "fees":
+                            fees = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            break;
+                        case "grossRealizedPnl":
+                            grossRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            break;
+                        case "realizedPnl":
+                            realizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         default:
                             break;
@@ -241,17 +260,8 @@ namespace Finatic.Server.Model
             if (!bySymbol.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(bySymbol));
 
-            if (!fees.IsSet)
-                throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(fees));
-
-            if (!grossRealizedPnl.IsSet)
-                throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(grossRealizedPnl));
-
             if (!partialRealizedPnl.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(partialRealizedPnl));
-
-            if (!realizedPnl.IsSet)
-                throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(realizedPnl));
 
             if (!stats.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(stats));
@@ -262,23 +272,23 @@ namespace Finatic.Server.Model
             if (!currency.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(currency));
 
+            if (!fees.IsSet)
+                throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(fees));
+
+            if (!grossRealizedPnl.IsSet)
+                throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(grossRealizedPnl));
+
+            if (!realizedPnl.IsSet)
+                throw new ArgumentException("Property is required for class CurrencyRealizedPnl.", nameof(realizedPnl));
+
             if (byPeriod.IsSet && byPeriod.Value == null)
                 throw new ArgumentNullException(nameof(byPeriod), "Property is not nullable for class CurrencyRealizedPnl.");
 
             if (bySymbol.IsSet && bySymbol.Value == null)
                 throw new ArgumentNullException(nameof(bySymbol), "Property is not nullable for class CurrencyRealizedPnl.");
 
-            if (fees.IsSet && fees.Value == null)
-                throw new ArgumentNullException(nameof(fees), "Property is not nullable for class CurrencyRealizedPnl.");
-
-            if (grossRealizedPnl.IsSet && grossRealizedPnl.Value == null)
-                throw new ArgumentNullException(nameof(grossRealizedPnl), "Property is not nullable for class CurrencyRealizedPnl.");
-
             if (partialRealizedPnl.IsSet && partialRealizedPnl.Value == null)
                 throw new ArgumentNullException(nameof(partialRealizedPnl), "Property is not nullable for class CurrencyRealizedPnl.");
-
-            if (realizedPnl.IsSet && realizedPnl.Value == null)
-                throw new ArgumentNullException(nameof(realizedPnl), "Property is not nullable for class CurrencyRealizedPnl.");
 
             if (stats.IsSet && stats.Value == null)
                 throw new ArgumentNullException(nameof(stats), "Property is not nullable for class CurrencyRealizedPnl.");
@@ -286,7 +296,7 @@ namespace Finatic.Server.Model
             if (trades.IsSet && trades.Value == null)
                 throw new ArgumentNullException(nameof(trades), "Property is not nullable for class CurrencyRealizedPnl.");
 
-            return new CurrencyRealizedPnl(byPeriod.Value!, bySymbol.Value!, fees.Value!.Value!, grossRealizedPnl.Value!.Value!, partialRealizedPnl.Value!.Value!, realizedPnl.Value!.Value!, stats.Value!, trades.Value!, currency.Value!);
+            return new CurrencyRealizedPnl(byPeriod.Value!, bySymbol.Value!, partialRealizedPnl.Value!.Value!, stats.Value!, trades.Value!, coverage, currency.Value!, fees.Value!, grossRealizedPnl.Value!, realizedPnl.Value!);
         }
 
         /// <summary>
@@ -329,22 +339,39 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, currencyRealizedPnl.ByPeriod, jsonSerializerOptions);
             writer.WritePropertyName("bySymbol");
             JsonSerializer.Serialize(writer, currencyRealizedPnl.BySymbol, jsonSerializerOptions);
-            writer.WriteNumber("fees", currencyRealizedPnl.Fees);
-
-            writer.WriteNumber("grossRealizedPnl", currencyRealizedPnl.GrossRealizedPnl);
-
             writer.WriteNumber("partialRealizedPnl", currencyRealizedPnl.PartialRealizedPnl);
-
-            writer.WriteNumber("realizedPnl", currencyRealizedPnl.RealizedPnl);
 
             writer.WritePropertyName("stats");
             JsonSerializer.Serialize(writer, currencyRealizedPnl.Stats, jsonSerializerOptions);
             writer.WritePropertyName("trades");
             JsonSerializer.Serialize(writer, currencyRealizedPnl.Trades, jsonSerializerOptions);
+            if (currencyRealizedPnl.CoverageOption.IsSet)
+                if (currencyRealizedPnl.CoverageOption.Value != null)
+                {
+                    writer.WritePropertyName("coverage");
+                    JsonSerializer.Serialize(writer, currencyRealizedPnl.Coverage, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("coverage");
             if (currencyRealizedPnl.Currency != null)
                 writer.WriteString("currency", currencyRealizedPnl.Currency);
             else
                 writer.WriteNull("currency");
+
+            if (currencyRealizedPnl.Fees != null)
+                writer.WriteNumber("fees", currencyRealizedPnl.Fees.Value);
+            else
+                writer.WriteNull("fees");
+
+            if (currencyRealizedPnl.GrossRealizedPnl != null)
+                writer.WriteNumber("grossRealizedPnl", currencyRealizedPnl.GrossRealizedPnl.Value);
+            else
+                writer.WriteNull("grossRealizedPnl");
+
+            if (currencyRealizedPnl.RealizedPnl != null)
+                writer.WriteNumber("realizedPnl", currencyRealizedPnl.RealizedPnl.Value);
+            else
+                writer.WriteNull("realizedPnl");
         }
     }
 }

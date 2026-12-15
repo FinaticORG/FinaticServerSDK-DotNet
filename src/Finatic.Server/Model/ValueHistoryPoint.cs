@@ -43,13 +43,14 @@ namespace Finatic.Server.Model
         /// <param name="netExternalFlows">netExternalFlows</param>
         /// <param name="observedTotalValue">observedTotalValue</param>
         /// <param name="partial">True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop. (default to false)</param>
+        /// <param name="reconstructed">True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days. (default to false)</param>
         /// <param name="removedAccounts">Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set. (default to 0)</param>
         /// <param name="removedValue">removedValue</param>
         /// <param name="source">source</param>
         /// <param name="sourceSyncedAt">sourceSyncedAt</param>
         /// <param name="totalValue">totalValue</param>
         [JsonConstructor]
-        public ValueHistoryPoint(int accounts, DateOnly date, decimal? buyingPower = default, Option<int?> carriedAccounts = default, decimal? cash = default, Option<List<string>?> missingAccountIds = default, Option<int?> missingAccounts = default, decimal? netExternalFlows = default, Option<decimal?> observedTotalValue = default, Option<bool?> partial = default, Option<int?> removedAccounts = default, Option<decimal?> removedValue = default, SourceEnum? source = default, DateTime? sourceSyncedAt = default, decimal? totalValue = default)
+        public ValueHistoryPoint(int accounts, DateOnly date, decimal? buyingPower = default, Option<int?> carriedAccounts = default, decimal? cash = default, Option<List<string>?> missingAccountIds = default, Option<int?> missingAccounts = default, decimal? netExternalFlows = default, Option<decimal?> observedTotalValue = default, Option<bool?> partial = default, Option<bool?> reconstructed = default, Option<int?> removedAccounts = default, Option<decimal?> removedValue = default, SourceEnum? source = default, DateTime? sourceSyncedAt = default, decimal? totalValue = default)
         {
             Accounts = accounts;
             Date = date;
@@ -61,6 +62,7 @@ namespace Finatic.Server.Model
             NetExternalFlows = netExternalFlows;
             ObservedTotalValueOption = observedTotalValue;
             PartialOption = partial;
+            ReconstructedOption = reconstructed;
             RemovedAccountsOption = removedAccounts;
             RemovedValueOption = removedValue;
             Source = source;
@@ -262,6 +264,20 @@ namespace Finatic.Server.Model
         public bool? Partial { get { return this.PartialOption; } set { this.PartialOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Reconstructed
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> ReconstructedOption { get; private set; }
+
+        /// <summary>
+        /// True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.
+        /// </summary>
+        /// <value>True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.</value>
+        [JsonPropertyName("reconstructed")]
+        public bool? Reconstructed { get { return this.ReconstructedOption; } set { this.ReconstructedOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of RemovedAccounts
         /// </summary>
         [JsonIgnore]
@@ -324,6 +340,7 @@ namespace Finatic.Server.Model
             sb.Append("  NetExternalFlows: ").Append(NetExternalFlows).Append("\n");
             sb.Append("  ObservedTotalValue: ").Append(ObservedTotalValue).Append("\n");
             sb.Append("  Partial: ").Append(Partial).Append("\n");
+            sb.Append("  Reconstructed: ").Append(Reconstructed).Append("\n");
             sb.Append("  RemovedAccounts: ").Append(RemovedAccounts).Append("\n");
             sb.Append("  RemovedValue: ").Append(RemovedValue).Append("\n");
             sb.Append("  Source: ").Append(Source).Append("\n");
@@ -387,6 +404,7 @@ namespace Finatic.Server.Model
             Option<decimal?> netExternalFlows = default;
             Option<decimal?> observedTotalValue = default;
             Option<bool?> partial = default;
+            Option<bool?> reconstructed = default;
             Option<int?> removedAccounts = default;
             Option<decimal?> removedValue = default;
             Option<ValueHistoryPoint.SourceEnum?> source = default;
@@ -437,6 +455,9 @@ namespace Finatic.Server.Model
                             break;
                         case "partial":
                             partial = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
+                            break;
+                        case "reconstructed":
+                            reconstructed = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "removedAccounts":
                             removedAccounts = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
@@ -503,10 +524,13 @@ namespace Finatic.Server.Model
             if (partial.IsSet && partial.Value == null)
                 throw new ArgumentNullException(nameof(partial), "Property is not nullable for class ValueHistoryPoint.");
 
+            if (reconstructed.IsSet && reconstructed.Value == null)
+                throw new ArgumentNullException(nameof(reconstructed), "Property is not nullable for class ValueHistoryPoint.");
+
             if (removedAccounts.IsSet && removedAccounts.Value == null)
                 throw new ArgumentNullException(nameof(removedAccounts), "Property is not nullable for class ValueHistoryPoint.");
 
-            return new ValueHistoryPoint(accounts.Value!.Value!, date.Value!.Value!, buyingPower.Value!, carriedAccounts, cash.Value!, missingAccountIds, missingAccounts, netExternalFlows.Value!, observedTotalValue, partial, removedAccounts, removedValue, source.Value!, sourceSyncedAt.Value!, totalValue.Value!);
+            return new ValueHistoryPoint(accounts.Value!.Value!, date.Value!.Value!, buyingPower.Value!, carriedAccounts, cash.Value!, missingAccountIds, missingAccounts, netExternalFlows.Value!, observedTotalValue, partial, reconstructed, removedAccounts, removedValue, source.Value!, sourceSyncedAt.Value!, totalValue.Value!);
         }
 
         /// <summary>
@@ -574,6 +598,9 @@ namespace Finatic.Server.Model
 
             if (valueHistoryPoint.PartialOption.IsSet)
                 writer.WriteBoolean("partial", valueHistoryPoint.PartialOption.Value!.Value);
+
+            if (valueHistoryPoint.ReconstructedOption.IsSet)
+                writer.WriteBoolean("reconstructed", valueHistoryPoint.ReconstructedOption.Value!.Value);
 
             if (valueHistoryPoint.RemovedAccountsOption.IsSet)
                 writer.WriteNumber("removedAccounts", valueHistoryPoint.RemovedAccountsOption.Value!.Value);

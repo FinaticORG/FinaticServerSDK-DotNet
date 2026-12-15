@@ -37,13 +37,19 @@ namespace Finatic.Server.Model
         /// <param name="currencies">currencies</param>
         /// <param name="scope">scope</param>
         /// <param name="oldestSnapshotDate">oldestSnapshotDate</param>
+        /// <param name="totalCurrency">totalCurrency</param>
+        /// <param name="totalValue">totalValue</param>
+        /// <param name="totalValueByCurrency">Total value per currency (key &#39;unknown&#39; when the broker gave none); null for a partial currency. Never converted or added across currencies.</param>
         [JsonConstructor]
-        public AccountAllocation(DateOnly asOfDate, List<CurrencyAllocation> currencies, ScopeEnum scope, DateOnly? oldestSnapshotDate = default)
+        public AccountAllocation(DateOnly asOfDate, List<CurrencyAllocation> currencies, ScopeEnum scope, DateOnly? oldestSnapshotDate = default, Option<string?> totalCurrency = default, Option<decimal?> totalValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default)
         {
             AsOfDate = asOfDate;
             Currencies = currencies;
             Scope = scope;
             OldestSnapshotDate = oldestSnapshotDate;
+            TotalCurrencyOption = totalCurrency;
+            TotalValueOption = totalValue;
+            TotalValueByCurrencyOption = totalValueByCurrency;
             OnCreated();
         }
 
@@ -169,6 +175,46 @@ namespace Finatic.Server.Model
         public DateOnly? OldestSnapshotDate { get; set; }
 
         /// <summary>
+        /// Used to track the state of TotalCurrency
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> TotalCurrencyOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets TotalCurrency
+        /// </summary>
+        [JsonPropertyName("totalCurrency")]
+        public string? TotalCurrency { get { return this.TotalCurrencyOption; } set { this.TotalCurrencyOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of TotalValue
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<decimal?> TotalValueOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets TotalValue
+        /// </summary>
+        [JsonPropertyName("totalValue")]
+        public decimal? TotalValue { get { return this.TotalValueOption; } set { this.TotalValueOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of TotalValueByCurrency
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<Dictionary<string, TotalvaluebycurrencyValue>?> TotalValueByCurrencyOption { get; private set; }
+
+        /// <summary>
+        /// Total value per currency (key &#39;unknown&#39; when the broker gave none); null for a partial currency. Never converted or added across currencies.
+        /// </summary>
+        /// <value>Total value per currency (key &#39;unknown&#39; when the broker gave none); null for a partial currency. Never converted or added across currencies.</value>
+        [JsonPropertyName("totalValueByCurrency")]
+        public Dictionary<string, TotalvaluebycurrencyValue>? TotalValueByCurrency { get { return this.TotalValueByCurrencyOption; } set { this.TotalValueByCurrencyOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -186,6 +232,9 @@ namespace Finatic.Server.Model
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
             sb.Append("  OldestSnapshotDate: ").Append(OldestSnapshotDate).Append("\n");
+            sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
+            sb.Append("  TotalValue: ").Append(TotalValue).Append("\n");
+            sb.Append("  TotalValueByCurrency: ").Append(TotalValueByCurrency).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -238,6 +287,9 @@ namespace Finatic.Server.Model
             Option<List<CurrencyAllocation>?> currencies = default;
             Option<AccountAllocation.ScopeEnum?> scope = default;
             Option<DateOnly?> oldestSnapshotDate = default;
+            Option<string?> totalCurrency = default;
+            Option<decimal?> totalValue = default;
+            Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default;
 
             while (utf8JsonReader.Read())
             {
@@ -268,6 +320,15 @@ namespace Finatic.Server.Model
                         case "oldestSnapshotDate":
                             oldestSnapshotDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
+                        case "totalCurrency":
+                            totalCurrency = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "totalValue":
+                            totalValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            break;
+                        case "totalValueByCurrency":
+                            totalValueByCurrency = new Option<Dictionary<string, TotalvaluebycurrencyValue>?>(JsonSerializer.Deserialize<Dictionary<string, TotalvaluebycurrencyValue>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         default:
                             break;
                     }
@@ -295,7 +356,10 @@ namespace Finatic.Server.Model
             if (scope.IsSet && scope.Value == null)
                 throw new ArgumentNullException(nameof(scope), "Property is not nullable for class AccountAllocation.");
 
-            return new AccountAllocation(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, oldestSnapshotDate.Value!);
+            if (totalValueByCurrency.IsSet && totalValueByCurrency.Value == null)
+                throw new ArgumentNullException(nameof(totalValueByCurrency), "Property is not nullable for class AccountAllocation.");
+
+            return new AccountAllocation(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, oldestSnapshotDate.Value!, totalCurrency, totalValue, totalValueByCurrency);
         }
 
         /// <summary>
@@ -325,6 +389,9 @@ namespace Finatic.Server.Model
             if (accountAllocation.Currencies == null)
                 throw new ArgumentNullException(nameof(accountAllocation.Currencies), "Property is required for class AccountAllocation.");
 
+            if (accountAllocation.TotalValueByCurrencyOption.IsSet && accountAllocation.TotalValueByCurrency == null)
+                throw new ArgumentNullException(nameof(accountAllocation.TotalValueByCurrency), "Property is required for class AccountAllocation.");
+
             writer.WriteString("asOfDate", accountAllocation.AsOfDate.ToString(AsOfDateFormat));
 
             writer.WritePropertyName("currencies");
@@ -335,6 +402,24 @@ namespace Finatic.Server.Model
                 writer.WriteString("oldestSnapshotDate", accountAllocation.OldestSnapshotDate.Value.ToString(OldestSnapshotDateFormat));
             else
                 writer.WriteNull("oldestSnapshotDate");
+
+            if (accountAllocation.TotalCurrencyOption.IsSet)
+                if (accountAllocation.TotalCurrencyOption.Value != null)
+                    writer.WriteString("totalCurrency", accountAllocation.TotalCurrency);
+                else
+                    writer.WriteNull("totalCurrency");
+
+            if (accountAllocation.TotalValueOption.IsSet)
+                if (accountAllocation.TotalValueOption.Value != null)
+                    writer.WriteNumber("totalValue", accountAllocation.TotalValueOption.Value!.Value);
+                else
+                    writer.WriteNull("totalValue");
+
+            if (accountAllocation.TotalValueByCurrencyOption.IsSet)
+            {
+                writer.WritePropertyName("totalValueByCurrency");
+                JsonSerializer.Serialize(writer, accountAllocation.TotalValueByCurrency, jsonSerializerOptions);
+            }
         }
     }
 }

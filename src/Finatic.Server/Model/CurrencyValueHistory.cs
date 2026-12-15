@@ -40,8 +40,10 @@ namespace Finatic.Server.Model
         /// <param name="series">Every day in the requested range within coverage.</param>
         /// <param name="currency">currency</param>
         /// <param name="groups">groups</param>
+        /// <param name="reconstructedDays">Series days that include reconstructed values. (default to 0)</param>
+        /// <param name="reconstructedUntil">reconstructedUntil</param>
         [JsonConstructor]
-        public CurrencyValueHistory(List<string> accountIds, DateOnly coverageEnd, DateOnly coverageStart, ValueHistoryMetrics metrics, List<ValueHistoryPoint> series, string? currency = default, Option<List<ValueHistoryGroup>?> groups = default)
+        public CurrencyValueHistory(List<string> accountIds, DateOnly coverageEnd, DateOnly coverageStart, ValueHistoryMetrics metrics, List<ValueHistoryPoint> series, string? currency = default, Option<List<ValueHistoryGroup>?> groups = default, Option<int?> reconstructedDays = default, Option<DateOnly?> reconstructedUntil = default)
         {
             AccountIds = accountIds;
             CoverageEnd = coverageEnd;
@@ -50,6 +52,8 @@ namespace Finatic.Server.Model
             Series = series;
             Currency = currency;
             GroupsOption = groups;
+            ReconstructedDaysOption = reconstructedDays;
+            ReconstructedUntilOption = reconstructedUntil;
             OnCreated();
         }
 
@@ -109,6 +113,33 @@ namespace Finatic.Server.Model
         public List<ValueHistoryGroup>? Groups { get { return this.GroupsOption; } set { this.GroupsOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of ReconstructedDays
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> ReconstructedDaysOption { get; private set; }
+
+        /// <summary>
+        /// Series days that include reconstructed values.
+        /// </summary>
+        /// <value>Series days that include reconstructed values.</value>
+        [JsonPropertyName("reconstructedDays")]
+        public int? ReconstructedDays { get { return this.ReconstructedDaysOption; } set { this.ReconstructedDaysOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of ReconstructedUntil
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<DateOnly?> ReconstructedUntilOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets ReconstructedUntil
+        /// </summary>
+        [JsonPropertyName("reconstructedUntil")]
+        public DateOnly? ReconstructedUntil { get { return this.ReconstructedUntilOption; } set { this.ReconstructedUntilOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -129,6 +160,8 @@ namespace Finatic.Server.Model
             sb.Append("  Series: ").Append(Series).Append("\n");
             sb.Append("  Currency: ").Append(Currency).Append("\n");
             sb.Append("  Groups: ").Append(Groups).Append("\n");
+            sb.Append("  ReconstructedDays: ").Append(ReconstructedDays).Append("\n");
+            sb.Append("  ReconstructedUntil: ").Append(ReconstructedUntil).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -161,6 +194,11 @@ namespace Finatic.Server.Model
         public static string CoverageStartFormat { get; set; } = "yyyy'-'MM'-'dd";
 
         /// <summary>
+        /// The format to use to serialize ReconstructedUntil
+        /// </summary>
+        public static string ReconstructedUntilFormat { get; set; } = "yyyy'-'MM'-'dd";
+
+        /// <summary>
         /// Deserializes json to <see cref="CurrencyValueHistory" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
@@ -184,6 +222,8 @@ namespace Finatic.Server.Model
             Option<List<ValueHistoryPoint>?> series = default;
             Option<string?> currency = default;
             Option<List<ValueHistoryGroup>?> groups = default;
+            Option<int?> reconstructedDays = default;
+            Option<DateOnly?> reconstructedUntil = default;
 
             while (utf8JsonReader.Read())
             {
@@ -220,6 +260,12 @@ namespace Finatic.Server.Model
                             break;
                         case "groups":
                             groups = new Option<List<ValueHistoryGroup>?>(JsonSerializer.Deserialize<List<ValueHistoryGroup>>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "reconstructedDays":
+                            reconstructedDays = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "reconstructedUntil":
+                            reconstructedUntil = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         default:
                             break;
@@ -260,7 +306,10 @@ namespace Finatic.Server.Model
             if (series.IsSet && series.Value == null)
                 throw new ArgumentNullException(nameof(series), "Property is not nullable for class CurrencyValueHistory.");
 
-            return new CurrencyValueHistory(accountIds.Value!, coverageEnd.Value!.Value!, coverageStart.Value!.Value!, metrics.Value!, series.Value!, currency.Value!, groups);
+            if (reconstructedDays.IsSet && reconstructedDays.Value == null)
+                throw new ArgumentNullException(nameof(reconstructedDays), "Property is not nullable for class CurrencyValueHistory.");
+
+            return new CurrencyValueHistory(accountIds.Value!, coverageEnd.Value!.Value!, coverageStart.Value!.Value!, metrics.Value!, series.Value!, currency.Value!, groups, reconstructedDays, reconstructedUntil);
         }
 
         /// <summary>
@@ -319,6 +368,14 @@ namespace Finatic.Server.Model
                 }
                 else
                     writer.WriteNull("groups");
+            if (currencyValueHistory.ReconstructedDaysOption.IsSet)
+                writer.WriteNumber("reconstructedDays", currencyValueHistory.ReconstructedDaysOption.Value!.Value);
+
+            if (currencyValueHistory.ReconstructedUntilOption.IsSet)
+                if (currencyValueHistory.ReconstructedUntilOption.Value != null)
+                    writer.WriteString("reconstructedUntil", currencyValueHistory.ReconstructedUntilOption.Value!.Value.ToString(ReconstructedUntilFormat));
+                else
+                    writer.WriteNull("reconstructedUntil");
         }
     }
 }
