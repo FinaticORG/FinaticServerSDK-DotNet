@@ -38,16 +38,22 @@ namespace Finatic.Server.Model
         /// <param name="coverageStart">coverageStart</param>
         /// <param name="endDate">endDate</param>
         /// <param name="groupBy">groupBy</param>
+        /// <param name="latestValue">latestValue</param>
+        /// <param name="latestValueByCurrency">Total value on the last day of each currency&#39;s series (key &#39;unknown&#39; when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.</param>
         /// <param name="startDate">startDate</param>
+        /// <param name="totalCurrency">totalCurrency</param>
         [JsonConstructor]
-        public AccountValueHistory(List<CurrencyValueHistory> currencies, ScopeEnum scope, DateOnly? coverageStart = default, DateOnly? endDate = default, Option<GroupByEnum?> groupBy = default, DateOnly? startDate = default)
+        public AccountValueHistory(List<CurrencyValueHistory> currencies, ScopeEnum scope, DateOnly? coverageStart = default, DateOnly? endDate = default, Option<GroupByEnum?> groupBy = default, Option<decimal?> latestValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
         {
             Currencies = currencies;
             Scope = scope;
             CoverageStart = coverageStart;
             EndDate = endDate;
             GroupByOption = groupBy;
+            LatestValueOption = latestValue;
+            LatestValueByCurrencyOption = latestValueByCurrency;
             StartDate = startDate;
+            TotalCurrencyOption = totalCurrency;
             OnCreated();
         }
 
@@ -257,10 +263,50 @@ namespace Finatic.Server.Model
         public DateOnly? EndDate { get; set; }
 
         /// <summary>
+        /// Used to track the state of LatestValue
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<decimal?> LatestValueOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets LatestValue
+        /// </summary>
+        [JsonPropertyName("latestValue")]
+        public decimal? LatestValue { get { return this.LatestValueOption; } set { this.LatestValueOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of LatestValueByCurrency
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<Dictionary<string, TotalvaluebycurrencyValue>?> LatestValueByCurrencyOption { get; private set; }
+
+        /// <summary>
+        /// Total value on the last day of each currency&#39;s series (key &#39;unknown&#39; when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.
+        /// </summary>
+        /// <value>Total value on the last day of each currency&#39;s series (key &#39;unknown&#39; when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.</value>
+        [JsonPropertyName("latestValueByCurrency")]
+        public Dictionary<string, TotalvaluebycurrencyValue>? LatestValueByCurrency { get { return this.LatestValueByCurrencyOption; } set { this.LatestValueByCurrencyOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets StartDate
         /// </summary>
         [JsonPropertyName("startDate")]
         public DateOnly? StartDate { get; set; }
+
+        /// <summary>
+        /// Used to track the state of TotalCurrency
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> TotalCurrencyOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets TotalCurrency
+        /// </summary>
+        [JsonPropertyName("totalCurrency")]
+        public string? TotalCurrency { get { return this.TotalCurrencyOption; } set { this.TotalCurrencyOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -281,7 +327,10 @@ namespace Finatic.Server.Model
             sb.Append("  CoverageStart: ").Append(CoverageStart).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
             sb.Append("  GroupBy: ").Append(GroupBy).Append("\n");
+            sb.Append("  LatestValue: ").Append(LatestValue).Append("\n");
+            sb.Append("  LatestValueByCurrency: ").Append(LatestValueByCurrency).Append("\n");
             sb.Append("  StartDate: ").Append(StartDate).Append("\n");
+            sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -340,7 +389,10 @@ namespace Finatic.Server.Model
             Option<DateOnly?> coverageStart = default;
             Option<DateOnly?> endDate = default;
             Option<AccountValueHistory.GroupByEnum?> groupBy = default;
+            Option<decimal?> latestValue = default;
+            Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default;
             Option<DateOnly?> startDate = default;
+            Option<string?> totalCurrency = default;
 
             while (utf8JsonReader.Read())
             {
@@ -376,8 +428,17 @@ namespace Finatic.Server.Model
                             if (groupByRawValue != null)
                                 groupBy = new Option<AccountValueHistory.GroupByEnum?>(AccountValueHistory.GroupByEnumFromStringOrDefault(groupByRawValue));
                             break;
+                        case "latestValue":
+                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            break;
+                        case "latestValueByCurrency":
+                            latestValueByCurrency = new Option<Dictionary<string, TotalvaluebycurrencyValue>?>(JsonSerializer.Deserialize<Dictionary<string, TotalvaluebycurrencyValue>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "startDate":
                             startDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "totalCurrency":
+                            totalCurrency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         default:
                             break;
@@ -406,7 +467,10 @@ namespace Finatic.Server.Model
             if (scope.IsSet && scope.Value == null)
                 throw new ArgumentNullException(nameof(scope), "Property is not nullable for class AccountValueHistory.");
 
-            return new AccountValueHistory(currencies.Value!, scope.Value!.Value!, coverageStart.Value!, endDate.Value!, groupBy, startDate.Value!);
+            if (latestValueByCurrency.IsSet && latestValueByCurrency.Value == null)
+                throw new ArgumentNullException(nameof(latestValueByCurrency), "Property is not nullable for class AccountValueHistory.");
+
+            return new AccountValueHistory(currencies.Value!, scope.Value!.Value!, coverageStart.Value!, endDate.Value!, groupBy, latestValue, latestValueByCurrency, startDate.Value!, totalCurrency);
         }
 
         /// <summary>
@@ -436,6 +500,9 @@ namespace Finatic.Server.Model
             if (accountValueHistory.Currencies == null)
                 throw new ArgumentNullException(nameof(accountValueHistory.Currencies), "Property is required for class AccountValueHistory.");
 
+            if (accountValueHistory.LatestValueByCurrencyOption.IsSet && accountValueHistory.LatestValueByCurrency == null)
+                throw new ArgumentNullException(nameof(accountValueHistory.LatestValueByCurrency), "Property is required for class AccountValueHistory.");
+
             writer.WritePropertyName("currencies");
             JsonSerializer.Serialize(writer, accountValueHistory.Currencies, jsonSerializerOptions);
             var scopeRawValue = AccountValueHistory.ScopeEnumToJsonValue(accountValueHistory.Scope);
@@ -456,10 +523,27 @@ namespace Finatic.Server.Model
             else
                 writer.WriteNull("groupBy");
 
+            if (accountValueHistory.LatestValueOption.IsSet)
+                if (accountValueHistory.LatestValueOption.Value != null)
+                    writer.WriteNumber("latestValue", accountValueHistory.LatestValueOption.Value!.Value);
+                else
+                    writer.WriteNull("latestValue");
+
+            if (accountValueHistory.LatestValueByCurrencyOption.IsSet)
+            {
+                writer.WritePropertyName("latestValueByCurrency");
+                JsonSerializer.Serialize(writer, accountValueHistory.LatestValueByCurrency, jsonSerializerOptions);
+            }
             if (accountValueHistory.StartDate != null)
                 writer.WriteString("startDate", accountValueHistory.StartDate.Value.ToString(StartDateFormat));
             else
                 writer.WriteNull("startDate");
+
+            if (accountValueHistory.TotalCurrencyOption.IsSet)
+                if (accountValueHistory.TotalCurrencyOption.Value != null)
+                    writer.WriteString("totalCurrency", accountValueHistory.TotalCurrency);
+                else
+                    writer.WriteNull("totalCurrency");
         }
     }
 }
