@@ -82,7 +82,8 @@ sent as given, including provider-specific ones:
 ```csharp
 var result = await client.PlaceOrderAsync(accountId, new Dictionary<string, object?>
 {
-    ["symbol"] = "AAPL", ["quantity"] = 1, ["side"] = "BUY", ["orderType"] = "MARKET",
+    ["symbol"] = "AAPL", ["assetType"] = "equity", ["orderType"] = "market",
+    ["action"] = "buy", ["orderQty"] = 1, ["timeInForce"] = "day",
 }, idempotencyKey: orderKey); // orderKey = FinaticServerClient.NewIdempotencyKey(), stored with your order intent
 Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
 ```
