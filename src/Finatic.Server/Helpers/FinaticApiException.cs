@@ -97,6 +97,18 @@ namespace Finatic.Server
                                 if (f.ValueKind == JsonValueKind.Object && Str(f, "path") is { Length: > 0 } path) { field = path; break; }
                             }
                         }
+                        if (field == null && details != null && details.TryGetValue("errors", out var errs) && errs.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var item in errs.EnumerateArray())
+                            {
+                                if (item.ValueKind == JsonValueKind.Object && item.TryGetProperty("loc", out var eloc) && eloc.ValueKind == JsonValueKind.Array)
+                                {
+                                    var joined = string.Join(".", eloc.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.String ? x.GetString() : x.GetRawText()));
+                                    if (joined.Length > 0) field = joined;
+                                    break;
+                                }
+                            }
+                        }
                     }
                     else if (root.TryGetProperty("detail", out var detail))
                     {

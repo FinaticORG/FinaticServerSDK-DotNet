@@ -32,6 +32,15 @@ public class ErrorTests
     }
 
     [Fact]
+    public void FieldFromDetailsErrorsLoc()
+    {
+        var e = Parse(422, """{"trace_id":"t1","error":{"type":"VALIDATION","code":"VALIDATION_ERROR","message":"Invalid order payload for broker: assetType: Field required","status":422,"details":{"errors":[{"type":"missing","loc":["assetType"],"msg":"Field required"}]}}}""");
+        Assert.Equal("assetType", e.Field);
+        Assert.Equal("t1", e.TraceId);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, e.StatusCode);
+    }
+
+    [Fact]
     public void NonEnvelopeBodiesStillSurface()
     {
         var html = Parse(502, "<html>bad gateway</html>");
