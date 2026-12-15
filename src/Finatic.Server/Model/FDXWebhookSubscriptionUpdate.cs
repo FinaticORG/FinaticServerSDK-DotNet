@@ -142,7 +142,12 @@ namespace Finatic.Server.Model
             /// <summary>
             /// Enum ConnectionReauthRequired for value: connection.reauth.required
             /// </summary>
-            ConnectionReauthRequired = 18
+            ConnectionReauthRequired = 18,
+
+            /// <summary>
+            /// Enum UserMerged for value: user.merged
+            /// </summary>
+            UserMerged = 19
         }
 
         /// <summary>
@@ -206,6 +211,9 @@ namespace Finatic.Server.Model
 
             if (value.Equals("connection.reauth.required"))
                 return EventTypesEnum.ConnectionReauthRequired;
+
+            if (value.Equals("user.merged"))
+                return EventTypesEnum.UserMerged;
 
             throw new NotImplementedException($"Could not convert value to type EventTypesEnum: '{value}'");
         }
@@ -271,6 +279,9 @@ namespace Finatic.Server.Model
             if (value.Equals("connection.reauth.required"))
                 return EventTypesEnum.ConnectionReauthRequired;
 
+            if (value.Equals("user.merged"))
+                return EventTypesEnum.UserMerged;
+
             return null;
         }
 
@@ -335,6 +346,9 @@ namespace Finatic.Server.Model
 
             if (value == EventTypesEnum.ConnectionReauthRequired)
                 return "connection.reauth.required";
+
+            if (value == EventTypesEnum.UserMerged)
+                return "user.merged";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }

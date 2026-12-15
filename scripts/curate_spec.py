@@ -66,6 +66,19 @@ METHOD_NAMES = {
     "finaticV1GetAccountsAccountIdRiskStatus": "getRiskStatus",
     "finaticV1GetAccountsAccountIdTransactions": "listTransactions",
     "finaticV1GetAccountsAccountIdResource": "getAccountResource",
+    "finaticV1GetAccountsAllocation": "getAllocation",
+    "finaticV1GetAccountsHistory": "getValueHistory",
+    "finaticV1GetAccountsRealizedPnl": "getRealizedPnl",
+    "finaticV1GetAccountsAccountIdAllocation": "getAccountAllocation",
+    "finaticV1GetAccountsAccountIdFills": "listFills",
+    "finaticV1GetAccountsAccountIdHistory": "getAccountValueHistory",
+    "finaticV1GetAccountsAccountIdRealizedPnl": "getAccountRealizedPnl",
+    "finaticV1DeleteCompanyMtIngestHost": "removeMtIngestHost",
+    "finaticV1PutCompanyMtIngestHost": "setMtIngestHost",
+    "finaticV1GetCompanyMtIngestHostStatus": "getMtIngestHostStatus",
+    "finaticV1PostCompanyMtIngestHostVerify": "verifyMtIngestHost",
+    "finaticV1GetIntegrationsBrokerOrderSchema": "getPublicOrderSchema",
+    "finaticV1PostRealtimeTicket": "createRealtimeTicket",
     "finaticV1GetIntegrations": "listIntegrations",
     "finaticV1PostSessionInit": "initSession",
     "finaticV1GetSessionPortal": "getPortalUrl",
@@ -175,6 +188,7 @@ def curate(spec: dict, profile: str) -> dict:
 
     schemas = out.get("components", {}).get("schemas", {})
     collapse_freeform_unions(schemas)
+    collapse_enum_string_unions(out)
     needed: set[str] = set(HELPER_SCHEMAS) if profile == "server" else set()
     refs(paths, needed)
     frontier = list(needed)
@@ -200,6 +214,37 @@ FREEFORM = {"additionalProperties": True, "type": "object"}
 # Schemas the hand-written helpers decode (webhook events) even when no
 # operation references them after collapse_freeform_unions.
 HELPER_SCHEMAS = {"FDXWebhookPayload", "FDXSyncSummaryData", "FDXOrdersSyncSummaryChangeCounts"}
+
+
+def collapse_enum_string_unions(node) -> None:
+    """anyOf/oneOf [inline string enum, plain string] -> string.
+
+    openapi-generator's csharp generichost emits a constructor with two
+    parameters both named `string` for this union (CS0100), so the model does
+    not compile. The enum values stay in the description. Only the exact
+    [enum, string] shape (optionally nullable) is touched.
+    """
+    if isinstance(node, dict):
+        for key in ("anyOf", "oneOf"):
+            members = node.get(key)
+            if not isinstance(members, list):
+                continue
+            rest = [m for m in members if m != {"type": "null"}]
+            enums = [m for m in rest if m.get("type") == "string" and "enum" in m]
+            plain = [m for m in rest if m == {"type": "string"}]
+            if len(rest) == 2 and len(enums) == 1 and len(plain) == 1:
+                note = "Known values: " + ", ".join(map(str, enums[0]["enum"])) + "."
+                node["description"] = (node.get("description", "") + " " + note).strip()
+                del node[key]
+                if len(rest) < len(members):
+                    node["anyOf"] = [{"type": "string"}, {"type": "null"}]
+                else:
+                    node["type"] = "string"
+        for value in list(node.values()):
+            collapse_enum_string_unions(value)
+    elif isinstance(node, list):
+        for value in node:
+            collapse_enum_string_unions(value)
 
 
 def collapse_freeform_unions(node) -> None:
