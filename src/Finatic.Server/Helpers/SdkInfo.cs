@@ -7,7 +7,7 @@ namespace Finatic.Server
     public static class SdkInfo
     {
         /// <summary>SDK release. scripts/set_version.sh keeps it equal to the package version.</summary>
-        public const string Version = "0.4.0";
+        public const string Version = "0.4.1";
 
         /// <summary>NuGet package id.</summary>
         public const string Name = "Finatic.Server";
