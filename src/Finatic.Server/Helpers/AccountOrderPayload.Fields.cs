@@ -16,7 +16,8 @@ namespace Finatic.Server.Model
         /// <example><code>
         /// AccountOrderPayload.FromFields(new Dictionary&lt;string, object?&gt;
         /// {
-        ///     ["symbol"] = "AAPL", ["quantity"] = 1, ["side"] = "BUY", ["orderType"] = "MARKET",
+        ///     ["symbol"] = "AAPL", ["assetType"] = "equity", ["orderType"] = "market",
+        ///     ["action"] = "buy", ["orderQty"] = 1, ["timeInForce"] = "day",
         /// });
         /// </code></example>
         public static AccountOrderPayload FromFields(IEnumerable<KeyValuePair<string, object?>> fields)
