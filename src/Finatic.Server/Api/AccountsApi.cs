@@ -122,7 +122,7 @@ namespace Finatic.Server.Api
         /// Get Account Realized Pnl
         /// </summary>
         /// <remarks>
-        /// One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        /// One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
@@ -137,7 +137,7 @@ namespace Finatic.Server.Api
         /// Get Account Realized Pnl
         /// </summary>
         /// <remarks>
-        /// One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        /// One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
@@ -213,26 +213,28 @@ namespace Finatic.Server.Api
         /// Get Accounts Allocation
         /// </summary>
         /// <remarks>
-        /// Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        /// Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>&gt;</returns>
-        Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Allocation
         /// </summary>
         /// <remarks>
-        /// Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        /// Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
         /// </remarks>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>?&gt;</returns>
-        Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Order
@@ -294,28 +296,30 @@ namespace Finatic.Server.Api
         /// Get Accounts Realized Pnl
         /// </summary>
         /// <remarks>
-        /// Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        /// Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>&gt;</returns>
-        Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Realized Pnl
         /// </summary>
         /// <remarks>
-        /// Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        /// Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
         /// </remarks>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>?&gt;</returns>
-        Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Risk Status
@@ -346,30 +350,32 @@ namespace Finatic.Server.Api
         /// Get Accounts Value History
         /// </summary>
         /// <remarks>
-        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>&gt;</returns>
-        Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Value History
         /// </summary>
         /// <remarks>
-        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </remarks>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>?&gt;</returns>
-        Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List Accounts
@@ -4536,7 +4542,7 @@ namespace Finatic.Server.Api
         partial void OnErrorGetAccountRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
 
         /// <summary>
-        /// Get Account Realized Pnl One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        /// Get Account Realized Pnl One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
@@ -4557,7 +4563,7 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// Get Account Realized Pnl One account&#39;s realized P&amp;L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        /// Get Account Realized Pnl One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
@@ -6355,18 +6361,19 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetAllocation(ref Option<DateOnly?> asOf, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetAllocation(ref Option<DateOnly?> asOf, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="asOf"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAllocationDefaultImplementation(IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment)
+        private void AfterGetAllocationDefaultImplementation(IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetAllocation(ref suppressDefaultLog, apiResponseLocalVar, asOf, xFinaticEnvironment);
+            AfterGetAllocation(ref suppressDefaultLog, apiResponseLocalVar, asOf, accountMode, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -6377,8 +6384,9 @@ namespace Finatic.Server.Api
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="asOf"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAllocation(ref bool suppressDefaultLog, IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment);
+        partial void AfterGetAllocation(ref bool suppressDefaultLog, IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -6387,11 +6395,12 @@ namespace Finatic.Server.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="asOf"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAllocationDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetAllocationDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAllocation(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, asOf, xFinaticEnvironment);
+            OnErrorGetAllocation(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, asOf, accountMode, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -6404,21 +6413,23 @@ namespace Finatic.Server.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="asOf"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAllocation(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetAllocation(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
 
         /// <summary>
-        /// Get Accounts Allocation Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        /// Get Accounts Allocation Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
         /// </summary>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>&gt;</returns>
-        public async Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetAllocationAsync(asOf, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetAllocationAsync(asOf, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -6427,20 +6438,21 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// Get Accounts Allocation Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        /// Get Accounts Allocation Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>&gt;</returns>
-        public async Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetAllocation(ref asOf, ref xFinaticEnvironment);
+                FormatGetAllocation(ref asOf, ref accountMode, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -6455,6 +6467,9 @@ namespace Finatic.Server.Api
 
                     if (asOf.IsSet)
                         parseQueryStringLocalVar["asOf"] = ClientUtils.ParameterToString(asOf.Value);
+
+                    if (accountMode.IsSet)
+                        parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -6501,7 +6516,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetAllocationDefaultImplementation(apiResponseLocalVar, asOf, xFinaticEnvironment);
+                        AfterGetAllocationDefaultImplementation(apiResponseLocalVar, asOf, accountMode, xFinaticEnvironment);
 
                         Events.ExecuteOnGetAllocation(apiResponseLocalVar);
 
@@ -6515,7 +6530,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetAllocationDefaultImplementation(e, "/api/v1/accounts/allocation", uriBuilderLocalVar.Path, asOf, xFinaticEnvironment);
+                OnErrorGetAllocationDefaultImplementation(e, "/api/v1/accounts/allocation", uriBuilderLocalVar.Path, asOf, accountMode, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetAllocation(e);
                 throw;
             }
@@ -8200,7 +8215,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetRealizedPnl(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetRealizedPnl(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -8208,11 +8223,12 @@ namespace Finatic.Server.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetRealizedPnlDefaultImplementation(IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
+        private void AfterGetRealizedPnlDefaultImplementation(IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetRealizedPnl(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, xFinaticEnvironment);
+            AfterGetRealizedPnl(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -8224,8 +8240,9 @@ namespace Finatic.Server.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetRealizedPnl(ref bool suppressDefaultLog, IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+        partial void AfterGetRealizedPnl(ref bool suppressDefaultLog, IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -8235,11 +8252,12 @@ namespace Finatic.Server.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetRealizedPnlDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetRealizedPnlDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetRealizedPnl(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, xFinaticEnvironment);
+            OnErrorGetRealizedPnl(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -8253,22 +8271,24 @@ namespace Finatic.Server.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
 
         /// <summary>
-        /// Get Accounts Realized Pnl Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        /// Get Accounts Realized Pnl Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
         /// </summary>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>&gt;</returns>
-        public async Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetRealizedPnlAsync(startDate, endDate, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetRealizedPnlAsync(startDate, endDate, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -8277,21 +8297,22 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// Get Accounts Realized Pnl Realized P&amp;L and trade statistics of every account the session can read.  FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        /// Get Accounts Realized Pnl Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>&gt;</returns>
-        public async Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetRealizedPnl(ref startDate, ref endDate, ref xFinaticEnvironment);
+                FormatGetRealizedPnl(ref startDate, ref endDate, ref accountMode, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -8309,6 +8330,9 @@ namespace Finatic.Server.Api
 
                     if (endDate.IsSet)
                         parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
+
+                    if (accountMode.IsSet)
+                        parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -8355,7 +8379,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetRealizedPnlDefaultImplementation(apiResponseLocalVar, startDate, endDate, xFinaticEnvironment);
+                        AfterGetRealizedPnlDefaultImplementation(apiResponseLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
 
                         Events.ExecuteOnGetRealizedPnl(apiResponseLocalVar);
 
@@ -8369,7 +8393,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetRealizedPnlDefaultImplementation(e, "/api/v1/accounts/realized-pnl", uriBuilderLocalVar.Path, startDate, endDate, xFinaticEnvironment);
+                OnErrorGetRealizedPnlDefaultImplementation(e, "/api/v1/accounts/realized-pnl", uriBuilderLocalVar.Path, startDate, endDate, accountMode, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetRealizedPnl(e);
                 throw;
             }
@@ -9405,7 +9429,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetValueHistory(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> groupBy, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetValueHistory(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> groupBy, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -9414,11 +9438,12 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetValueHistoryDefaultImplementation(IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> xFinaticEnvironment)
+        private void AfterGetValueHistoryDefaultImplementation(IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetValueHistory(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, groupBy, xFinaticEnvironment);
+            AfterGetValueHistory(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -9431,8 +9456,9 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetValueHistory(ref bool suppressDefaultLog, IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> xFinaticEnvironment);
+        partial void AfterGetValueHistory(ref bool suppressDefaultLog, IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -9443,11 +9469,12 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetValueHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetValueHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetValueHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, groupBy, xFinaticEnvironment);
+            OnErrorGetValueHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -9462,23 +9489,25 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
+        /// <param name="accountMode"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetValueHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetValueHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
 
         /// <summary>
-        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </summary>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetValueHistoryAsync(startDate, endDate, groupBy, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetValueHistoryAsync(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -9487,22 +9516,23 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
+        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetValueHistory(ref startDate, ref endDate, ref groupBy, ref xFinaticEnvironment);
+                FormatGetValueHistory(ref startDate, ref endDate, ref groupBy, ref accountMode, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -9523,6 +9553,9 @@ namespace Finatic.Server.Api
 
                     if (groupBy.IsSet)
                         parseQueryStringLocalVar["groupBy"] = ClientUtils.ParameterToString(groupBy.Value);
+
+                    if (accountMode.IsSet)
+                        parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -9569,7 +9602,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetValueHistoryDefaultImplementation(apiResponseLocalVar, startDate, endDate, groupBy, xFinaticEnvironment);
+                        AfterGetValueHistoryDefaultImplementation(apiResponseLocalVar, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
 
                         Events.ExecuteOnGetValueHistory(apiResponseLocalVar);
 
@@ -9583,7 +9616,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetValueHistoryDefaultImplementation(e, "/api/v1/accounts/history", uriBuilderLocalVar.Path, startDate, endDate, groupBy, xFinaticEnvironment);
+                OnErrorGetValueHistoryDefaultImplementation(e, "/api/v1/accounts/history", uriBuilderLocalVar.Path, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetValueHistory(e);
                 throw;
             }

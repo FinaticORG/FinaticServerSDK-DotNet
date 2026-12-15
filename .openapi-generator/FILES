@@ -71,6 +71,7 @@ src/Finatic.Server/Model/Contractmultiplier.cs
 src/Finatic.Server/Model/Contractmultiplier1.cs
 src/Finatic.Server/Model/Costbasis.cs
 src/Finatic.Server/Model/Costbasiswithcommission.cs
+src/Finatic.Server/Model/CoverageDateRange.cs
 src/Finatic.Server/Model/CreateSessionRequest.cs
 src/Finatic.Server/Model/CurrencyAllocation.cs
 src/Finatic.Server/Model/CurrencyRealizedPnl.cs
@@ -215,6 +216,7 @@ src/Finatic.Server/Model/PublicTradeCapability.cs
 src/Finatic.Server/Model/Quantity.cs
 src/Finatic.Server/Model/Quantity1.cs
 src/Finatic.Server/Model/Quantity2.cs
+src/Finatic.Server/Model/RealizedPnlCoverage.cs
 src/Finatic.Server/Model/RealizedTrade.cs
 src/Finatic.Server/Model/Realizedprofitloss.cs
 src/Finatic.Server/Model/Realizedprofitlosspercent.cs
@@ -268,12 +270,14 @@ src/Finatic.Server/Model/TokenResponseDataEnvelope.cs
 src/Finatic.Server/Model/TokenResponseDataPayload.cs
 src/Finatic.Server/Model/Totalcashvalue.cs
 src/Finatic.Server/Model/Totalrealizedpnl.cs
+src/Finatic.Server/Model/TotalvaluebycurrencyValue.cs
 src/Finatic.Server/Model/TradeStats.cs
 src/Finatic.Server/Model/Transactionamount.cs
 src/Finatic.Server/Model/Units.cs
 src/Finatic.Server/Model/Unrealizedprofitloss.cs
 src/Finatic.Server/Model/Unrealizedprofitloss1.cs
 src/Finatic.Server/Model/Unrealizedprofitlosspercent.cs
+src/Finatic.Server/Model/UnreconciledInstrument.cs
 src/Finatic.Server/Model/UserOffboardingConnectionResult.cs
 src/Finatic.Server/Model/UserOffboardingResult.cs
 src/Finatic.Server/Model/UserOffboardingResultEnvelope.cs

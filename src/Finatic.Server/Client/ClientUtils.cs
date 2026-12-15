@@ -148,6 +148,8 @@ namespace Finatic.Server.Client
                 return AccountOrderSchemaResponse.ActionEnumToJsonValue(accountOrderSchemaResponseActionEnum);
             if (obj is AccountRealizedPnl.ScopeEnum accountRealizedPnlScopeEnum)
                 return AccountRealizedPnl.ScopeEnumToJsonValue(accountRealizedPnlScopeEnum);
+            if (obj is AccountRealizedPnl.BasisEnum accountRealizedPnlBasisEnum)
+                return AccountRealizedPnl.BasisEnumToJsonValue(accountRealizedPnlBasisEnum);
             if (obj is AccountRealizedPnl.MethodEnum accountRealizedPnlMethodEnum)
                 return AccountRealizedPnl.MethodEnumToJsonValue(accountRealizedPnlMethodEnum);
             if (obj is AccountRiskStatusResponse.StatusEnum accountRiskStatusResponseStatusEnum)
@@ -280,6 +282,8 @@ namespace Finatic.Server.Client
                 return TimingTransportValueConverter.ToJsonValue(timingTransport);
             if (obj is TimingUnit timingUnit)
                 return TimingUnitValueConverter.ToJsonValue(timingUnit);
+            if (obj is UnreconciledInstrument.ReasonEnum unreconciledInstrumentReasonEnum)
+                return UnreconciledInstrument.ReasonEnumToJsonValue(unreconciledInstrumentReasonEnum);
             if (obj is UserOffboardingConnectionResult.ActionEnum userOffboardingConnectionResultActionEnum)
                 return UserOffboardingConnectionResult.ActionEnumToJsonValue(userOffboardingConnectionResultActionEnum);
             if (obj is UserOffboardingResult.StateEnum userOffboardingResultStateEnum)

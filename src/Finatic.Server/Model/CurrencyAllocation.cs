@@ -38,38 +38,38 @@ namespace Finatic.Server.Model
         /// <param name="byAssetClass">byAssetClass</param>
         /// <param name="byBroker">byBroker</param>
         /// <param name="bySymbol">bySymbol</param>
-        /// <param name="cash">Sum of cash.</param>
         /// <param name="concentration">concentration</param>
         /// <param name="notionalExposure">Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices.</param>
         /// <param name="observedTotalValue">Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.</param>
         /// <param name="positionsValue">Sum of valued positions.</param>
-        /// <param name="unattributedValue">totalValue - cash - positionsValue.</param>
         /// <param name="byUser">byUser</param>
+        /// <param name="cash">cash</param>
         /// <param name="currency">currency</param>
         /// <param name="missingAccountIds">Ids of the missing accounts.</param>
         /// <param name="missingAccounts">Accounts without a recent snapshot. (default to 0)</param>
         /// <param name="partial">True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only. (default to false)</param>
         /// <param name="totalValue">totalValue</param>
+        /// <param name="unattributedValue">unattributedValue</param>
         [JsonConstructor]
-        public CurrencyAllocation(int accounts, List<AllocationBucket> byAccount, List<AllocationBucket> byAssetClass, List<AllocationBucket> byBroker, List<AllocationBucket> bySymbol, decimal cash, Concentration concentration, List<AllocationBucket> notionalExposure, decimal observedTotalValue, decimal positionsValue, decimal unattributedValue, List<AllocationBucket>? byUser = default, string? currency = default, Option<List<string>?> missingAccountIds = default, Option<int?> missingAccounts = default, Option<bool?> partial = default, decimal? totalValue = default)
+        public CurrencyAllocation(int accounts, List<AllocationBucket> byAccount, List<AllocationBucket> byAssetClass, List<AllocationBucket> byBroker, List<AllocationBucket> bySymbol, Concentration concentration, List<AllocationBucket> notionalExposure, decimal observedTotalValue, decimal positionsValue, List<AllocationBucket>? byUser = default, decimal? cash = default, string? currency = default, Option<List<string>?> missingAccountIds = default, Option<int?> missingAccounts = default, Option<bool?> partial = default, decimal? totalValue = default, decimal? unattributedValue = default)
         {
             Accounts = accounts;
             ByAccount = byAccount;
             ByAssetClass = byAssetClass;
             ByBroker = byBroker;
             BySymbol = bySymbol;
-            Cash = cash;
             Concentration = concentration;
             NotionalExposure = notionalExposure;
             ObservedTotalValue = observedTotalValue;
             PositionsValue = positionsValue;
-            UnattributedValue = unattributedValue;
             ByUser = byUser;
+            Cash = cash;
             Currency = currency;
             MissingAccountIdsOption = missingAccountIds;
             MissingAccountsOption = missingAccounts;
             PartialOption = partial;
             TotalValue = totalValue;
+            UnattributedValue = unattributedValue;
             OnCreated();
         }
 
@@ -106,13 +106,6 @@ namespace Finatic.Server.Model
         public List<AllocationBucket> BySymbol { get; set; }
 
         /// <summary>
-        /// Sum of cash.
-        /// </summary>
-        /// <value>Sum of cash.</value>
-        [JsonPropertyName("cash")]
-        public decimal Cash { get; set; }
-
-        /// <summary>
         /// Gets or Sets Concentration
         /// </summary>
         [JsonPropertyName("concentration")]
@@ -140,17 +133,16 @@ namespace Finatic.Server.Model
         public decimal PositionsValue { get; set; }
 
         /// <summary>
-        /// totalValue - cash - positionsValue.
-        /// </summary>
-        /// <value>totalValue - cash - positionsValue.</value>
-        [JsonPropertyName("unattributedValue")]
-        public decimal UnattributedValue { get; set; }
-
-        /// <summary>
         /// Gets or Sets ByUser
         /// </summary>
         [JsonPropertyName("byUser")]
         public List<AllocationBucket>? ByUser { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Cash
+        /// </summary>
+        [JsonPropertyName("cash")]
+        public decimal? Cash { get; set; }
 
         /// <summary>
         /// Gets or Sets Currency
@@ -207,6 +199,12 @@ namespace Finatic.Server.Model
         public decimal? TotalValue { get; set; }
 
         /// <summary>
+        /// Gets or Sets UnattributedValue
+        /// </summary>
+        [JsonPropertyName("unattributedValue")]
+        public decimal? UnattributedValue { get; set; }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -225,18 +223,18 @@ namespace Finatic.Server.Model
             sb.Append("  ByAssetClass: ").Append(ByAssetClass).Append("\n");
             sb.Append("  ByBroker: ").Append(ByBroker).Append("\n");
             sb.Append("  BySymbol: ").Append(BySymbol).Append("\n");
-            sb.Append("  Cash: ").Append(Cash).Append("\n");
             sb.Append("  Concentration: ").Append(Concentration).Append("\n");
             sb.Append("  NotionalExposure: ").Append(NotionalExposure).Append("\n");
             sb.Append("  ObservedTotalValue: ").Append(ObservedTotalValue).Append("\n");
             sb.Append("  PositionsValue: ").Append(PositionsValue).Append("\n");
-            sb.Append("  UnattributedValue: ").Append(UnattributedValue).Append("\n");
             sb.Append("  ByUser: ").Append(ByUser).Append("\n");
+            sb.Append("  Cash: ").Append(Cash).Append("\n");
             sb.Append("  Currency: ").Append(Currency).Append("\n");
             sb.Append("  MissingAccountIds: ").Append(MissingAccountIds).Append("\n");
             sb.Append("  MissingAccounts: ").Append(MissingAccounts).Append("\n");
             sb.Append("  Partial: ").Append(Partial).Append("\n");
             sb.Append("  TotalValue: ").Append(TotalValue).Append("\n");
+            sb.Append("  UnattributedValue: ").Append(UnattributedValue).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -280,18 +278,18 @@ namespace Finatic.Server.Model
             Option<List<AllocationBucket>?> byAssetClass = default;
             Option<List<AllocationBucket>?> byBroker = default;
             Option<List<AllocationBucket>?> bySymbol = default;
-            Option<decimal?> cash = default;
             Option<Concentration?> concentration = default;
             Option<List<AllocationBucket>?> notionalExposure = default;
             Option<decimal?> observedTotalValue = default;
             Option<decimal?> positionsValue = default;
-            Option<decimal?> unattributedValue = default;
             Option<List<AllocationBucket>?> byUser = default;
+            Option<decimal?> cash = default;
             Option<string?> currency = default;
             Option<List<string>?> missingAccountIds = default;
             Option<int?> missingAccounts = default;
             Option<bool?> partial = default;
             Option<decimal?> totalValue = default;
+            Option<decimal?> unattributedValue = default;
 
             while (utf8JsonReader.Read())
             {
@@ -323,9 +321,6 @@ namespace Finatic.Server.Model
                         case "bySymbol":
                             bySymbol = new Option<List<AllocationBucket>?>(JsonSerializer.Deserialize<List<AllocationBucket>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
-                        case "cash":
-                            cash = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
-                            break;
                         case "concentration":
                             concentration = new Option<Concentration?>(JsonSerializer.Deserialize<Concentration>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
@@ -338,11 +333,11 @@ namespace Finatic.Server.Model
                         case "positionsValue":
                             positionsValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
-                        case "unattributedValue":
-                            unattributedValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
-                            break;
                         case "byUser":
                             byUser = new Option<List<AllocationBucket>?>(JsonSerializer.Deserialize<List<AllocationBucket>>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "cash":
+                            cash = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "currency":
                             currency = new Option<string?>(utf8JsonReader.GetString());
@@ -358,6 +353,9 @@ namespace Finatic.Server.Model
                             break;
                         case "totalValue":
                             totalValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            break;
+                        case "unattributedValue":
+                            unattributedValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         default:
                             break;
@@ -380,9 +378,6 @@ namespace Finatic.Server.Model
             if (!bySymbol.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(bySymbol));
 
-            if (!cash.IsSet)
-                throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(cash));
-
             if (!concentration.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(concentration));
 
@@ -395,17 +390,20 @@ namespace Finatic.Server.Model
             if (!positionsValue.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(positionsValue));
 
-            if (!unattributedValue.IsSet)
-                throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(unattributedValue));
-
             if (!byUser.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(byUser));
+
+            if (!cash.IsSet)
+                throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(cash));
 
             if (!currency.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(currency));
 
             if (!totalValue.IsSet)
                 throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(totalValue));
+
+            if (!unattributedValue.IsSet)
+                throw new ArgumentException("Property is required for class CurrencyAllocation.", nameof(unattributedValue));
 
             if (accounts.IsSet && accounts.Value == null)
                 throw new ArgumentNullException(nameof(accounts), "Property is not nullable for class CurrencyAllocation.");
@@ -422,9 +420,6 @@ namespace Finatic.Server.Model
             if (bySymbol.IsSet && bySymbol.Value == null)
                 throw new ArgumentNullException(nameof(bySymbol), "Property is not nullable for class CurrencyAllocation.");
 
-            if (cash.IsSet && cash.Value == null)
-                throw new ArgumentNullException(nameof(cash), "Property is not nullable for class CurrencyAllocation.");
-
             if (concentration.IsSet && concentration.Value == null)
                 throw new ArgumentNullException(nameof(concentration), "Property is not nullable for class CurrencyAllocation.");
 
@@ -437,9 +432,6 @@ namespace Finatic.Server.Model
             if (positionsValue.IsSet && positionsValue.Value == null)
                 throw new ArgumentNullException(nameof(positionsValue), "Property is not nullable for class CurrencyAllocation.");
 
-            if (unattributedValue.IsSet && unattributedValue.Value == null)
-                throw new ArgumentNullException(nameof(unattributedValue), "Property is not nullable for class CurrencyAllocation.");
-
             if (missingAccountIds.IsSet && missingAccountIds.Value == null)
                 throw new ArgumentNullException(nameof(missingAccountIds), "Property is not nullable for class CurrencyAllocation.");
 
@@ -449,7 +441,7 @@ namespace Finatic.Server.Model
             if (partial.IsSet && partial.Value == null)
                 throw new ArgumentNullException(nameof(partial), "Property is not nullable for class CurrencyAllocation.");
 
-            return new CurrencyAllocation(accounts.Value!.Value!, byAccount.Value!, byAssetClass.Value!, byBroker.Value!, bySymbol.Value!, cash.Value!.Value!, concentration.Value!, notionalExposure.Value!, observedTotalValue.Value!.Value!, positionsValue.Value!.Value!, unattributedValue.Value!.Value!, byUser.Value!, currency.Value!, missingAccountIds, missingAccounts, partial, totalValue.Value!);
+            return new CurrencyAllocation(accounts.Value!.Value!, byAccount.Value!, byAssetClass.Value!, byBroker.Value!, bySymbol.Value!, concentration.Value!, notionalExposure.Value!, observedTotalValue.Value!.Value!, positionsValue.Value!.Value!, byUser.Value!, cash.Value!, currency.Value!, missingAccountIds, missingAccounts, partial, totalValue.Value!, unattributedValue.Value!);
         }
 
         /// <summary>
@@ -507,8 +499,6 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, currencyAllocation.ByBroker, jsonSerializerOptions);
             writer.WritePropertyName("bySymbol");
             JsonSerializer.Serialize(writer, currencyAllocation.BySymbol, jsonSerializerOptions);
-            writer.WriteNumber("cash", currencyAllocation.Cash);
-
             writer.WritePropertyName("concentration");
             JsonSerializer.Serialize(writer, currencyAllocation.Concentration, jsonSerializerOptions);
             writer.WritePropertyName("notionalExposure");
@@ -517,8 +507,6 @@ namespace Finatic.Server.Model
 
             writer.WriteNumber("positionsValue", currencyAllocation.PositionsValue);
 
-            writer.WriteNumber("unattributedValue", currencyAllocation.UnattributedValue);
-
             if (currencyAllocation.ByUser != null)
             {
                 writer.WritePropertyName("byUser");
@@ -526,6 +514,11 @@ namespace Finatic.Server.Model
             }
             else
                 writer.WriteNull("byUser");
+            if (currencyAllocation.Cash != null)
+                writer.WriteNumber("cash", currencyAllocation.Cash.Value);
+            else
+                writer.WriteNull("cash");
+
             if (currencyAllocation.Currency != null)
                 writer.WriteString("currency", currencyAllocation.Currency);
             else
@@ -546,6 +539,11 @@ namespace Finatic.Server.Model
                 writer.WriteNumber("totalValue", currencyAllocation.TotalValue.Value);
             else
                 writer.WriteNull("totalValue");
+
+            if (currencyAllocation.UnattributedValue != null)
+                writer.WriteNumber("unattributedValue", currencyAllocation.UnattributedValue.Value);
+            else
+                writer.WriteNull("unattributedValue");
         }
     }
 }

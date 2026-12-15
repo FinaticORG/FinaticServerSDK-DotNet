@@ -39,12 +39,18 @@ namespace Finatic.Server.Model
         /// <param name="reconciledInstruments">reconciledInstruments</param>
         /// <param name="scope">scope</param>
         /// <param name="unreconciledInstruments">unreconciledInstruments</param>
+        /// <param name="basis">Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures. (default to BasisEnum.EstimatedFromFills)</param>
+        /// <param name="basisNotice">basisNotice (default to &quot;Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker&#39;s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.&quot;)</param>
+        /// <param name="coverage">coverage</param>
         /// <param name="endDate">endDate</param>
         /// <param name="fillsCoverageStart">fillsCoverageStart</param>
         /// <param name="method">method (default to MethodEnum.Fifo)</param>
+        /// <param name="realizedPnl">realizedPnl</param>
+        /// <param name="realizedPnlByCurrency">Estimated net realized P&amp;L per currency (the key &#39;unknown&#39; for no currency). Amounts are never converted or added across currencies.</param>
         /// <param name="startDate">startDate</param>
+        /// <param name="totalCurrency">totalCurrency</param>
         [JsonConstructor]
-        public AccountRealizedPnl(bool complete, List<CurrencyRealizedPnl> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, DateOnly? endDate = default, DateOnly? fillsCoverageStart = default, Option<MethodEnum?> method = default, DateOnly? startDate = default)
+        public AccountRealizedPnl(bool complete, List<CurrencyRealizedPnl> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, Option<RealizedPnlCoverage?> coverage = default, DateOnly? endDate = default, DateOnly? fillsCoverageStart = default, Option<MethodEnum?> method = default, Option<decimal?> realizedPnl = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
         {
             Complete = complete;
             Currencies = currencies;
@@ -52,10 +58,16 @@ namespace Finatic.Server.Model
             ReconciledInstruments = reconciledInstruments;
             Scope = scope;
             UnreconciledInstruments = unreconciledInstruments;
+            BasisOption = basis;
+            BasisNoticeOption = basisNotice;
+            CoverageOption = coverage;
             EndDate = endDate;
             FillsCoverageStart = fillsCoverageStart;
             MethodOption = method;
+            RealizedPnlOption = realizedPnl;
+            RealizedPnlByCurrencyOption = realizedPnlByCurrency;
             StartDate = startDate;
+            TotalCurrencyOption = totalCurrency;
             OnCreated();
         }
 
@@ -162,6 +174,73 @@ namespace Finatic.Server.Model
         public ScopeEnum Scope { get; set; }
 
         /// <summary>
+        /// Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+        /// </summary>
+        /// <value>Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.</value>
+        public enum BasisEnum
+        {
+            /// <summary>
+            /// Enum EstimatedFromFills for value: estimated_from_fills
+            /// </summary>
+            EstimatedFromFills = 1
+        }
+
+        /// <summary>
+        /// Returns a <see cref="BasisEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static BasisEnum BasisEnumFromString(string value)
+        {
+            if (value.Equals("estimated_from_fills"))
+                return BasisEnum.EstimatedFromFills;
+
+            throw new NotImplementedException($"Could not convert value to type BasisEnum: '{value}'");
+        }
+
+        /// <summary>
+        /// Returns a <see cref="BasisEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static BasisEnum? BasisEnumFromStringOrDefault(string value)
+        {
+            if (value.Equals("estimated_from_fills"))
+                return BasisEnum.EstimatedFromFills;
+
+            return null;
+        }
+
+        /// <summary>
+        /// Converts the <see cref="BasisEnum"/> to the json value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static string BasisEnumToJsonValue(BasisEnum? value)
+        {
+            if (value == BasisEnum.EstimatedFromFills)
+                return "estimated_from_fills";
+
+            throw new NotImplementedException($"Value could not be handled: '{value}'");
+        }
+
+        /// <summary>
+        /// Used to track the state of Basis
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<BasisEnum?> BasisOption { get; private set; }
+
+        /// <summary>
+        /// Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.
+        /// </summary>
+        /// <value>Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.</value>
+        [JsonPropertyName("basis")]
+        public BasisEnum? Basis { get { return this.BasisOption; } set { this.BasisOption = new(value); } }
+
+        /// <summary>
         /// Defines Method
         /// </summary>
         public enum MethodEnum
@@ -258,6 +337,32 @@ namespace Finatic.Server.Model
         public int UnreconciledInstruments { get; set; }
 
         /// <summary>
+        /// Used to track the state of BasisNotice
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> BasisNoticeOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets BasisNotice
+        /// </summary>
+        [JsonPropertyName("basisNotice")]
+        public string? BasisNotice { get { return this.BasisNoticeOption; } set { this.BasisNoticeOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of Coverage
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<RealizedPnlCoverage?> CoverageOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Coverage
+        /// </summary>
+        [JsonPropertyName("coverage")]
+        public RealizedPnlCoverage? Coverage { get { return this.CoverageOption; } set { this.CoverageOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets EndDate
         /// </summary>
         [JsonPropertyName("endDate")]
@@ -270,10 +375,50 @@ namespace Finatic.Server.Model
         public DateOnly? FillsCoverageStart { get; set; }
 
         /// <summary>
+        /// Used to track the state of RealizedPnl
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<decimal?> RealizedPnlOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets RealizedPnl
+        /// </summary>
+        [JsonPropertyName("realizedPnl")]
+        public decimal? RealizedPnl { get { return this.RealizedPnlOption; } set { this.RealizedPnlOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of RealizedPnlByCurrency
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<Dictionary<string, TotalvaluebycurrencyValue>?> RealizedPnlByCurrencyOption { get; private set; }
+
+        /// <summary>
+        /// Estimated net realized P&amp;L per currency (the key &#39;unknown&#39; for no currency). Amounts are never converted or added across currencies.
+        /// </summary>
+        /// <value>Estimated net realized P&amp;L per currency (the key &#39;unknown&#39; for no currency). Amounts are never converted or added across currencies.</value>
+        [JsonPropertyName("realizedPnlByCurrency")]
+        public Dictionary<string, TotalvaluebycurrencyValue>? RealizedPnlByCurrency { get { return this.RealizedPnlByCurrencyOption; } set { this.RealizedPnlByCurrencyOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets StartDate
         /// </summary>
         [JsonPropertyName("startDate")]
         public DateOnly? StartDate { get; set; }
+
+        /// <summary>
+        /// Used to track the state of TotalCurrency
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> TotalCurrencyOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets TotalCurrency
+        /// </summary>
+        [JsonPropertyName("totalCurrency")]
+        public string? TotalCurrency { get { return this.TotalCurrencyOption; } set { this.TotalCurrencyOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -295,10 +440,16 @@ namespace Finatic.Server.Model
             sb.Append("  ReconciledInstruments: ").Append(ReconciledInstruments).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
             sb.Append("  UnreconciledInstruments: ").Append(UnreconciledInstruments).Append("\n");
+            sb.Append("  Basis: ").Append(Basis).Append("\n");
+            sb.Append("  BasisNotice: ").Append(BasisNotice).Append("\n");
+            sb.Append("  Coverage: ").Append(Coverage).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
             sb.Append("  FillsCoverageStart: ").Append(FillsCoverageStart).Append("\n");
             sb.Append("  Method: ").Append(Method).Append("\n");
+            sb.Append("  RealizedPnl: ").Append(RealizedPnl).Append("\n");
+            sb.Append("  RealizedPnlByCurrency: ").Append(RealizedPnlByCurrency).Append("\n");
             sb.Append("  StartDate: ").Append(StartDate).Append("\n");
+            sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -358,10 +509,16 @@ namespace Finatic.Server.Model
             Option<int?> reconciledInstruments = default;
             Option<AccountRealizedPnl.ScopeEnum?> scope = default;
             Option<int?> unreconciledInstruments = default;
+            Option<AccountRealizedPnl.BasisEnum?> basis = default;
+            Option<string?> basisNotice = default;
+            Option<RealizedPnlCoverage?> coverage = default;
             Option<DateOnly?> endDate = default;
             Option<DateOnly?> fillsCoverageStart = default;
             Option<AccountRealizedPnl.MethodEnum?> method = default;
+            Option<decimal?> realizedPnl = default;
+            Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default;
             Option<DateOnly?> startDate = default;
+            Option<string?> totalCurrency = default;
 
             while (utf8JsonReader.Read())
             {
@@ -398,6 +555,17 @@ namespace Finatic.Server.Model
                         case "unreconciledInstruments":
                             unreconciledInstruments = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
+                        case "basis":
+                            string? basisRawValue = utf8JsonReader.GetString();
+                            if (basisRawValue != null)
+                                basis = new Option<AccountRealizedPnl.BasisEnum?>(AccountRealizedPnl.BasisEnumFromStringOrDefault(basisRawValue));
+                            break;
+                        case "basisNotice":
+                            basisNotice = new Option<string?>(utf8JsonReader.GetString()!);
+                            break;
+                        case "coverage":
+                            coverage = new Option<RealizedPnlCoverage?>(JsonSerializer.Deserialize<RealizedPnlCoverage>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         case "endDate":
                             endDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -409,8 +577,17 @@ namespace Finatic.Server.Model
                             if (methodRawValue != null)
                                 method = new Option<AccountRealizedPnl.MethodEnum?>(AccountRealizedPnl.MethodEnumFromStringOrDefault(methodRawValue));
                             break;
+                        case "realizedPnl":
+                            realizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            break;
+                        case "realizedPnlByCurrency":
+                            realizedPnlByCurrency = new Option<Dictionary<string, TotalvaluebycurrencyValue>?>(JsonSerializer.Deserialize<Dictionary<string, TotalvaluebycurrencyValue>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "startDate":
                             startDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "totalCurrency":
+                            totalCurrency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         default:
                             break;
@@ -463,10 +640,19 @@ namespace Finatic.Server.Model
             if (unreconciledInstruments.IsSet && unreconciledInstruments.Value == null)
                 throw new ArgumentNullException(nameof(unreconciledInstruments), "Property is not nullable for class AccountRealizedPnl.");
 
+            if (basis.IsSet && basis.Value == null)
+                throw new ArgumentNullException(nameof(basis), "Property is not nullable for class AccountRealizedPnl.");
+
+            if (basisNotice.IsSet && basisNotice.Value == null)
+                throw new ArgumentNullException(nameof(basisNotice), "Property is not nullable for class AccountRealizedPnl.");
+
             if (method.IsSet && method.Value == null)
                 throw new ArgumentNullException(nameof(method), "Property is not nullable for class AccountRealizedPnl.");
 
-            return new AccountRealizedPnl(complete.Value!.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, endDate.Value!, fillsCoverageStart.Value!, method, startDate.Value!);
+            if (realizedPnlByCurrency.IsSet && realizedPnlByCurrency.Value == null)
+                throw new ArgumentNullException(nameof(realizedPnlByCurrency), "Property is not nullable for class AccountRealizedPnl.");
+
+            return new AccountRealizedPnl(complete.Value!.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, basis, basisNotice, coverage, endDate.Value!, fillsCoverageStart.Value!, method, realizedPnl, realizedPnlByCurrency, startDate.Value!, totalCurrency);
         }
 
         /// <summary>
@@ -499,6 +685,12 @@ namespace Finatic.Server.Model
             if (accountRealizedPnl.NotComputed == null)
                 throw new ArgumentNullException(nameof(accountRealizedPnl.NotComputed), "Property is required for class AccountRealizedPnl.");
 
+            if (accountRealizedPnl.BasisNoticeOption.IsSet && accountRealizedPnl.BasisNotice == null)
+                throw new ArgumentNullException(nameof(accountRealizedPnl.BasisNotice), "Property is required for class AccountRealizedPnl.");
+
+            if (accountRealizedPnl.RealizedPnlByCurrencyOption.IsSet && accountRealizedPnl.RealizedPnlByCurrency == null)
+                throw new ArgumentNullException(nameof(accountRealizedPnl.RealizedPnlByCurrency), "Property is required for class AccountRealizedPnl.");
+
             writer.WriteBoolean("complete", accountRealizedPnl.Complete);
 
             writer.WritePropertyName("currencies");
@@ -511,6 +703,19 @@ namespace Finatic.Server.Model
             writer.WriteString("scope", scopeRawValue);
             writer.WriteNumber("unreconciledInstruments", accountRealizedPnl.UnreconciledInstruments);
 
+            var basisRawValue = AccountRealizedPnl.BasisEnumToJsonValue(accountRealizedPnl.BasisOption.Value!.Value);
+            writer.WriteString("basis", basisRawValue);
+            if (accountRealizedPnl.BasisNoticeOption.IsSet)
+                writer.WriteString("basisNotice", accountRealizedPnl.BasisNotice);
+
+            if (accountRealizedPnl.CoverageOption.IsSet)
+                if (accountRealizedPnl.CoverageOption.Value != null)
+                {
+                    writer.WritePropertyName("coverage");
+                    JsonSerializer.Serialize(writer, accountRealizedPnl.Coverage, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("coverage");
             if (accountRealizedPnl.EndDate != null)
                 writer.WriteString("endDate", accountRealizedPnl.EndDate.Value.ToString(EndDateFormat));
             else
@@ -523,10 +728,27 @@ namespace Finatic.Server.Model
 
             var methodRawValue = AccountRealizedPnl.MethodEnumToJsonValue(accountRealizedPnl.MethodOption.Value!.Value);
             writer.WriteString("method", methodRawValue);
+            if (accountRealizedPnl.RealizedPnlOption.IsSet)
+                if (accountRealizedPnl.RealizedPnlOption.Value != null)
+                    writer.WriteNumber("realizedPnl", accountRealizedPnl.RealizedPnlOption.Value!.Value);
+                else
+                    writer.WriteNull("realizedPnl");
+
+            if (accountRealizedPnl.RealizedPnlByCurrencyOption.IsSet)
+            {
+                writer.WritePropertyName("realizedPnlByCurrency");
+                JsonSerializer.Serialize(writer, accountRealizedPnl.RealizedPnlByCurrency, jsonSerializerOptions);
+            }
             if (accountRealizedPnl.StartDate != null)
                 writer.WriteString("startDate", accountRealizedPnl.StartDate.Value.ToString(StartDateFormat));
             else
                 writer.WriteNull("startDate");
+
+            if (accountRealizedPnl.TotalCurrencyOption.IsSet)
+                if (accountRealizedPnl.TotalCurrencyOption.Value != null)
+                    writer.WriteString("totalCurrency", accountRealizedPnl.TotalCurrency);
+                else
+                    writer.WriteNull("totalCurrency");
         }
     }
 }
