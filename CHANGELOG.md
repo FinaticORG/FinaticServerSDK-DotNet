@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+### Fixes
+
+- **sdk:** read the field from details.errors[].loc; correct the README order sample
+
 ## 0.4.0
 
 ### Features
