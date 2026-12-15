@@ -14,72 +14,27 @@ namespace Finatic.Server
 {
     public sealed partial class FinaticServerClient
     {
-        internal readonly record struct Page<T>(IReadOnlyList<T> Rows, Dictionary<string, object>? Meta);
-
-        private static Page<T> ToPage<TEnv, T>(string what, IApiResponse response, Func<TEnv?> ok,
+        /// <summary>
+        /// Turn one generated list response into a <see cref="FinaticPage{T}"/>: rows from
+        /// <c>success.data</c>, meta from <c>success.meta</c>. Throws <see cref="FinaticApiException"/>
+        /// on a failed status or an error envelope. Use it inside the closure you give to
+        /// <see cref="FinaticPagination.PaginateAsync{T}"/>.
+        /// </summary>
+        public static FinaticPage<T> ToPage<TEnv, T>(string what, IApiResponse response, Func<TEnv?> ok,
             Func<TEnv, Dictionary<string, object>?> error, Func<TEnv, string?> traceId,
             Func<TEnv, List<T>?> data, Func<TEnv, Dictionary<string, object>?> meta) where TEnv : class
         {
             var envelope = Ensure(what, response, ok);
             var err = error(envelope);
             if (err != null) throw FinaticApiException.FromEnvelope(what, response.StatusCode, err, traceId(envelope), response.RawContent);
-            return new Page<T>((IReadOnlyList<T>?)data(envelope) ?? Array.Empty<T>(), meta(envelope));
+            return new FinaticPage<T>((IReadOnlyList<T>?)data(envelope) ?? Array.Empty<T>(), meta(envelope));
         }
 
-        internal static bool MetaBool(Dictionary<string, object>? meta, string key) =>
-            meta != null && meta.TryGetValue(key, out var v) && v switch
-            {
-                bool b => b,
-                JsonElement e => e.ValueKind == JsonValueKind.True,
-                _ => false,
-            };
+        internal static IAsyncEnumerable<T> TokenPages<T>(Func<string?, CancellationToken, Task<FinaticPage<T>>> fetch, CancellationToken cancellationToken = default) =>
+            FinaticPagination.PaginateAsync<T>((request, ct) => fetch(request.PageToken, ct), cancellationToken);
 
-        internal static string? MetaString(Dictionary<string, object>? meta, string key) =>
-            meta != null && meta.TryGetValue(key, out var v) ? v switch
-            {
-                string s => s,
-                JsonElement e when e.ValueKind == JsonValueKind.String => e.GetString(),
-                _ => null,
-            } : null;
-
-        internal static int? MetaInt(Dictionary<string, object>? meta, string key) =>
-            meta != null && meta.TryGetValue(key, out var v) ? v switch
-            {
-                int i => i,
-                long l => (int)l,
-                JsonElement e when e.ValueKind == JsonValueKind.Number && e.TryGetInt32(out var n) => n,
-                _ => null,
-            } : null;
-
-        /// <summary>Follow meta.next_page_token while meta.has_more; a repeated token stops.</summary>
-        internal static async IAsyncEnumerable<T> TokenPages<T>(Func<string?, CancellationToken, Task<Page<T>>> fetch,
-            [EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            string? token = null;
-            while (true)
-            {
-                var page = await fetch(token, cancellationToken).ConfigureAwait(false);
-                foreach (var row in page.Rows) yield return row;
-                var next = MetaString(page.Meta, "next_page_token");
-                if (!MetaBool(page.Meta, "has_more") || string.IsNullOrEmpty(next) || next == token) yield break;
-                token = next;
-            }
-        }
-
-        /// <summary>Follow meta.next_offset while meta.has_more; a non-advancing offset stops.</summary>
-        internal static async IAsyncEnumerable<T> OffsetPages<T>(Func<int, CancellationToken, Task<Page<T>>> fetch,
-            [EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            var offset = 0;
-            while (true)
-            {
-                var page = await fetch(offset, cancellationToken).ConfigureAwait(false);
-                foreach (var row in page.Rows) yield return row;
-                var next = MetaInt(page.Meta, "next_offset");
-                if (!MetaBool(page.Meta, "has_more") || next is not int n || n <= offset) yield break;
-                offset = n;
-            }
-        }
+        internal static IAsyncEnumerable<T> OffsetPages<T>(Func<int, CancellationToken, Task<FinaticPage<T>>> fetch, CancellationToken cancellationToken = default) =>
+            FinaticPagination.PaginateAsync<T>((request, ct) => fetch(request.Offset, ct), cancellationToken);
 
         private static Option<int> Limit(int? limit) => limit is int l && l > 0 ? new Option<int>(l) : default;
         private static Option<string?> Token(string? token) => token != null ? new Option<string?>(token) : default;
@@ -134,7 +89,74 @@ namespace Finatic.Server
                 return ToPage<FDXBrokerOrderFillListEnvelope, FDXBrokerOrderFill>("list fills", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
             }, cancellationToken);
 
-        private static Page<Dictionary<string, object>> ObjectPage(string what, IApiResponse response, Func<ObjectListEnvelope?> ok) =>
+        private static FinaticPage<Dictionary<string, object>> ObjectPage(string what, IApiResponse response, Func<ObjectListEnvelope?> ok) =>
             ToPage<ObjectListEnvelope, Dictionary<string, object>>(what, response, ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+    }
+}
+
+namespace Finatic.Server
+{
+    /// <summary>One fetched page: the rows and the response <c>meta</c>.</summary>
+    public sealed record FinaticPage<T>(IReadOnlyList<T> Rows, Dictionary<string, object>? Meta);
+
+    /// <summary>What to fetch next: <see cref="PageToken"/> (null first) in token mode, <see cref="Offset"/> (0 first) in offset mode.</summary>
+    public readonly record struct FinaticPageRequest(string? PageToken, int Offset);
+
+    /// <summary>Generic auto-pagination over any generated list call.</summary>
+    public static class FinaticPagination
+    {
+        /// <summary>
+        /// Yield every row lazily. <paramref name="fetch"/> fetches one page for the request (send
+        /// <c>page_token</c> or <c>offset</c> as your endpoint takes) and returns it via
+        /// <see cref="FinaticServerClient.ToPage{TEnv, T}"/>. Follows <c>meta.next_page_token</c> or
+        /// <c>meta.next_offset</c> while <c>meta.has_more</c>; stops on a missing or repeated token or a
+        /// non-advancing offset. A failed page throws <see cref="FinaticApiException"/>.
+        /// </summary>
+        public static async IAsyncEnumerable<T> PaginateAsync<T>(Func<FinaticPageRequest, CancellationToken, Task<FinaticPage<T>>> fetch,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            string? token = null;
+            var offset = 0;
+            while (true)
+            {
+                var page = await fetch(new FinaticPageRequest(token, offset), cancellationToken).ConfigureAwait(false);
+                foreach (var row in page.Rows) yield return row;
+                if (!MetaBool(page.Meta, "has_more")) yield break;
+                var nextToken = MetaString(page.Meta, "next_page_token");
+                if (!string.IsNullOrEmpty(nextToken))
+                {
+                    if (nextToken == token) yield break;
+                    token = nextToken;
+                    continue;
+                }
+                if (MetaInt(page.Meta, "next_offset") is int next && next > offset) offset = next;
+                else yield break;
+            }
+        }
+
+        internal static bool MetaBool(Dictionary<string, object>? meta, string key) =>
+            meta != null && meta.TryGetValue(key, out var v) && v switch
+            {
+                bool b => b,
+                JsonElement e => e.ValueKind == JsonValueKind.True,
+                _ => false,
+            };
+
+        internal static string? MetaString(Dictionary<string, object>? meta, string key) =>
+            meta != null && meta.TryGetValue(key, out var v) ? v switch
+            {
+                string s => s,
+                JsonElement e when e.ValueKind == JsonValueKind.String => e.GetString(),
+                _ => null,
+            } : null;
+
+        internal static int? MetaInt(Dictionary<string, object>? meta, string key) =>
+            meta != null && meta.TryGetValue(key, out var v) ? v switch
+            {
+                int i => i,
+                long l => (int)l,
+                JsonElement e when e.ValueKind == JsonValueKind.Number && e.TryGetInt32(out var n) => n,
+                _ => null,
+            } : null;
     }
 }

@@ -45,6 +45,7 @@ public class ClientTests
             using var client = Client(http, key, env);
             await client.StartSessionAsync("user_1");
             Assert.NotEmpty(http.Seen);
+            Assert.Equal(expected, client.Environment.ToString().ToLowerInvariant());
             foreach (var (req, _) in http.Seen)
                 Assert.Equal(expected, FakeHttp.Header(req, "X-Finatic-Environment"));
         }
