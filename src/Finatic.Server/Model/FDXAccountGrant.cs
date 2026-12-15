@@ -46,10 +46,11 @@ namespace Finatic.Server.Model
         /// <param name="dataClusters">dataClusters</param>
         /// <param name="expiresAt">expiresAt</param>
         /// <param name="lookbackDays">lookbackDays</param>
+        /// <param name="requirementsUnmet">requirementsUnmet</param>
         /// <param name="revokedAt">revokedAt</param>
         /// <param name="updatedAt">updatedAt</param>
         [JsonConstructor]
-        public FDXAccountGrant(string brokerAccountId, string brokerId, bool canRead, bool canTrade, string companyAccountId, string id, string status, Option<string?> consentId = default, Option<DateTime?> consentedAt = default, Option<DateTime?> createdAt = default, Option<List<string>?> dataClusters = default, Option<DateTime?> expiresAt = default, Option<int?> lookbackDays = default, Option<DateTime?> revokedAt = default, Option<DateTime?> updatedAt = default)
+        public FDXAccountGrant(string brokerAccountId, string brokerId, bool canRead, bool canTrade, string companyAccountId, string id, string status, Option<string?> consentId = default, Option<DateTime?> consentedAt = default, Option<DateTime?> createdAt = default, Option<List<string>?> dataClusters = default, Option<DateTime?> expiresAt = default, Option<int?> lookbackDays = default, Option<List<string>?> requirementsUnmet = default, Option<DateTime?> revokedAt = default, Option<DateTime?> updatedAt = default)
         {
             BrokerAccountId = brokerAccountId;
             BrokerId = brokerId;
@@ -64,6 +65,7 @@ namespace Finatic.Server.Model
             DataClustersOption = dataClusters;
             ExpiresAtOption = expiresAt;
             LookbackDaysOption = lookbackDays;
+            RequirementsUnmetOption = requirementsUnmet;
             RevokedAtOption = revokedAt;
             UpdatedAtOption = updatedAt;
             OnCreated();
@@ -192,6 +194,19 @@ namespace Finatic.Server.Model
         public int? LookbackDays { get { return this.LookbackDaysOption; } set { this.LookbackDaysOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of RequirementsUnmet
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<string>?> RequirementsUnmetOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets RequirementsUnmet
+        /// </summary>
+        [JsonPropertyName("requirementsUnmet")]
+        public List<string>? RequirementsUnmet { get { return this.RequirementsUnmetOption; } set { this.RequirementsUnmetOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of RevokedAt
         /// </summary>
         [JsonIgnore]
@@ -244,6 +259,7 @@ namespace Finatic.Server.Model
             sb.Append("  DataClusters: ").Append(DataClusters).Append("\n");
             sb.Append("  ExpiresAt: ").Append(ExpiresAt).Append("\n");
             sb.Append("  LookbackDays: ").Append(LookbackDays).Append("\n");
+            sb.Append("  RequirementsUnmet: ").Append(RequirementsUnmet).Append("\n");
             sb.Append("  RevokedAt: ").Append(RevokedAt).Append("\n");
             sb.Append("  UpdatedAt: ").Append(UpdatedAt).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -322,6 +338,7 @@ namespace Finatic.Server.Model
             Option<List<string>?> dataClusters = default;
             Option<DateTime?> expiresAt = default;
             Option<int?> lookbackDays = default;
+            Option<List<string>?> requirementsUnmet = default;
             Option<DateTime?> revokedAt = default;
             Option<DateTime?> updatedAt = default;
 
@@ -378,6 +395,9 @@ namespace Finatic.Server.Model
                             break;
                         case "lookbackDays":
                             lookbackDays = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "requirementsUnmet":
+                            requirementsUnmet = new Option<List<string>?>(JsonSerializer.Deserialize<List<string>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "revokedAt":
                             revokedAt = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
@@ -436,7 +456,7 @@ namespace Finatic.Server.Model
             if (dataClusters.IsSet && dataClusters.Value == null)
                 throw new ArgumentNullException(nameof(dataClusters), "Property is not nullable for class FDXAccountGrant.");
 
-            return new FDXAccountGrant(brokerAccountId.Value!, brokerId.Value!, canRead.Value!.Value!, canTrade.Value!.Value!, companyAccountId.Value!, id.Value!, status.Value!, consentId, consentedAt, createdAt, dataClusters, expiresAt, lookbackDays, revokedAt, updatedAt);
+            return new FDXAccountGrant(brokerAccountId.Value!, brokerId.Value!, canRead.Value!.Value!, canTrade.Value!.Value!, companyAccountId.Value!, id.Value!, status.Value!, consentId, consentedAt, createdAt, dataClusters, expiresAt, lookbackDays, requirementsUnmet, revokedAt, updatedAt);
         }
 
         /// <summary>
@@ -530,6 +550,14 @@ namespace Finatic.Server.Model
                 else
                     writer.WriteNull("lookbackDays");
 
+            if (fDXAccountGrant.RequirementsUnmetOption.IsSet)
+                if (fDXAccountGrant.RequirementsUnmetOption.Value != null)
+                {
+                    writer.WritePropertyName("requirementsUnmet");
+                    JsonSerializer.Serialize(writer, fDXAccountGrant.RequirementsUnmet, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("requirementsUnmet");
             if (fDXAccountGrant.RevokedAtOption.IsSet)
                 if (fDXAccountGrant.RevokedAtOption.Value != null)
                     writer.WriteString("revokedAt", fDXAccountGrant.RevokedAtOption.Value!.Value.ToString(RevokedAtFormat));

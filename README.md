@@ -44,7 +44,9 @@ Runnable versions: [`examples/Quickstart`](examples/Quickstart/Program.cs) and
 [`examples/Webhook`](examples/Webhook/Program.cs) (ASP.NET Core minimal API).
 
 `Environment = FinaticEnvironment.Sandbox` selects Finatic synthetic data
-(`fntc_sandbox_` keys). Broker paper/sim accounts stay `Live`.
+(`fntc_sandbox_` keys). Broker paper/sim accounts stay `Live`. If you do not set it, the client
+infers it: `FINATIC_API_ENVIRONMENT` if set, otherwise sandbox for `fntc_sandbox_` keys and live
+for everything else. An explicit value always wins.
 
 ## Auth model
 

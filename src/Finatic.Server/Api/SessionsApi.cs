@@ -64,7 +64,7 @@ namespace Finatic.Server.Api
         /// Create Session
         /// </summary>
         /// <remarks>
-        /// Create an account-first v1 session from a company API key.
+        /// Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner&#39;s own accounts only (&#x60;&#x60;userId&#x60;&#x60; may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
@@ -77,7 +77,7 @@ namespace Finatic.Server.Api
         /// Create Session
         /// </summary>
         /// <remarks>
-        /// Create an account-first v1 session from a company API key.
+        /// Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner&#39;s own accounts only (&#x60;&#x60;userId&#x60;&#x60; may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
         /// </remarks>
         /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
         /// <param name="createSessionRequest"> (optional)</param>
@@ -630,11 +630,17 @@ namespace Finatic.Server.Api
         public TokenProvider<ApiKeyToken> ApiKeyProvider { get; }
 
         /// <summary>
+        /// A token provider of type <see cref="BearerToken"/>
+        /// </summary>
+        public TokenProvider<BearerToken> BearerTokenProvider { get; }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="SessionsApi"/> class.
         /// </summary>
         /// <returns></returns>
         public SessionsApi(ILogger<SessionsApi> logger, ILoggerFactory loggerFactory, HttpClient httpClient, JsonSerializerOptionsProvider jsonSerializerOptionsProvider, SessionsApiEvents sessionsApiEvents,
-            TokenProvider<ApiKeyToken> apiKeyProvider)
+            TokenProvider<ApiKeyToken> apiKeyProvider,
+            TokenProvider<BearerToken> bearerTokenProvider)
         {
             _jsonSerializerOptions = jsonSerializerOptionsProvider.Options;
             LoggerFactory = loggerFactory;
@@ -642,6 +648,7 @@ namespace Finatic.Server.Api
             HttpClient = httpClient;
             Events = sessionsApiEvents;
             ApiKeyProvider = apiKeyProvider;
+            BearerTokenProvider = bearerTokenProvider;
         }
 
         partial void FormatCreatePortalLink(ref string sessionId, ref Option<FinaticEnvironment> xFinaticEnvironment);
@@ -1299,7 +1306,7 @@ namespace Finatic.Server.Api
         partial void OnErrorCreateSession(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<FinaticEnvironment> xFinaticEnvironment, Option<CreateSessionRequest?> createSessionRequest);
 
         /// <summary>
-        /// Create Session Create an account-first v1 session from a company API key.
+        /// Create Session Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner&#39;s own accounts only (&#x60;&#x60;userId&#x60;&#x60; may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
         /// </summary>
         /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
         /// <param name="createSessionRequest"> (optional)</param>
@@ -1318,7 +1325,7 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// Create Session Create an account-first v1 session from a company API key.
+        /// Create Session Create an account-first v1 session from a company or personal API key.  A personal API key opens a session over its owner&#39;s own accounts only (&#x60;&#x60;userId&#x60;&#x60; may be omitted or must be the owner). Every request on that session re-checks the key, and order routes apply its trading settings.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>

@@ -142,12 +142,22 @@ namespace Finatic.Server.Client
                 return boolean
                     ? "true"
                     : "false";
+            if (obj is AccountAllocation.ScopeEnum accountAllocationScopeEnum)
+                return AccountAllocation.ScopeEnumToJsonValue(accountAllocationScopeEnum);
             if (obj is AccountOrderSchemaResponse.ActionEnum accountOrderSchemaResponseActionEnum)
                 return AccountOrderSchemaResponse.ActionEnumToJsonValue(accountOrderSchemaResponseActionEnum);
+            if (obj is AccountRealizedPnl.ScopeEnum accountRealizedPnlScopeEnum)
+                return AccountRealizedPnl.ScopeEnumToJsonValue(accountRealizedPnlScopeEnum);
+            if (obj is AccountRealizedPnl.MethodEnum accountRealizedPnlMethodEnum)
+                return AccountRealizedPnl.MethodEnumToJsonValue(accountRealizedPnlMethodEnum);
             if (obj is AccountRiskStatusResponse.StatusEnum accountRiskStatusResponseStatusEnum)
                 return AccountRiskStatusResponse.StatusEnumToJsonValue(accountRiskStatusResponseStatusEnum);
             if (obj is AccountRiskStatusResponse.SupportLevelEnum accountRiskStatusResponseSupportLevelEnum)
                 return AccountRiskStatusResponse.SupportLevelEnumToJsonValue(accountRiskStatusResponseSupportLevelEnum);
+            if (obj is AccountValueHistory.ScopeEnum accountValueHistoryScopeEnum)
+                return AccountValueHistory.ScopeEnumToJsonValue(accountValueHistoryScopeEnum);
+            if (obj is AccountValueHistory.GroupByEnum accountValueHistoryGroupByEnum)
+                return AccountValueHistory.GroupByEnumToJsonValue(accountValueHistoryGroupByEnum);
             if (obj is AuthenticationType authenticationType)
                 return AuthenticationTypeValueConverter.ToJsonValue(authenticationType);
             if (obj is BrokerConnectionOffboardingResult.ActionEnum brokerConnectionOffboardingResultActionEnum)
@@ -242,6 +252,12 @@ namespace Finatic.Server.Client
                 return IntegrationKindValueConverter.ToJsonValue(integrationKind);
             if (obj is ModifyStrategy modifyStrategy)
                 return ModifyStrategyValueConverter.ToJsonValue(modifyStrategy);
+            if (obj is MtIngestDnsRecord.TypeEnum mtIngestDnsRecordTypeEnum)
+                return MtIngestDnsRecord.TypeEnumToJsonValue(mtIngestDnsRecordTypeEnum);
+            if (obj is MtIngestHostPending.StatusEnum mtIngestHostPendingStatusEnum)
+                return MtIngestHostPending.StatusEnumToJsonValue(mtIngestHostPendingStatusEnum);
+            if (obj is RealizedTrade.DirectionEnum realizedTradeDirectionEnum)
+                return RealizedTrade.DirectionEnumToJsonValue(realizedTradeDirectionEnum);
             if (obj is ReleaseStage releaseStage)
                 return ReleaseStageValueConverter.ToJsonValue(releaseStage);
             if (obj is ResourceKind resourceKind)
@@ -268,6 +284,10 @@ namespace Finatic.Server.Client
                 return UserOffboardingConnectionResult.ActionEnumToJsonValue(userOffboardingConnectionResultActionEnum);
             if (obj is UserOffboardingResult.StateEnum userOffboardingResultStateEnum)
                 return UserOffboardingResult.StateEnumToJsonValue(userOffboardingResultStateEnum);
+            if (obj is ValueHistoryMetrics.ReturnsMethodEnum valueHistoryMetricsReturnsMethodEnum)
+                return ValueHistoryMetrics.ReturnsMethodEnumToJsonValue(valueHistoryMetricsReturnsMethodEnum);
+            if (obj is ValueHistoryPoint.SourceEnum valueHistoryPointSourceEnum)
+                return ValueHistoryPoint.SourceEnumToJsonValue(valueHistoryPointSourceEnum);
             if (obj is ICollection collection)
             {
                 List<string?> entries = new();

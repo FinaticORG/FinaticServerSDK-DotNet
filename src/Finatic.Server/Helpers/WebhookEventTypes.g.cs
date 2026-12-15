@@ -30,6 +30,7 @@ namespace Finatic.Server
             "order.filled",
             "order.rejected",
             "order.updated",
+            "user.merged",
         };
     }
 }

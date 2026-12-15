@@ -55,6 +55,7 @@ namespace Finatic.Server.Model
         /// <param name="positionCreatedAt">positionCreatedAt</param>
         /// <param name="positionGroupId">positionGroupId</param>
         /// <param name="positionUpdatedAt">positionUpdatedAt</param>
+        /// <param name="priceSource">priceSource</param>
         /// <param name="realizedProfitLoss">realizedProfitLoss</param>
         /// <param name="realizedProfitLossPercent">realizedProfitLossPercent</param>
         /// <param name="realizedProfitLossWithCommission">realizedProfitLossWithCommission</param>
@@ -65,7 +66,7 @@ namespace Finatic.Server.Model
         /// <param name="unrealizedProfitLoss">unrealizedProfitLoss</param>
         /// <param name="unrealizedProfitLossPercent">unrealizedProfitLossPercent</param>
         [JsonConstructor]
-        public FDXBrokerPosition(string accountId, Assettype assetType, string connectionId, Quantity1 quantity, string securityId, Securityidtype securityIdType, Option<Averagebuyprice?> averageBuyPrice = default, Option<Averagesellprice?> averageSellPrice = default, Option<string?> brokerPositionId = default, Option<Costbasis?> costBasis = default, Option<Costbasiswithcommission?> costBasisWithCommission = default, Option<Currentprice?> currentPrice = default, Option<string?> id = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> instrumentKey = default, Option<string?> internalAccountId = default, Option<Marketvalue?> marketValue = default, Option<Dictionary<string, Object>?> metadata = default, Option<DateTime?> positionClosedAt = default, Option<DateTime?> positionCreatedAt = default, Option<string?> positionGroupId = default, Option<DateTime?> positionUpdatedAt = default, Option<Realizedprofitloss?> realizedProfitLoss = default, Option<Realizedprofitlosspercent?> realizedProfitLossPercent = default, Option<Realizedprofitlosswithcommission?> realizedProfitLossWithCommission = default, Option<Side1?> side = default, Option<DateOnly?> snapshotDate = default, Option<Status1?> status = default, Option<Units?> units = default, Option<Unrealizedprofitloss?> unrealizedProfitLoss = default, Option<Unrealizedprofitlosspercent?> unrealizedProfitLossPercent = default)
+        public FDXBrokerPosition(string accountId, Assettype assetType, string connectionId, Quantity1 quantity, string securityId, Securityidtype securityIdType, Option<Averagebuyprice?> averageBuyPrice = default, Option<Averagesellprice?> averageSellPrice = default, Option<string?> brokerPositionId = default, Option<Costbasis?> costBasis = default, Option<Costbasiswithcommission?> costBasisWithCommission = default, Option<Currentprice?> currentPrice = default, Option<string?> id = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> instrumentKey = default, Option<string?> internalAccountId = default, Option<Marketvalue?> marketValue = default, Option<Dictionary<string, Object>?> metadata = default, Option<DateTime?> positionClosedAt = default, Option<DateTime?> positionCreatedAt = default, Option<string?> positionGroupId = default, Option<DateTime?> positionUpdatedAt = default, Option<string?> priceSource = default, Option<Realizedprofitloss?> realizedProfitLoss = default, Option<Realizedprofitlosspercent?> realizedProfitLossPercent = default, Option<Realizedprofitlosswithcommission?> realizedProfitLossWithCommission = default, Option<Side1?> side = default, Option<DateOnly?> snapshotDate = default, Option<Status1?> status = default, Option<Units?> units = default, Option<Unrealizedprofitloss?> unrealizedProfitLoss = default, Option<Unrealizedprofitlosspercent?> unrealizedProfitLossPercent = default)
         {
             AccountId = accountId;
             AssetType = assetType;
@@ -89,6 +90,7 @@ namespace Finatic.Server.Model
             PositionCreatedAtOption = positionCreatedAt;
             PositionGroupIdOption = positionGroupId;
             PositionUpdatedAtOption = positionUpdatedAt;
+            PriceSourceOption = priceSource;
             RealizedProfitLossOption = realizedProfitLoss;
             RealizedProfitLossPercentOption = realizedProfitLossPercent;
             RealizedProfitLossWithCommissionOption = realizedProfitLossWithCommission;
@@ -352,6 +354,19 @@ namespace Finatic.Server.Model
         public DateTime? PositionUpdatedAt { get { return this.PositionUpdatedAtOption; } set { this.PositionUpdatedAtOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of PriceSource
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> PriceSourceOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets PriceSource
+        /// </summary>
+        [JsonPropertyName("priceSource")]
+        public string? PriceSource { get { return this.PriceSourceOption; } set { this.PriceSourceOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of RealizedProfitLoss
         /// </summary>
         [JsonIgnore]
@@ -504,6 +519,7 @@ namespace Finatic.Server.Model
             sb.Append("  PositionCreatedAt: ").Append(PositionCreatedAt).Append("\n");
             sb.Append("  PositionGroupId: ").Append(PositionGroupId).Append("\n");
             sb.Append("  PositionUpdatedAt: ").Append(PositionUpdatedAt).Append("\n");
+            sb.Append("  PriceSource: ").Append(PriceSource).Append("\n");
             sb.Append("  RealizedProfitLoss: ").Append(RealizedProfitLoss).Append("\n");
             sb.Append("  RealizedProfitLossPercent: ").Append(RealizedProfitLossPercent).Append("\n");
             sb.Append("  RealizedProfitLossWithCommission: ").Append(RealizedProfitLossWithCommission).Append("\n");
@@ -593,6 +609,7 @@ namespace Finatic.Server.Model
             Option<DateTime?> positionCreatedAt = default;
             Option<string?> positionGroupId = default;
             Option<DateTime?> positionUpdatedAt = default;
+            Option<string?> priceSource = default;
             Option<Realizedprofitloss?> realizedProfitLoss = default;
             Option<Realizedprofitlosspercent?> realizedProfitLossPercent = default;
             Option<Realizedprofitlosswithcommission?> realizedProfitLossWithCommission = default;
@@ -684,6 +701,9 @@ namespace Finatic.Server.Model
                         case "positionUpdatedAt":
                             positionUpdatedAt = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
+                        case "priceSource":
+                            priceSource = new Option<string?>(utf8JsonReader.GetString());
+                            break;
                         case "realizedProfitLoss":
                             realizedProfitLoss = new Option<Realizedprofitloss?>(JsonSerializer.Deserialize<Realizedprofitloss>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -756,7 +776,7 @@ namespace Finatic.Server.Model
             if (id.IsSet && id.Value == null)
                 throw new ArgumentNullException(nameof(id), "Property is not nullable for class FDXBrokerPosition.");
 
-            return new FDXBrokerPosition(accountId.Value!, assetType.Value!, connectionId.Value!, quantity.Value!, securityId.Value!, securityIdType.Value!, averageBuyPrice, averageSellPrice, brokerPositionId, costBasis, costBasisWithCommission, currentPrice, id, instrument, instrumentKey, internalAccountId, marketValue, metadata, positionClosedAt, positionCreatedAt, positionGroupId, positionUpdatedAt, realizedProfitLoss, realizedProfitLossPercent, realizedProfitLossWithCommission, side, snapshotDate, status, units, unrealizedProfitLoss, unrealizedProfitLossPercent);
+            return new FDXBrokerPosition(accountId.Value!, assetType.Value!, connectionId.Value!, quantity.Value!, securityId.Value!, securityIdType.Value!, averageBuyPrice, averageSellPrice, brokerPositionId, costBasis, costBasisWithCommission, currentPrice, id, instrument, instrumentKey, internalAccountId, marketValue, metadata, positionClosedAt, positionCreatedAt, positionGroupId, positionUpdatedAt, priceSource, realizedProfitLoss, realizedProfitLossPercent, realizedProfitLossWithCommission, side, snapshotDate, status, units, unrealizedProfitLoss, unrealizedProfitLossPercent);
         }
 
         /// <summary>
@@ -924,6 +944,12 @@ namespace Finatic.Server.Model
                     writer.WriteString("positionUpdatedAt", fDXBrokerPosition.PositionUpdatedAtOption.Value!.Value.ToString(PositionUpdatedAtFormat));
                 else
                     writer.WriteNull("positionUpdatedAt");
+
+            if (fDXBrokerPosition.PriceSourceOption.IsSet)
+                if (fDXBrokerPosition.PriceSourceOption.Value != null)
+                    writer.WriteString("priceSource", fDXBrokerPosition.PriceSource);
+                else
+                    writer.WriteNull("priceSource");
 
             if (fDXBrokerPosition.RealizedProfitLossOption.IsSet)
                 if (fDXBrokerPosition.RealizedProfitLossOption.Value != null)

@@ -26,7 +26,9 @@ namespace Finatic.Server
         /// <summary>
         /// Sent as <c>X-Finatic-Environment</c> on every request. Sandbox is Finatic
         /// synthetic data (<c>fntc_sandbox_</c> keys); broker paper/sim accounts stay Live.
-        /// Null lets the API use the key's environment.
+        /// When null the client infers it: the <c>FINATIC_API_ENVIRONMENT</c> variable
+        /// (<c>live</c> or <c>sandbox</c>), then the key prefix (<c>fntc_sandbox_</c> is
+        /// sandbox), otherwise live. An explicit value always wins.
         /// </summary>
         public FinaticEnvironment? Environment { get; set; }
 
@@ -176,6 +178,24 @@ namespace Finatic.Server
     }
 
     /// <summary>
+    /// The spec lists the session bearer as an alternative to <c>x-session-id</c>; the generator
+    /// applies both. This SDK authenticates with <c>x-session-id</c> only, so the bearer scheme
+    /// is satisfied by a token that adds no header.
+    /// </summary>
+    internal sealed class NoBearerToken : BearerToken
+    {
+        public NoBearerToken() : base("-") { }
+        public override void UseInHeader(HttpRequestMessage request, string headerName) { }
+    }
+
+    internal sealed class NoBearerTokenProvider : TokenProvider<BearerToken>
+    {
+        public NoBearerTokenProvider() : base(new BearerToken[] { new NoBearerToken() }) { }
+        internal override ValueTask<BearerToken> GetAsync(string header = "", CancellationToken cancellation = default) =>
+            new(new NoBearerToken());
+    }
+
+    /// <summary>
     /// Server client. Keep it on your backend: it holds the company API key.
     /// Generated operations are on <see cref="Accounts"/>, <see cref="Session"/>, etc.
     /// and authenticate with the current session automatically. One client holds one
@@ -217,12 +237,13 @@ namespace Finatic.Server
             MaxRetries = options.MaxRetries ?? EnvRetries() ?? FinaticRetryHandler.DefaultMaxRetries;
             _tokens = new FinaticTokenProvider(apiKey);
             var baseUri = new Uri(options.BaseUrl.TrimEnd('/') + "/");
-            var environment = options.Environment is FinaticEnvironment env ? FinaticEnvironmentValueConverter.ToJsonValue(env) : null;
+            var environment = FinaticEnvironmentValueConverter.ToJsonValue(ResolveEnvironment(apiKey, options.Environment));
             var retries = MaxRetries;
 
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddSingleton<TokenProvider<ApiKeyToken>>(_tokens);
+            services.AddSingleton<TokenProvider<BearerToken>>(new NoBearerTokenProvider());
             services.AddApi(config => config.ConfigureJsonOptions(FinaticJson.Install).AddApiHttpClients(
                 client =>
                 {
@@ -248,6 +269,20 @@ namespace Finatic.Server
             Integrations = _services.GetRequiredService<IIntegrationsApi>();
             UserLifecycle = _services.GetRequiredService<IUserLifecycleApi>();
             Webhooks = _services.GetRequiredService<IWebhooksApi>();
+        }
+
+        /// <summary>Explicit choice, then FINATIC_API_ENVIRONMENT, then the key prefix, else live.</summary>
+        public static FinaticEnvironment ResolveEnvironment(string? apiKey, FinaticEnvironment? explicitEnvironment)
+        {
+            if (explicitEnvironment is FinaticEnvironment chosen) return chosen;
+            switch (Environment.GetEnvironmentVariable("FINATIC_API_ENVIRONMENT"))
+            {
+                case "sandbox": return FinaticEnvironment.Sandbox;
+                case "live": return FinaticEnvironment.Live;
+            }
+            return apiKey != null && apiKey.StartsWith("fntc_sandbox_", StringComparison.Ordinal)
+                ? FinaticEnvironment.Sandbox
+                : FinaticEnvironment.Live;
         }
 
         private static int? EnvRetries() =>

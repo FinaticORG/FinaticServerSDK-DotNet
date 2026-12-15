@@ -54,7 +54,7 @@ public class PaginationTests
             [$"GET {Base}/transactions"] = (_, _) =>
             {
                 calls++;
-                return (200, FakeHttp.Envelope(new[] { new { id = "t" } }, new { has_more = true, next_page_token = "same" }));
+                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", id = "t", status = "POSTED", transactionAmount = 1.5, transactionDate = "2026-12-01T00:00:00Z", transactionType = "BUY", unitCode = "USD" } }, new { has_more = true, next_page_token = "same" }));
             },
         });
         var n = 0;
@@ -95,7 +95,7 @@ public class PaginationTests
             [$"GET {Base}/balances"] = (_, _) =>
             {
                 balanceCalls++;
-                return (200, FakeHttp.Envelope(new[] { new { a = "1" }, new { a = "2" } }, new { has_more = true, next_page_token = "n" }));
+                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", balanceId = "1", balanceType = "CASH" }, new { accountId = "a", balanceId = "2", balanceType = "CASH" } }, new { has_more = true, next_page_token = "n" }));
             },
             [$"GET {Base}/lots"] = (_, _) => (200, FakeHttp.Envelope(new[] { new { a = "1" } }, new { has_more = false })),
         });

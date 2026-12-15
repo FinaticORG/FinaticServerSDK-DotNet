@@ -36,6 +36,33 @@ namespace Finatic.Server.Api
         IntegrationsApiEvents Events { get; }
 
         /// <summary>
+        /// Get Public Order Schema
+        /// </summary>
+        /// <remarks>
+        /// Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="broker">Integration id, e.g. robinhood or tasty_trade.</param>
+        /// <param name="action">Order action the schema describes. (optional, default to place)</param>
+        /// <param name="assetType">Only this asset type, e.g. equity_option (place only). (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetPublicOrderSchemaApiResponse"/>&gt;</returns>
+        Task<IGetPublicOrderSchemaApiResponse> GetPublicOrderSchemaAsync(string broker, Option<string> action = default, Option<string?> assetType = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Public Order Schema
+        /// </summary>
+        /// <remarks>
+        /// Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+        /// </remarks>
+        /// <param name="broker">Integration id, e.g. robinhood or tasty_trade.</param>
+        /// <param name="action">Order action the schema describes. (optional, default to place)</param>
+        /// <param name="assetType">Only this asset type, e.g. equity_option (place only). (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetPublicOrderSchemaApiResponse"/>?&gt;</returns>
+        Task<IGetPublicOrderSchemaApiResponse?> GetPublicOrderSchemaOrDefaultAsync(string broker, Option<string> action = default, Option<string?> assetType = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// List Public Integrations
         /// </summary>
         /// <remarks>
@@ -43,9 +70,10 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="environment">Finatic catalog environment. (optional)</param>
+        /// <param name="ifNoneMatch"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListIntegrationsApiResponse"/>&gt;</returns>
-        Task<IListIntegrationsApiResponse> ListIntegrationsAsync(Option<CatalogEnvironment> environment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IListIntegrationsApiResponse> ListIntegrationsAsync(Option<CatalogEnvironment> environment = default, Option<List<string>?> ifNoneMatch = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List Public Integrations
@@ -54,9 +82,76 @@ namespace Finatic.Server.Api
         /// Return public capability and health metadata without authentication.
         /// </remarks>
         /// <param name="environment">Finatic catalog environment. (optional)</param>
+        /// <param name="ifNoneMatch"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListIntegrationsApiResponse"/>?&gt;</returns>
-        Task<IListIntegrationsApiResponse?> ListIntegrationsOrDefaultAsync(Option<CatalogEnvironment> environment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IListIntegrationsApiResponse?> ListIntegrationsOrDefaultAsync(Option<CatalogEnvironment> environment = default, Option<List<string>?> ifNoneMatch = default, System.Threading.CancellationToken cancellationToken = default);
+    }
+
+    /// <summary>
+    /// The <see cref="IGetPublicOrderSchemaApiResponse"/>
+    /// </summary>
+    public interface IGetPublicOrderSchemaApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.ObjectEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
     }
 
     /// <summary>
@@ -69,6 +164,12 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <returns></returns>
         bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 304 NotModified
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotModified { get; }
 
         /// <summary>
         /// Returns true if the response is 400 BadRequest
@@ -139,6 +240,26 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetPublicOrderSchema;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetPublicOrderSchema;
+
+        internal void ExecuteOnGetPublicOrderSchema(IntegrationsApi.GetPublicOrderSchemaApiResponse apiResponse)
+        {
+            OnGetPublicOrderSchema?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetPublicOrderSchema(Exception exception)
+        {
+            OnErrorGetPublicOrderSchema?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnListIntegrations;
 
         /// <summary>
@@ -190,11 +311,17 @@ namespace Finatic.Server.Api
         public TokenProvider<ApiKeyToken> ApiKeyProvider { get; }
 
         /// <summary>
+        /// A token provider of type <see cref="BearerToken"/>
+        /// </summary>
+        public TokenProvider<BearerToken> BearerTokenProvider { get; }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="IntegrationsApi"/> class.
         /// </summary>
         /// <returns></returns>
         public IntegrationsApi(ILogger<IntegrationsApi> logger, ILoggerFactory loggerFactory, HttpClient httpClient, JsonSerializerOptionsProvider jsonSerializerOptionsProvider, IntegrationsApiEvents integrationsApiEvents,
-            TokenProvider<ApiKeyToken> apiKeyProvider)
+            TokenProvider<ApiKeyToken> apiKeyProvider,
+            TokenProvider<BearerToken> bearerTokenProvider)
         {
             _jsonSerializerOptions = jsonSerializerOptionsProvider.Options;
             LoggerFactory = loggerFactory;
@@ -202,19 +329,631 @@ namespace Finatic.Server.Api
             HttpClient = httpClient;
             Events = integrationsApiEvents;
             ApiKeyProvider = apiKeyProvider;
+            BearerTokenProvider = bearerTokenProvider;
         }
 
-        partial void FormatListIntegrations(ref Option<CatalogEnvironment> environment);
+        partial void FormatGetPublicOrderSchema(ref string broker, ref Option<string> action, ref Option<string?> assetType);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="broker"></param>
+        /// <param name="action"></param>
+        /// <returns></returns>
+        private void ValidateGetPublicOrderSchema(string broker, Option<string> action)
+        {
+            if (broker == null)
+                throw new ArgumentNullException(nameof(broker));
+
+            if (action.IsSet && action.Value == null)
+                throw new ArgumentNullException(nameof(action));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="broker"></param>
+        /// <param name="action"></param>
+        /// <param name="assetType"></param>
+        private void AfterGetPublicOrderSchemaDefaultImplementation(IGetPublicOrderSchemaApiResponse apiResponseLocalVar, string broker, Option<string> action, Option<string?> assetType)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetPublicOrderSchema(ref suppressDefaultLog, apiResponseLocalVar, broker, action, assetType);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="broker"></param>
+        /// <param name="action"></param>
+        /// <param name="assetType"></param>
+        partial void AfterGetPublicOrderSchema(ref bool suppressDefaultLog, IGetPublicOrderSchemaApiResponse apiResponseLocalVar, string broker, Option<string> action, Option<string?> assetType);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="broker"></param>
+        /// <param name="action"></param>
+        /// <param name="assetType"></param>
+        private void OnErrorGetPublicOrderSchemaDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, string broker, Option<string> action, Option<string?> assetType)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetPublicOrderSchema(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, broker, action, assetType);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="broker"></param>
+        /// <param name="action"></param>
+        /// <param name="assetType"></param>
+        partial void OnErrorGetPublicOrderSchema(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, string broker, Option<string> action, Option<string?> assetType);
+
+        /// <summary>
+        /// Get Public Order Schema Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+        /// </summary>
+        /// <param name="broker">Integration id, e.g. robinhood or tasty_trade.</param>
+        /// <param name="action">Order action the schema describes. (optional, default to place)</param>
+        /// <param name="assetType">Only this asset type, e.g. equity_option (place only). (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetPublicOrderSchemaApiResponse"/>&gt;</returns>
+        public async Task<IGetPublicOrderSchemaApiResponse?> GetPublicOrderSchemaOrDefaultAsync(string broker, Option<string> action = default, Option<string?> assetType = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetPublicOrderSchemaAsync(broker, action, assetType, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Public Order Schema Return a broker&#39;s order schema and examples without authentication.  Same developer-facing schema as &#x60;&#x60;GET /api/v1/accounts/{accountId}/ order-schemas&#x60;&#x60;, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see &#x60;&#x60;accountScope&#x60;&#x60;). Every broker and asset class the public catalog lists with trading is served.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="broker">Integration id, e.g. robinhood or tasty_trade.</param>
+        /// <param name="action">Order action the schema describes. (optional, default to place)</param>
+        /// <param name="assetType">Only this asset type, e.g. equity_option (place only). (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetPublicOrderSchemaApiResponse"/>&gt;</returns>
+        public async Task<IGetPublicOrderSchemaApiResponse> GetPublicOrderSchemaAsync(string broker, Option<string> action = default, Option<string?> assetType = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateGetPublicOrderSchema(broker, action);
+
+                FormatGetPublicOrderSchema(ref broker, ref action, ref assetType);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/integrations/{broker}/order-schema"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/integrations/{broker}/order-schema");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bbroker%7D", Uri.EscapeDataString(broker.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (action.IsSet)
+                        parseQueryStringLocalVar["action"] = ClientUtils.ParameterToString(action.Value);
+
+                    if (assetType.IsSet)
+                        parseQueryStringLocalVar["assetType"] = ClientUtils.ParameterToString(assetType.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetPublicOrderSchemaApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetPublicOrderSchemaApiResponse>();
+                        GetPublicOrderSchemaApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/integrations/{broker}/order-schema", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetPublicOrderSchemaDefaultImplementation(apiResponseLocalVar, broker, action, assetType);
+
+                        Events.ExecuteOnGetPublicOrderSchema(apiResponseLocalVar);
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetPublicOrderSchemaDefaultImplementation(e, "/api/v1/integrations/{broker}/order-schema", uriBuilderLocalVar.Path, broker, action, assetType);
+                Events.ExecuteOnErrorGetPublicOrderSchema(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetPublicOrderSchemaApiResponse"/>
+        /// </summary>
+        public partial class GetPublicOrderSchemaApiResponse : Finatic.Server.Client.ApiResponse, IGetPublicOrderSchemaApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetPublicOrderSchemaApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetPublicOrderSchemaApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetPublicOrderSchemaApiResponse(ILogger<GetPublicOrderSchemaApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetPublicOrderSchemaApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetPublicOrderSchemaApiResponse(ILogger<GetPublicOrderSchemaApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.ObjectEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.ObjectEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.ObjectEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatListIntegrations(ref Option<CatalogEnvironment> environment, Option<List<string>?> ifNoneMatch);
 
         /// <summary>
         /// Processes the server response
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="environment"></param>
-        private void AfterListIntegrationsDefaultImplementation(IListIntegrationsApiResponse apiResponseLocalVar, Option<CatalogEnvironment> environment)
+        /// <param name="ifNoneMatch"></param>
+        private void AfterListIntegrationsDefaultImplementation(IListIntegrationsApiResponse apiResponseLocalVar, Option<CatalogEnvironment> environment, Option<List<string>?> ifNoneMatch)
         {
             bool suppressDefaultLog = false;
-            AfterListIntegrations(ref suppressDefaultLog, apiResponseLocalVar, environment);
+            AfterListIntegrations(ref suppressDefaultLog, apiResponseLocalVar, environment, ifNoneMatch);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -225,7 +964,8 @@ namespace Finatic.Server.Api
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="environment"></param>
-        partial void AfterListIntegrations(ref bool suppressDefaultLog, IListIntegrationsApiResponse apiResponseLocalVar, Option<CatalogEnvironment> environment);
+        /// <param name="ifNoneMatch"></param>
+        partial void AfterListIntegrations(ref bool suppressDefaultLog, IListIntegrationsApiResponse apiResponseLocalVar, Option<CatalogEnvironment> environment, Option<List<string>?> ifNoneMatch);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -234,10 +974,11 @@ namespace Finatic.Server.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="environment"></param>
-        private void OnErrorListIntegrationsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<CatalogEnvironment> environment)
+        /// <param name="ifNoneMatch"></param>
+        private void OnErrorListIntegrationsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<CatalogEnvironment> environment, Option<List<string>?> ifNoneMatch)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorListIntegrations(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, environment);
+            OnErrorListIntegrations(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, environment, ifNoneMatch);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -250,19 +991,21 @@ namespace Finatic.Server.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="environment"></param>
-        partial void OnErrorListIntegrations(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<CatalogEnvironment> environment);
+        /// <param name="ifNoneMatch"></param>
+        partial void OnErrorListIntegrations(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<CatalogEnvironment> environment, Option<List<string>?> ifNoneMatch);
 
         /// <summary>
         /// List Public Integrations Return public capability and health metadata without authentication.
         /// </summary>
         /// <param name="environment">Finatic catalog environment. (optional)</param>
+        /// <param name="ifNoneMatch"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListIntegrationsApiResponse"/>&gt;</returns>
-        public async Task<IListIntegrationsApiResponse?> ListIntegrationsOrDefaultAsync(Option<CatalogEnvironment> environment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IListIntegrationsApiResponse?> ListIntegrationsOrDefaultAsync(Option<CatalogEnvironment> environment = default, Option<List<string>?> ifNoneMatch = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await ListIntegrationsAsync(environment, cancellationToken).ConfigureAwait(false);
+                return await ListIntegrationsAsync(environment, ifNoneMatch, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -275,15 +1018,16 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="environment">Finatic catalog environment. (optional)</param>
+        /// <param name="ifNoneMatch"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListIntegrationsApiResponse"/>&gt;</returns>
-        public async Task<IListIntegrationsApiResponse> ListIntegrationsAsync(Option<CatalogEnvironment> environment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IListIntegrationsApiResponse> ListIntegrationsAsync(Option<CatalogEnvironment> environment = default, Option<List<string>?> ifNoneMatch = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatListIntegrations(ref environment);
+                FormatListIntegrations(ref environment, ifNoneMatch);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -300,6 +1044,9 @@ namespace Finatic.Server.Api
                         parseQueryStringLocalVar["environment"] = ClientUtils.ParameterToString(environment.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (ifNoneMatch.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("if-none-match", ClientUtils.ParameterToString(ifNoneMatch.Value));
 
                     httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
 
@@ -330,7 +1077,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterListIntegrationsDefaultImplementation(apiResponseLocalVar, environment);
+                        AfterListIntegrationsDefaultImplementation(apiResponseLocalVar, environment, ifNoneMatch);
 
                         Events.ExecuteOnListIntegrations(apiResponseLocalVar);
 
@@ -340,7 +1087,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorListIntegrationsDefaultImplementation(e, "/api/v1/integrations", uriBuilderLocalVar.Path, environment);
+                OnErrorListIntegrationsDefaultImplementation(e, "/api/v1/integrations", uriBuilderLocalVar.Path, environment, ifNoneMatch);
                 Events.ExecuteOnErrorListIntegrations(e);
                 throw;
             }
@@ -427,6 +1174,12 @@ namespace Finatic.Server.Api
 
                 return result != null;
             }
+
+            /// <summary>
+            /// Returns true if the response is 304 NotModified
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotModified => 304 == (int)StatusCode;
 
             /// <summary>
             /// Returns true if the response is 400 BadRequest
