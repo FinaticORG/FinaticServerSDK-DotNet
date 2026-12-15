@@ -7,7 +7,7 @@ gitUserId: FinaticORG
 gitRepoId: FinaticServerSDK-DotNet
 additionalProperties:
   packageName: Finatic.Server
-  packageVersion: 0.2.0
+  packageVersion: 0.3.0
   targetFramework: net8.0
   nullableReferenceTypes: true
   hideGenerationTimestamp: true
