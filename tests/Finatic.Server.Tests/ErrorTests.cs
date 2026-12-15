@@ -1,0 +1,52 @@
+using System.Net;
+using Xunit;
+
+namespace Finatic.Server.Tests;
+
+public class ErrorTests
+{
+    private static FinaticApiException Parse(int status, string body) =>
+        FinaticApiException.Parse("op", (HttpStatusCode)status, body, null);
+
+    [Fact]
+    public void EnvelopeFields()
+    {
+        var e = Parse(422, """{"error":{"type":"validation","code":"validation_error","message":"bad side","status":422,"field":"side","details":{"x":1}},"trace_id":"tr_1"}""");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, e.StatusCode);
+        Assert.Equal("validation_error", e.Code);
+        Assert.Equal("bad side", e.ApiMessage);
+        Assert.Equal("side", e.Field);
+        Assert.Equal("tr_1", e.TraceId);
+        Assert.Equal(1, e.Details!["x"].GetInt32());
+    }
+
+    [Fact]
+    public void FieldFallbacks()
+    {
+        Assert.Equal("qty", Parse(422, """{"error":{"message":"m","details":{"field":"qty"}}}""").Field);
+        Assert.Equal("order.qty", Parse(422, """{"error":{"message":"m","fields":[{"path":"order.qty"},{"path":"b"}]}}""").Field);
+        var fastApi = Parse(422, """{"detail":[{"loc":["body","order",0,"qty"],"msg":"required"}]}""");
+        Assert.Equal("body.order.0.qty", fastApi.Field);
+        Assert.Equal("required", fastApi.ApiMessage);
+        Assert.Null(Parse(400, """{"error":{"message":"m"}}""").Field);
+    }
+
+    [Fact]
+    public void NonEnvelopeBodiesStillSurface()
+    {
+        var html = Parse(502, "<html>bad gateway</html>");
+        Assert.Equal(HttpStatusCode.BadGateway, html.StatusCode);
+        Assert.Contains("bad gateway", html.ApiMessage);
+        Assert.Null(html.Code);
+        Assert.Equal(HttpStatusCode.InternalServerError, Parse(500, "").StatusCode);
+    }
+
+    [Fact]
+    public async Task RetryAfterIsCarried()
+    {
+        var http = new FakeHttp(new() { ["POST /api/v1/session/init"] = (_, _) => (429, """{"error":{"code":"rate_limited","message":"slow"}}""") });
+        using var client = ClientTests.Client(http);
+        var e = await Assert.ThrowsAsync<FinaticApiException>(() => client.GetTokenAsync());
+        Assert.Equal("rate_limited", e.Code);
+    }
+}

@@ -140,4 +140,56 @@ public class PrimitiveUnionTests
         Assert.Equal("\"ticker\"", System.Text.Json.JsonSerializer.Serialize(got.SecurityIdType, json));
         Assert.Equal("10.5", System.Text.Json.JsonSerializer.Serialize(got.Quantity, json));
     }
+
+    private static FinaticPage<int> P(int[] rows, object? meta) =>
+        new(rows, meta == null ? null : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(System.Text.Json.JsonSerializer.Serialize(meta)));
+
+    [Fact]
+    public async Task GenericHelperTokenMode()
+    {
+        var seen = new List<string?>();
+        var rows = new List<int>();
+        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        {
+            seen.Add(req.PageToken);
+            return Task.FromResult(req.PageToken == null ? P(new[] { 1, 2 }, new { has_more = true, next_page_token = "b" }) : P(new[] { 3 }, new { has_more = false }));
+        })) rows.Add(n);
+        Assert.Equal(new[] { 1, 2, 3 }, rows);
+        Assert.Equal(new string?[] { null, "b" }, seen);
+    }
+
+    [Fact]
+    public async Task GenericHelperOffsetModeAndStalledOffset()
+    {
+        var offsets = new List<int>();
+        var rows = new List<int>();
+        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        {
+            offsets.Add(req.Offset);
+            return Task.FromResult(req.Offset == 0 ? P(new[] { 1 }, new { has_more = true, next_offset = 1 }) : P(new[] { 2 }, new { has_more = true, next_offset = 1 }));
+        })) rows.Add(n);
+        Assert.Equal(new[] { 1, 2 }, rows);
+        Assert.Equal(new[] { 0, 1 }, offsets);
+    }
+
+    [Fact]
+    public async Task GenericHelperStopsOnRepeatedTokenAndPropagatesErrors()
+    {
+        var calls = 0;
+        var rows = new List<int>();
+        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        {
+            calls++;
+            return Task.FromResult(P(new[] { calls }, new { has_more = true, next_page_token = "same" }));
+        })) rows.Add(n);
+        Assert.Equal(new[] { 1, 2 }, rows);
+
+        await Assert.ThrowsAsync<FinaticApiException>(async () =>
+        {
+            await foreach (var _ in FinaticPagination.PaginateAsync<int>((req, _) =>
+                req.PageToken == null
+                    ? Task.FromResult(P(new[] { 1 }, new { has_more = true, next_page_token = "x" }))
+                    : throw FinaticApiException.Parse("list", System.Net.HttpStatusCode.BadGateway, "{}", null))) { }
+        });
+    }
 }

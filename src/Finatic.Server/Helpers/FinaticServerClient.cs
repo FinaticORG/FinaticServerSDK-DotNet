@@ -42,70 +42,6 @@ namespace Finatic.Server
         public HttpMessageHandler? PrimaryHandler { get; set; }
     }
 
-    /// <summary>An API error envelope or non-success HTTP status.</summary>
-    public sealed class FinaticApiException : Exception
-    {
-        /// <summary>HTTP status.</summary>
-        public HttpStatusCode StatusCode { get; }
-        /// <summary>Finatic error code, when present.</summary>
-        public string? Code { get; }
-        /// <summary>Request trace id, when present.</summary>
-        public string? TraceId { get; }
-        /// <summary>Raw response body.</summary>
-        public string RawContent { get; }
-
-        internal FinaticApiException(string what, HttpStatusCode status, string? code, string? message, string? traceId, string raw)
-            : base($"finatic: {what}: {(code != null ? code + ": " : "")}{message ?? "request failed"} (HTTP {(int)status})")
-        {
-            StatusCode = status;
-            Code = code;
-            TraceId = traceId;
-            RawContent = raw;
-        }
-
-        internal static FinaticApiException From(string what, IApiResponse response)
-        {
-            string? code = null, message = null, trace = null;
-            try
-            {
-                using var doc = JsonDocument.Parse(string.IsNullOrEmpty(response.RawContent) ? "{}" : response.RawContent);
-                var root = doc.RootElement;
-                if (root.ValueKind == JsonValueKind.Object)
-                {
-                    if (root.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
-                    {
-                        code = Str(error, "code");
-                        message = Str(error, "message");
-                    }
-                    else if (root.TryGetProperty("detail", out var detail))
-                    {
-                        message = detail.ValueKind == JsonValueKind.String ? detail.GetString() : detail.GetRawText();
-                    }
-                    trace = Str(root, "trace_id");
-                }
-            }
-            catch (JsonException)
-            {
-                message = response.RawContent;
-            }
-            return new FinaticApiException(what, response.StatusCode, code, message, trace, response.RawContent ?? "");
-        }
-
-        internal static FinaticApiException FromEnvelope(string what, HttpStatusCode status, Dictionary<string, object>? error, string? traceId, string raw)
-        {
-            return new FinaticApiException(what, status, ToText(error, "code"), ToText(error, "message"), traceId, raw);
-        }
-
-        private static string? Str(JsonElement obj, string name) =>
-            obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-
-        private static string? ToText(Dictionary<string, object>? map, string key)
-        {
-            if (map == null || !map.TryGetValue(key, out var value) || value == null) return null;
-            return value is JsonElement e ? (e.ValueKind == JsonValueKind.String ? e.GetString() : e.GetRawText()) : value.ToString();
-        }
-    }
-
     /// <summary>Result of <see cref="FinaticServerClient.StartSessionAsync"/>.</summary>
     public sealed class FinaticSession
     {
@@ -237,7 +173,8 @@ namespace Finatic.Server
             MaxRetries = options.MaxRetries ?? EnvRetries() ?? FinaticRetryHandler.DefaultMaxRetries;
             _tokens = new FinaticTokenProvider(apiKey);
             var baseUri = new Uri(options.BaseUrl.TrimEnd('/') + "/");
-            var environment = FinaticEnvironmentValueConverter.ToJsonValue(ResolveEnvironment(apiKey, options.Environment));
+            Environment = ResolveEnvironment(apiKey, options.Environment);
+            var environment = FinaticEnvironmentValueConverter.ToJsonValue(Environment);
             var retries = MaxRetries;
 
             var services = new ServiceCollection();
@@ -275,7 +212,7 @@ namespace Finatic.Server
         public static FinaticEnvironment ResolveEnvironment(string? apiKey, FinaticEnvironment? explicitEnvironment)
         {
             if (explicitEnvironment is FinaticEnvironment chosen) return chosen;
-            switch (Environment.GetEnvironmentVariable("FINATIC_API_ENVIRONMENT"))
+            switch (System.Environment.GetEnvironmentVariable("FINATIC_API_ENVIRONMENT"))
             {
                 case "sandbox": return FinaticEnvironment.Sandbox;
                 case "live": return FinaticEnvironment.Live;
@@ -286,7 +223,7 @@ namespace Finatic.Server
         }
 
         private static int? EnvRetries() =>
-            int.TryParse(Environment.GetEnvironmentVariable("FINATIC_MAX_RETRIES"), out var n) ? n : null;
+            int.TryParse(System.Environment.GetEnvironmentVariable("FINATIC_MAX_RETRIES"), out var n) ? n : null;
 
         /// <summary>Current session id, or null before <see cref="StartSessionAsync"/>.</summary>
         public string? SessionId => _tokens.SessionId;
@@ -439,7 +376,11 @@ namespace Finatic.Server
         }
 
         /// <summary>Dispose the underlying HTTP clients.</summary>
-        public void Dispose() => _services.Dispose();
+        public void Dispose()
+        {
+            _realtime?.Dispose();
+            _services.Dispose();
+        }
 
         private sealed class NonDisposingHandler : DelegatingHandler
         {
