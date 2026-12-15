@@ -37,16 +37,18 @@ namespace Finatic.Server.Model
         /// <param name="expiresAt">Session expiration time</param>
         /// <param name="sessionId">Session ID</param>
         /// <param name="status">Session status</param>
+        /// <param name="mtIngestOrigin">mtIngestOrigin</param>
         /// <param name="portalConnectionManagementPending">True when a valid provisional user_id was applied: trading/data may proceed, but portal connection-management still requires link-user / OTP step-up. (default to false)</param>
         /// <param name="providedUserIdRejected">True when a provisional user_id was supplied on start but was not applied (invalid UUID or no broker connection with company access for this company). (default to false)</param>
         /// <param name="userId">userId</param>
         [JsonConstructor]
-        public SessionResponseData(string companyId, DateTime expiresAt, string sessionId, SessionStatus status, Option<bool?> portalConnectionManagementPending = default, Option<bool?> providedUserIdRejected = default, Option<string?> userId = default)
+        public SessionResponseData(string companyId, DateTime expiresAt, string sessionId, SessionStatus status, Option<string?> mtIngestOrigin = default, Option<bool?> portalConnectionManagementPending = default, Option<bool?> providedUserIdRejected = default, Option<string?> userId = default)
         {
             CompanyId = companyId;
             ExpiresAt = expiresAt;
             SessionId = sessionId;
             Status = status;
+            MtIngestOriginOption = mtIngestOrigin;
             PortalConnectionManagementPendingOption = portalConnectionManagementPending;
             ProvidedUserIdRejectedOption = providedUserIdRejected;
             UserIdOption = userId;
@@ -82,6 +84,19 @@ namespace Finatic.Server.Model
         /// <value>Session ID</value>
         [JsonPropertyName("session_id")]
         public string SessionId { get; set; }
+
+        /// <summary>
+        /// Used to track the state of MtIngestOrigin
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> MtIngestOriginOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets MtIngestOrigin
+        /// </summary>
+        [JsonPropertyName("mt_ingest_origin")]
+        public string? MtIngestOrigin { get { return this.MtIngestOriginOption; } set { this.MtIngestOriginOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of PortalConnectionManagementPending
@@ -142,6 +157,7 @@ namespace Finatic.Server.Model
             sb.Append("  ExpiresAt: ").Append(ExpiresAt).Append("\n");
             sb.Append("  SessionId: ").Append(SessionId).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");
+            sb.Append("  MtIngestOrigin: ").Append(MtIngestOrigin).Append("\n");
             sb.Append("  PortalConnectionManagementPending: ").Append(PortalConnectionManagementPending).Append("\n");
             sb.Append("  ProvidedUserIdRejected: ").Append(ProvidedUserIdRejected).Append("\n");
             sb.Append("  UserId: ").Append(UserId).Append("\n");
@@ -192,6 +208,7 @@ namespace Finatic.Server.Model
             Option<DateTime?> expiresAt = default;
             Option<string?> sessionId = default;
             Option<SessionStatus?> status = default;
+            Option<string?> mtIngestOrigin = default;
             Option<bool?> portalConnectionManagementPending = default;
             Option<bool?> providedUserIdRejected = default;
             Option<string?> userId = default;
@@ -224,6 +241,9 @@ namespace Finatic.Server.Model
                             string? statusRawValue = utf8JsonReader.GetString();
                             if (statusRawValue != null)
                                 status = new Option<SessionStatus?>(SessionStatusValueConverter.FromStringOrDefault(statusRawValue));
+                            break;
+                        case "mt_ingest_origin":
+                            mtIngestOrigin = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "portal_connection_management_pending":
                             portalConnectionManagementPending = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -270,7 +290,7 @@ namespace Finatic.Server.Model
             if (providedUserIdRejected.IsSet && providedUserIdRejected.Value == null)
                 throw new ArgumentNullException(nameof(providedUserIdRejected), "Property is not nullable for class SessionResponseData.");
 
-            return new SessionResponseData(companyId.Value!, expiresAt.Value!.Value!, sessionId.Value!, status.Value!.Value!, portalConnectionManagementPending, providedUserIdRejected, userId);
+            return new SessionResponseData(companyId.Value!, expiresAt.Value!.Value!, sessionId.Value!, status.Value!.Value!, mtIngestOrigin, portalConnectionManagementPending, providedUserIdRejected, userId);
         }
 
         /// <summary>
@@ -311,6 +331,12 @@ namespace Finatic.Server.Model
 
             var statusRawValue = SessionStatusValueConverter.ToJsonValue(sessionResponseData.Status);
             writer.WriteString("status", statusRawValue);
+
+            if (sessionResponseData.MtIngestOriginOption.IsSet)
+                if (sessionResponseData.MtIngestOriginOption.Value != null)
+                    writer.WriteString("mt_ingest_origin", sessionResponseData.MtIngestOrigin);
+                else
+                    writer.WriteNull("mt_ingest_origin");
 
             if (sessionResponseData.PortalConnectionManagementPendingOption.IsSet)
                 writer.WriteBoolean("portal_connection_management_pending", sessionResponseData.PortalConnectionManagementPendingOption.Value!.Value);

@@ -36,7 +36,7 @@ namespace Finatic.Server.Model
         /// <param name="eventTypes">eventTypes</param>
         /// <param name="url">url</param>
         /// <param name="description">description</param>
-        /// <param name="varEnvironment">varEnvironment (default to VarEnvironmentEnum.Live)</param>
+        /// <param name="varEnvironment">varEnvironment</param>
         [JsonConstructor]
         public FDXWebhookSubscriptionCreate(List<FDXWebhookSubscriptionCreate.EventTypesEnum> eventTypes, string url, Option<string?> description = default, Option<VarEnvironmentEnum?> varEnvironment = default)
         {
@@ -142,7 +142,12 @@ namespace Finatic.Server.Model
             /// <summary>
             /// Enum ConnectionReauthRequired for value: connection.reauth.required
             /// </summary>
-            ConnectionReauthRequired = 18
+            ConnectionReauthRequired = 18,
+
+            /// <summary>
+            /// Enum UserMerged for value: user.merged
+            /// </summary>
+            UserMerged = 19
         }
 
         /// <summary>
@@ -207,6 +212,9 @@ namespace Finatic.Server.Model
             if (value.Equals("connection.reauth.required"))
                 return EventTypesEnum.ConnectionReauthRequired;
 
+            if (value.Equals("user.merged"))
+                return EventTypesEnum.UserMerged;
+
             throw new NotImplementedException($"Could not convert value to type EventTypesEnum: '{value}'");
         }
 
@@ -270,6 +278,9 @@ namespace Finatic.Server.Model
 
             if (value.Equals("connection.reauth.required"))
                 return EventTypesEnum.ConnectionReauthRequired;
+
+            if (value.Equals("user.merged"))
+                return EventTypesEnum.UserMerged;
 
             return null;
         }
@@ -336,6 +347,9 @@ namespace Finatic.Server.Model
             if (value == EventTypesEnum.ConnectionReauthRequired)
                 return "connection.reauth.required";
 
+            if (value == EventTypesEnum.UserMerged)
+                return "user.merged";
+
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
 
@@ -394,8 +408,11 @@ namespace Finatic.Server.Model
         /// <param name="value"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public static string VarEnvironmentEnumToJsonValue(VarEnvironmentEnum? value)
+        public static string? VarEnvironmentEnumToJsonValue(VarEnvironmentEnum? value)
         {
+            if (value == null)
+                return null;
+
             if (value == VarEnvironmentEnum.Live)
                 return "live";
 
@@ -563,9 +580,6 @@ namespace Finatic.Server.Model
             if (url.IsSet && url.Value == null)
                 throw new ArgumentNullException(nameof(url), "Property is not nullable for class FDXWebhookSubscriptionCreate.");
 
-            if (varEnvironment.IsSet && varEnvironment.Value == null)
-                throw new ArgumentNullException(nameof(varEnvironment), "Property is not nullable for class FDXWebhookSubscriptionCreate.");
-
             return new FDXWebhookSubscriptionCreate(eventTypes.Value!, url.Value!, description, varEnvironment);
         }
 
@@ -610,7 +624,10 @@ namespace Finatic.Server.Model
                     writer.WriteNull("description");
 
             var varEnvironmentRawValue = FDXWebhookSubscriptionCreate.VarEnvironmentEnumToJsonValue(fDXWebhookSubscriptionCreate.VarEnvironmentOption.Value!.Value);
-            writer.WriteString("environment", varEnvironmentRawValue);
+            if (varEnvironmentRawValue != null)
+                writer.WriteString("environment", varEnvironmentRawValue);
+            else
+                writer.WriteNull("environment");
         }
     }
 }

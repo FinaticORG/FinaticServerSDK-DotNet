@@ -25,7 +25,7 @@ if (!session.Authenticated) throw new InvalidOperationException($"session is {se
 var accounts = (await client.Accounts.ListAccountsAsync()).Ok()?.Success?.Data ?? new();
 foreach (var account in accounts)
 {
-    var accountId = Guid.Parse(account["accountId"].ToString()!);
+    var accountId = Guid.Parse(account.AccountId);
     Console.WriteLine($"account {accountId}");
     await foreach (var position in client.IteratePositionsAsync(accountId))
         Console.WriteLine($"  position {position.SecurityId}");

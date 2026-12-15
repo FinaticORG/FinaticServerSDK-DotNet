@@ -11,7 +11,7 @@ public class ClientTests
 
     internal static Dictionary<string, FakeHttp.Route> SessionRoutes(string? userId) => new()
     {
-        ["POST /api/v1/session/init"] = (r, _) => FakeHttp.Header(r, "x-api-key") == "key_123"
+        ["POST /api/v1/session/init"] = (r, _) => new[] { "key_123", "fntc_sandbox_abc", "fntc_live_abc" }.Contains(FakeHttp.Header(r, "x-api-key"))
             ? (200, FakeHttp.Envelope(new { one_time_token = "ott_1", expires_at = "2026-12-12T12:00:00Z" }))
             : (401, """{"error":{"message":"bad key","code":"unauthorized"},"trace_id":"t"}"""),
         ["POST /api/v1/session/start"] = (r, _) =>
@@ -28,6 +28,27 @@ public class ClientTests
 
     internal static FinaticServerClient Client(FakeHttp http, string key = "key_123", FinaticEnvironment? env = null) =>
         new(key, new FinaticClientOptions { BaseUrl = "https://api.test", PrimaryHandler = http, MaxRetries = 0, Environment = env });
+
+    [Fact]
+    public async Task EnvironmentIsInferredFromTheKeyPrefix()
+    {
+        Environment.SetEnvironmentVariable("FINATIC_API_ENVIRONMENT", null);
+        foreach (var (key, env, expected) in new (string, FinaticEnvironment?, string)[]
+        {
+            ("fntc_sandbox_abc", null, "sandbox"),
+            ("fntc_live_abc", null, "live"),
+            ("key_123", null, "live"),
+            ("fntc_sandbox_abc", FinaticEnvironment.Live, "live"),
+        })
+        {
+            var http = new FakeHttp(SessionRoutes("user_1"));
+            using var client = Client(http, key, env);
+            await client.StartSessionAsync("user_1");
+            Assert.NotEmpty(http.Seen);
+            foreach (var (req, _) in http.Seen)
+                Assert.Equal(expected, FakeHttp.Header(req, "X-Finatic-Environment"));
+        }
+    }
 
     [Fact]
     public async Task StartSessionAndHeaders()

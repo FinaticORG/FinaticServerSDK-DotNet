@@ -102,19 +102,19 @@ namespace Finatic.Server
             }, cancellationToken);
 
         /// <summary>Every balance row of an account (page tokens).</summary>
-        public IAsyncEnumerable<Dictionary<string, object>> IterateBalancesAsync(Guid accountId, int? limit = null, CancellationToken cancellationToken = default) =>
-            TokenPages<Dictionary<string, object>>(async (token, ct) =>
+        public IAsyncEnumerable<FDXV1Balance> IterateBalancesAsync(Guid accountId, int? limit = null, CancellationToken cancellationToken = default) =>
+            TokenPages<FDXV1Balance>(async (token, ct) =>
             {
                 var r = await Accounts.ListBalancesAsync(accountId, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ObjectPage("list balances", r, r.Ok);
+                return ToPage<FDXV1BalanceListEnvelope, FDXV1Balance>("list balances", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
             }, cancellationToken);
 
         /// <summary>Every transaction of an account (page tokens).</summary>
-        public IAsyncEnumerable<Dictionary<string, object>> IterateTransactionsAsync(Guid accountId, int? limit = null, CancellationToken cancellationToken = default) =>
-            TokenPages<Dictionary<string, object>>(async (token, ct) =>
+        public IAsyncEnumerable<FDXV1Transaction> IterateTransactionsAsync(Guid accountId, int? limit = null, CancellationToken cancellationToken = default) =>
+            TokenPages<FDXV1Transaction>(async (token, ct) =>
             {
                 var r = await Accounts.ListTransactionsAsync(accountId, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ObjectPage("list transactions", r, r.Ok);
+                return ToPage<FDXV1TransactionListEnvelope, FDXV1Transaction>("list transactions", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
             }, cancellationToken);
 
         /// <summary>Every row of an account resource (GET /api/v1/accounts/{accountId}/{resource}).</summary>
