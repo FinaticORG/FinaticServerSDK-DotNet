@@ -54,7 +54,7 @@ namespace Finatic.Server.Model
         /// <param name="tradeId">tradeId</param>
         /// <param name="venue">venue</param>
         [JsonConstructor]
-        public FDXBrokerOrderFill(Assettype assetType, DateTime executedAt, string fillId, string orderId, Price price, Quantity quantity, string securityId, Securityidtype securityIdType, Side side, Option<Commission1?> commission = default, Option<Contractmultiplier?> contractMultiplier = default, Option<string?> executionId = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> legId = default, Option<Dictionary<string, Object>?> metadata = default, Option<string?> quoteCurrency = default, Option<Ticksize?> tickSize = default, Option<Tickvalue?> tickValue = default, Option<string?> tradeId = default, Option<string?> venue = default)
+        public FDXBrokerOrderFill(Assettype assetType, DateTime executedAt, string fillId, string orderId, Price price, Quantity quantity, string securityId, Securityidtype securityIdType, Side side, Option<Commission?> commission = default, Option<Contractmultiplier?> contractMultiplier = default, Option<string?> executionId = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> legId = default, Option<Dictionary<string, Object>?> metadata = default, Option<string?> quoteCurrency = default, Option<Ticksize?> tickSize = default, Option<Tickvalue?> tickValue = default, Option<string?> tradeId = default, Option<string?> venue = default)
         {
             AssetType = assetType;
             ExecutedAt = executedAt;
@@ -144,13 +144,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Commission1?> CommissionOption { get; private set; }
+        public Option<Commission?> CommissionOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Commission
         /// </summary>
         [JsonPropertyName("commission")]
-        public Commission1? Commission { get { return this.CommissionOption; } set { this.CommissionOption = new(value); } }
+        public Commission? Commission { get { return this.CommissionOption; } set { this.CommissionOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of ContractMultiplier
@@ -368,7 +368,7 @@ namespace Finatic.Server.Model
             Option<string?> securityId = default;
             Option<Securityidtype?> securityIdType = default;
             Option<Side?> side = default;
-            Option<Commission1?> commission = default;
+            Option<Commission?> commission = default;
             Option<Contractmultiplier?> contractMultiplier = default;
             Option<string?> executionId = default;
             Option<FDXInstrumentDescriptor?> instrument = default;
@@ -423,7 +423,7 @@ namespace Finatic.Server.Model
                             side = new Option<Side?>(JsonSerializer.Deserialize<Side>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "commission":
-                            commission = new Option<Commission1?>(JsonSerializer.Deserialize<Commission1>(ref utf8JsonReader, jsonSerializerOptions));
+                            commission = new Option<Commission?>(JsonSerializer.Deserialize<Commission>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "contractMultiplier":
                             contractMultiplier = new Option<Contractmultiplier?>(JsonSerializer.Deserialize<Contractmultiplier>(ref utf8JsonReader, jsonSerializerOptions));

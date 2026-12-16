@@ -26,7 +26,7 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// Total commission for this order (aggregated from fills)
+    /// Commission fee (can be negative for rebates)
     /// </summary>
     public partial class Commission : IValidatableObject
     {
