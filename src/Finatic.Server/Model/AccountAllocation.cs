@@ -37,16 +37,18 @@ namespace Finatic.Server.Model
         /// <param name="currencies">currencies</param>
         /// <param name="scope">scope</param>
         /// <param name="oldestSnapshotDate">oldestSnapshotDate</param>
+        /// <param name="outOfDateAccounts">Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.</param>
         /// <param name="totalCurrency">totalCurrency</param>
         /// <param name="totalValue">totalValue</param>
         /// <param name="totalValueByCurrency">Total value per currency (key &#39;unknown&#39; when the broker gave none); null for a partial currency. Never converted or added across currencies.</param>
         [JsonConstructor]
-        public AccountAllocation(DateOnly asOfDate, List<CurrencyAllocation> currencies, ScopeEnum scope, DateOnly? oldestSnapshotDate = default, Option<string?> totalCurrency = default, Option<decimal?> totalValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default)
+        public AccountAllocation(DateOnly asOfDate, List<CurrencyAllocation> currencies, ScopeEnum scope, DateOnly? oldestSnapshotDate = default, Option<List<OutOfDateAccount>?> outOfDateAccounts = default, Option<string?> totalCurrency = default, Option<decimal?> totalValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default)
         {
             AsOfDate = asOfDate;
             Currencies = currencies;
             Scope = scope;
             OldestSnapshotDate = oldestSnapshotDate;
+            OutOfDateAccountsOption = outOfDateAccounts;
             TotalCurrencyOption = totalCurrency;
             TotalValueOption = totalValue;
             TotalValueByCurrencyOption = totalValueByCurrency;
@@ -175,6 +177,20 @@ namespace Finatic.Server.Model
         public DateOnly? OldestSnapshotDate { get; set; }
 
         /// <summary>
+        /// Used to track the state of OutOfDateAccounts
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<OutOfDateAccount>?> OutOfDateAccountsOption { get; private set; }
+
+        /// <summary>
+        /// Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.
+        /// </summary>
+        /// <value>Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.</value>
+        [JsonPropertyName("outOfDateAccounts")]
+        public List<OutOfDateAccount>? OutOfDateAccounts { get { return this.OutOfDateAccountsOption; } set { this.OutOfDateAccountsOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of TotalCurrency
         /// </summary>
         [JsonIgnore]
@@ -232,6 +248,7 @@ namespace Finatic.Server.Model
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
             sb.Append("  OldestSnapshotDate: ").Append(OldestSnapshotDate).Append("\n");
+            sb.Append("  OutOfDateAccounts: ").Append(OutOfDateAccounts).Append("\n");
             sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
             sb.Append("  TotalValue: ").Append(TotalValue).Append("\n");
             sb.Append("  TotalValueByCurrency: ").Append(TotalValueByCurrency).Append("\n");
@@ -287,6 +304,7 @@ namespace Finatic.Server.Model
             Option<List<CurrencyAllocation>?> currencies = default;
             Option<AccountAllocation.ScopeEnum?> scope = default;
             Option<DateOnly?> oldestSnapshotDate = default;
+            Option<List<OutOfDateAccount>?> outOfDateAccounts = default;
             Option<string?> totalCurrency = default;
             Option<decimal?> totalValue = default;
             Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default;
@@ -319,6 +337,9 @@ namespace Finatic.Server.Model
                             break;
                         case "oldestSnapshotDate":
                             oldestSnapshotDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "outOfDateAccounts":
+                            outOfDateAccounts = new Option<List<OutOfDateAccount>?>(JsonSerializer.Deserialize<List<OutOfDateAccount>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "totalCurrency":
                             totalCurrency = new Option<string?>(utf8JsonReader.GetString());
@@ -356,10 +377,13 @@ namespace Finatic.Server.Model
             if (scope.IsSet && scope.Value == null)
                 throw new ArgumentNullException(nameof(scope), "Property is not nullable for class AccountAllocation.");
 
+            if (outOfDateAccounts.IsSet && outOfDateAccounts.Value == null)
+                throw new ArgumentNullException(nameof(outOfDateAccounts), "Property is not nullable for class AccountAllocation.");
+
             if (totalValueByCurrency.IsSet && totalValueByCurrency.Value == null)
                 throw new ArgumentNullException(nameof(totalValueByCurrency), "Property is not nullable for class AccountAllocation.");
 
-            return new AccountAllocation(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, oldestSnapshotDate.Value!, totalCurrency, totalValue, totalValueByCurrency);
+            return new AccountAllocation(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, oldestSnapshotDate.Value!, outOfDateAccounts, totalCurrency, totalValue, totalValueByCurrency);
         }
 
         /// <summary>
@@ -389,6 +413,9 @@ namespace Finatic.Server.Model
             if (accountAllocation.Currencies == null)
                 throw new ArgumentNullException(nameof(accountAllocation.Currencies), "Property is required for class AccountAllocation.");
 
+            if (accountAllocation.OutOfDateAccountsOption.IsSet && accountAllocation.OutOfDateAccounts == null)
+                throw new ArgumentNullException(nameof(accountAllocation.OutOfDateAccounts), "Property is required for class AccountAllocation.");
+
             if (accountAllocation.TotalValueByCurrencyOption.IsSet && accountAllocation.TotalValueByCurrency == null)
                 throw new ArgumentNullException(nameof(accountAllocation.TotalValueByCurrency), "Property is required for class AccountAllocation.");
 
@@ -403,6 +430,11 @@ namespace Finatic.Server.Model
             else
                 writer.WriteNull("oldestSnapshotDate");
 
+            if (accountAllocation.OutOfDateAccountsOption.IsSet)
+            {
+                writer.WritePropertyName("outOfDateAccounts");
+                JsonSerializer.Serialize(writer, accountAllocation.OutOfDateAccounts, jsonSerializerOptions);
+            }
             if (accountAllocation.TotalCurrencyOption.IsSet)
                 if (accountAllocation.TotalCurrencyOption.Value != null)
                     writer.WriteString("totalCurrency", accountAllocation.TotalCurrency);

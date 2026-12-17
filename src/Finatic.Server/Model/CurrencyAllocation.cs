@@ -47,11 +47,13 @@ namespace Finatic.Server.Model
         /// <param name="currency">currency</param>
         /// <param name="missingAccountIds">Ids of the missing accounts.</param>
         /// <param name="missingAccounts">Accounts without a recent snapshot. (default to 0)</param>
+        /// <param name="openPositions">Every open position (up to 500): valued ones first by absolute value, then the ones without a value.</param>
+        /// <param name="openPositionsTotal">Open positions before the row cap. (default to 0)</param>
         /// <param name="partial">True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only. (default to false)</param>
         /// <param name="totalValue">totalValue</param>
         /// <param name="unattributedValue">unattributedValue</param>
         [JsonConstructor]
-        public CurrencyAllocation(int accounts, List<AllocationBucket> byAccount, List<AllocationBucket> byAssetClass, List<AllocationBucket> byBroker, List<AllocationBucket> bySymbol, Concentration concentration, List<AllocationBucket> notionalExposure, decimal observedTotalValue, decimal positionsValue, List<AllocationBucket>? byUser = default, decimal? cash = default, string? currency = default, Option<List<string>?> missingAccountIds = default, Option<int?> missingAccounts = default, Option<bool?> partial = default, decimal? totalValue = default, decimal? unattributedValue = default)
+        public CurrencyAllocation(int accounts, List<AllocationBucket> byAccount, List<AllocationBucket> byAssetClass, List<AllocationBucket> byBroker, List<AllocationBucket> bySymbol, Concentration concentration, List<AllocationBucket> notionalExposure, decimal observedTotalValue, decimal positionsValue, List<AllocationBucket>? byUser = default, decimal? cash = default, string? currency = default, Option<List<string>?> missingAccountIds = default, Option<int?> missingAccounts = default, Option<List<OpenPosition>?> openPositions = default, Option<int?> openPositionsTotal = default, Option<bool?> partial = default, decimal? totalValue = default, decimal? unattributedValue = default)
         {
             Accounts = accounts;
             ByAccount = byAccount;
@@ -67,6 +69,8 @@ namespace Finatic.Server.Model
             Currency = currency;
             MissingAccountIdsOption = missingAccountIds;
             MissingAccountsOption = missingAccounts;
+            OpenPositionsOption = openPositions;
+            OpenPositionsTotalOption = openPositionsTotal;
             PartialOption = partial;
             TotalValue = totalValue;
             UnattributedValue = unattributedValue;
@@ -179,6 +183,34 @@ namespace Finatic.Server.Model
         public int? MissingAccounts { get { return this.MissingAccountsOption; } set { this.MissingAccountsOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of OpenPositions
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<OpenPosition>?> OpenPositionsOption { get; private set; }
+
+        /// <summary>
+        /// Every open position (up to 500): valued ones first by absolute value, then the ones without a value.
+        /// </summary>
+        /// <value>Every open position (up to 500): valued ones first by absolute value, then the ones without a value.</value>
+        [JsonPropertyName("openPositions")]
+        public List<OpenPosition>? OpenPositions { get { return this.OpenPositionsOption; } set { this.OpenPositionsOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of OpenPositionsTotal
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> OpenPositionsTotalOption { get; private set; }
+
+        /// <summary>
+        /// Open positions before the row cap.
+        /// </summary>
+        /// <value>Open positions before the row cap.</value>
+        [JsonPropertyName("openPositionsTotal")]
+        public int? OpenPositionsTotal { get { return this.OpenPositionsTotalOption; } set { this.OpenPositionsTotalOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of Partial
         /// </summary>
         [JsonIgnore]
@@ -232,6 +264,8 @@ namespace Finatic.Server.Model
             sb.Append("  Currency: ").Append(Currency).Append("\n");
             sb.Append("  MissingAccountIds: ").Append(MissingAccountIds).Append("\n");
             sb.Append("  MissingAccounts: ").Append(MissingAccounts).Append("\n");
+            sb.Append("  OpenPositions: ").Append(OpenPositions).Append("\n");
+            sb.Append("  OpenPositionsTotal: ").Append(OpenPositionsTotal).Append("\n");
             sb.Append("  Partial: ").Append(Partial).Append("\n");
             sb.Append("  TotalValue: ").Append(TotalValue).Append("\n");
             sb.Append("  UnattributedValue: ").Append(UnattributedValue).Append("\n");
@@ -287,6 +321,8 @@ namespace Finatic.Server.Model
             Option<string?> currency = default;
             Option<List<string>?> missingAccountIds = default;
             Option<int?> missingAccounts = default;
+            Option<List<OpenPosition>?> openPositions = default;
+            Option<int?> openPositionsTotal = default;
             Option<bool?> partial = default;
             Option<decimal?> totalValue = default;
             Option<decimal?> unattributedValue = default;
@@ -347,6 +383,12 @@ namespace Finatic.Server.Model
                             break;
                         case "missingAccounts":
                             missingAccounts = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "openPositions":
+                            openPositions = new Option<List<OpenPosition>?>(JsonSerializer.Deserialize<List<OpenPosition>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
+                        case "openPositionsTotal":
+                            openPositionsTotal = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "partial":
                             partial = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -438,10 +480,16 @@ namespace Finatic.Server.Model
             if (missingAccounts.IsSet && missingAccounts.Value == null)
                 throw new ArgumentNullException(nameof(missingAccounts), "Property is not nullable for class CurrencyAllocation.");
 
+            if (openPositions.IsSet && openPositions.Value == null)
+                throw new ArgumentNullException(nameof(openPositions), "Property is not nullable for class CurrencyAllocation.");
+
+            if (openPositionsTotal.IsSet && openPositionsTotal.Value == null)
+                throw new ArgumentNullException(nameof(openPositionsTotal), "Property is not nullable for class CurrencyAllocation.");
+
             if (partial.IsSet && partial.Value == null)
                 throw new ArgumentNullException(nameof(partial), "Property is not nullable for class CurrencyAllocation.");
 
-            return new CurrencyAllocation(accounts.Value!.Value!, byAccount.Value!, byAssetClass.Value!, byBroker.Value!, bySymbol.Value!, concentration.Value!, notionalExposure.Value!, observedTotalValue.Value!.Value!, positionsValue.Value!.Value!, byUser.Value!, cash.Value!, currency.Value!, missingAccountIds, missingAccounts, partial, totalValue.Value!, unattributedValue.Value!);
+            return new CurrencyAllocation(accounts.Value!.Value!, byAccount.Value!, byAssetClass.Value!, byBroker.Value!, bySymbol.Value!, concentration.Value!, notionalExposure.Value!, observedTotalValue.Value!.Value!, positionsValue.Value!.Value!, byUser.Value!, cash.Value!, currency.Value!, missingAccountIds, missingAccounts, openPositions, openPositionsTotal, partial, totalValue.Value!, unattributedValue.Value!);
         }
 
         /// <summary>
@@ -489,6 +537,9 @@ namespace Finatic.Server.Model
             if (currencyAllocation.MissingAccountIdsOption.IsSet && currencyAllocation.MissingAccountIds == null)
                 throw new ArgumentNullException(nameof(currencyAllocation.MissingAccountIds), "Property is required for class CurrencyAllocation.");
 
+            if (currencyAllocation.OpenPositionsOption.IsSet && currencyAllocation.OpenPositions == null)
+                throw new ArgumentNullException(nameof(currencyAllocation.OpenPositions), "Property is required for class CurrencyAllocation.");
+
             writer.WriteNumber("accounts", currencyAllocation.Accounts);
 
             writer.WritePropertyName("byAccount");
@@ -531,6 +582,14 @@ namespace Finatic.Server.Model
             }
             if (currencyAllocation.MissingAccountsOption.IsSet)
                 writer.WriteNumber("missingAccounts", currencyAllocation.MissingAccountsOption.Value!.Value);
+
+            if (currencyAllocation.OpenPositionsOption.IsSet)
+            {
+                writer.WritePropertyName("openPositions");
+                JsonSerializer.Serialize(writer, currencyAllocation.OpenPositions, jsonSerializerOptions);
+            }
+            if (currencyAllocation.OpenPositionsTotalOption.IsSet)
+                writer.WriteNumber("openPositionsTotal", currencyAllocation.OpenPositionsTotalOption.Value!.Value);
 
             if (currencyAllocation.PartialOption.IsSet)
                 writer.WriteBoolean("partial", currencyAllocation.PartialOption.Value!.Value);

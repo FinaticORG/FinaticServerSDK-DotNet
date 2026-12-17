@@ -36,12 +36,14 @@ namespace Finatic.Server.Model
         /// <param name="caveats">Public provider-specific trading caveats.</param>
         /// <param name="orderTypes">Supported normalized order types.</param>
         /// <param name="supportsTrading">Whether trading is supported for this asset class.</param>
+        /// <param name="orderFeatures">orderFeatures</param>
         [JsonConstructor]
-        public PublicTradeCapability(List<string> caveats, List<string> orderTypes, bool supportsTrading)
+        public PublicTradeCapability(List<string> caveats, List<string> orderTypes, bool supportsTrading, Option<PublicOrderFeatures?> orderFeatures = default)
         {
             Caveats = caveats;
             OrderTypes = orderTypes;
             SupportsTrading = supportsTrading;
+            OrderFeaturesOption = orderFeatures;
             OnCreated();
         }
 
@@ -69,6 +71,25 @@ namespace Finatic.Server.Model
         public bool SupportsTrading { get; set; }
 
         /// <summary>
+        /// Used to track the state of OrderFeatures
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<PublicOrderFeatures?> OrderFeaturesOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets OrderFeatures
+        /// </summary>
+        [JsonPropertyName("orderFeatures")]
+        public PublicOrderFeatures? OrderFeatures { get { return this.OrderFeaturesOption; } set { this.OrderFeaturesOption = new(value); } }
+
+        /// <summary>
+        /// Gets or Sets additional properties
+        /// </summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement> AdditionalProperties { get; } = new Dictionary<string, JsonElement>();
+
+        /// <summary>
         /// Returns the string presentation of the object
         /// </summary>
         /// <returns>String presentation of the object</returns>
@@ -79,6 +100,8 @@ namespace Finatic.Server.Model
             sb.Append("  Caveats: ").Append(Caveats).Append("\n");
             sb.Append("  OrderTypes: ").Append(OrderTypes).Append("\n");
             sb.Append("  SupportsTrading: ").Append(SupportsTrading).Append("\n");
+            sb.Append("  OrderFeatures: ").Append(OrderFeatures).Append("\n");
+            sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -119,6 +142,7 @@ namespace Finatic.Server.Model
             Option<List<string>?> caveats = default;
             Option<List<string>?> orderTypes = default;
             Option<bool?> supportsTrading = default;
+            Option<PublicOrderFeatures?> orderFeatures = default;
 
             while (utf8JsonReader.Read())
             {
@@ -144,6 +168,9 @@ namespace Finatic.Server.Model
                         case "supportsTrading":
                             supportsTrading = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
+                        case "orderFeatures":
+                            orderFeatures = new Option<PublicOrderFeatures?>(JsonSerializer.Deserialize<PublicOrderFeatures>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         default:
                             break;
                     }
@@ -168,7 +195,7 @@ namespace Finatic.Server.Model
             if (supportsTrading.IsSet && supportsTrading.Value == null)
                 throw new ArgumentNullException(nameof(supportsTrading), "Property is not nullable for class PublicTradeCapability.");
 
-            return new PublicTradeCapability(caveats.Value!, orderTypes.Value!, supportsTrading.Value!.Value!);
+            return new PublicTradeCapability(caveats.Value!, orderTypes.Value!, supportsTrading.Value!.Value!, orderFeatures);
         }
 
         /// <summary>
@@ -206,6 +233,15 @@ namespace Finatic.Server.Model
             writer.WritePropertyName("orderTypes");
             JsonSerializer.Serialize(writer, publicTradeCapability.OrderTypes, jsonSerializerOptions);
             writer.WriteBoolean("supportsTrading", publicTradeCapability.SupportsTrading);
+
+            if (publicTradeCapability.OrderFeaturesOption.IsSet)
+                if (publicTradeCapability.OrderFeaturesOption.Value != null)
+                {
+                    writer.WritePropertyName("orderFeatures");
+                    JsonSerializer.Serialize(writer, publicTradeCapability.OrderFeatures, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("orderFeatures");
         }
     }
 }

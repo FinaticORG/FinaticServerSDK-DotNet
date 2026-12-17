@@ -36,16 +36,97 @@ namespace Finatic.Server.Model
         /// <param name="assetClass">assetClass</param>
         /// <param name="fills">fills</param>
         /// <param name="reason">reason</param>
+        /// <param name="reasonCode">reasonCode (default to ReasonCodeEnum.AssetTypeNotSupported)</param>
         [JsonConstructor]
-        public NotComputed(string assetClass, int fills, string reason)
+        public NotComputed(string assetClass, int fills, string reason, Option<ReasonCodeEnum?> reasonCode = default)
         {
             AssetClass = assetClass;
             Fills = fills;
             Reason = reason;
+            ReasonCodeOption = reasonCode;
             OnCreated();
         }
 
         partial void OnCreated();
+
+        /// <summary>
+        /// Defines ReasonCode
+        /// </summary>
+        public enum ReasonCodeEnum
+        {
+            /// <summary>
+            /// Enum AssetTypeNotSupported for value: asset_type_not_supported
+            /// </summary>
+            AssetTypeNotSupported = 1,
+
+            /// <summary>
+            /// Enum SideNotBuyOrSell for value: side_not_buy_or_sell
+            /// </summary>
+            SideNotBuyOrSell = 2
+        }
+
+        /// <summary>
+        /// Returns a <see cref="ReasonCodeEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static ReasonCodeEnum ReasonCodeEnumFromString(string value)
+        {
+            if (value.Equals("asset_type_not_supported"))
+                return ReasonCodeEnum.AssetTypeNotSupported;
+
+            if (value.Equals("side_not_buy_or_sell"))
+                return ReasonCodeEnum.SideNotBuyOrSell;
+
+            throw new NotImplementedException($"Could not convert value to type ReasonCodeEnum: '{value}'");
+        }
+
+        /// <summary>
+        /// Returns a <see cref="ReasonCodeEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static ReasonCodeEnum? ReasonCodeEnumFromStringOrDefault(string value)
+        {
+            if (value.Equals("asset_type_not_supported"))
+                return ReasonCodeEnum.AssetTypeNotSupported;
+
+            if (value.Equals("side_not_buy_or_sell"))
+                return ReasonCodeEnum.SideNotBuyOrSell;
+
+            return null;
+        }
+
+        /// <summary>
+        /// Converts the <see cref="ReasonCodeEnum"/> to the json value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static string ReasonCodeEnumToJsonValue(ReasonCodeEnum? value)
+        {
+            if (value == ReasonCodeEnum.AssetTypeNotSupported)
+                return "asset_type_not_supported";
+
+            if (value == ReasonCodeEnum.SideNotBuyOrSell)
+                return "side_not_buy_or_sell";
+
+            throw new NotImplementedException($"Value could not be handled: '{value}'");
+        }
+
+        /// <summary>
+        /// Used to track the state of ReasonCode
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<ReasonCodeEnum?> ReasonCodeOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets ReasonCode
+        /// </summary>
+        [JsonPropertyName("reasonCode")]
+        public ReasonCodeEnum? ReasonCode { get { return this.ReasonCodeOption; } set { this.ReasonCodeOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets AssetClass
@@ -82,6 +163,7 @@ namespace Finatic.Server.Model
             sb.Append("  AssetClass: ").Append(AssetClass).Append("\n");
             sb.Append("  Fills: ").Append(Fills).Append("\n");
             sb.Append("  Reason: ").Append(Reason).Append("\n");
+            sb.Append("  ReasonCode: ").Append(ReasonCode).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -123,6 +205,7 @@ namespace Finatic.Server.Model
             Option<string?> assetClass = default;
             Option<int?> fills = default;
             Option<string?> reason = default;
+            Option<NotComputed.ReasonCodeEnum?> reasonCode = default;
 
             while (utf8JsonReader.Read())
             {
@@ -148,6 +231,11 @@ namespace Finatic.Server.Model
                         case "reason":
                             reason = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
+                        case "reasonCode":
+                            string? reasonCodeRawValue = utf8JsonReader.GetString();
+                            if (reasonCodeRawValue != null)
+                                reasonCode = new Option<NotComputed.ReasonCodeEnum?>(NotComputed.ReasonCodeEnumFromStringOrDefault(reasonCodeRawValue));
+                            break;
                         default:
                             break;
                     }
@@ -172,7 +260,10 @@ namespace Finatic.Server.Model
             if (reason.IsSet && reason.Value == null)
                 throw new ArgumentNullException(nameof(reason), "Property is not nullable for class NotComputed.");
 
-            return new NotComputed(assetClass.Value!, fills.Value!.Value!, reason.Value!);
+            if (reasonCode.IsSet && reasonCode.Value == null)
+                throw new ArgumentNullException(nameof(reasonCode), "Property is not nullable for class NotComputed.");
+
+            return new NotComputed(assetClass.Value!, fills.Value!.Value!, reason.Value!, reasonCode);
         }
 
         /// <summary>
@@ -210,6 +301,9 @@ namespace Finatic.Server.Model
             writer.WriteNumber("fills", notComputed.Fills);
 
             writer.WriteString("reason", notComputed.Reason);
+
+            var reasonCodeRawValue = NotComputed.ReasonCodeEnumToJsonValue(notComputed.ReasonCodeOption.Value!.Value);
+            writer.WriteString("reasonCode", reasonCodeRawValue);
         }
     }
 }
