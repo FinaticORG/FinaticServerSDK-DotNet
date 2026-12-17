@@ -53,7 +53,7 @@ namespace Finatic.Server.Model
         /// <param name="state">state</param>
         /// <param name="timeInForce">timeInForce</param>
         [JsonConstructor]
-        public FDXBrokerOrder(string accountId, string orderId, Status status, Option<string?> brokerOrderId = default, Option<string?> clientOrderId = default, Option<Commission?> commission = default, Option<string?> connectionId = default, Option<string?> internalAccountId = default, Option<List<FDXOrderLeg>?> legs = default, Option<Dictionary<string, Object>?> metadata = default, Option<Orderclass?> orderClass = default, Option<DateTime?> orderCreatedAt = default, Option<string?> orderGroupId = default, Option<DateTime?> orderLiveAt = default, Option<DateTime?> orderTerminalAt = default, Option<Ordertype?> orderType = default, Option<DateTime?> orderUpdatedAt = default, Option<string?> state = default, Option<Timeinforce1?> timeInForce = default)
+        public FDXBrokerOrder(string accountId, string orderId, Status status, Option<string?> brokerOrderId = default, Option<string?> clientOrderId = default, Option<decimal?> commission = default, Option<string?> connectionId = default, Option<string?> internalAccountId = default, Option<List<FDXOrderLeg>?> legs = default, Option<Dictionary<string, Object>?> metadata = default, Option<Orderclass?> orderClass = default, Option<DateTime?> orderCreatedAt = default, Option<string?> orderGroupId = default, Option<DateTime?> orderLiveAt = default, Option<DateTime?> orderTerminalAt = default, Option<Ordertype?> orderType = default, Option<DateTime?> orderUpdatedAt = default, Option<string?> state = default, Option<Timeinforce1?> timeInForce = default)
         {
             AccountId = accountId;
             OrderId = orderId;
@@ -130,13 +130,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Commission?> CommissionOption { get; private set; }
+        public Option<decimal?> CommissionOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Commission
         /// </summary>
         [JsonPropertyName("commission")]
-        public Commission? Commission { get { return this.CommissionOption; } set { this.CommissionOption = new(value); } }
+        public decimal? Commission { get { return this.CommissionOption; } set { this.CommissionOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of ConnectionId
@@ -404,7 +404,7 @@ namespace Finatic.Server.Model
             Option<Status?> status = default;
             Option<string?> brokerOrderId = default;
             Option<string?> clientOrderId = default;
-            Option<Commission?> commission = default;
+            Option<decimal?> commission = default;
             Option<string?> connectionId = default;
             Option<string?> internalAccountId = default;
             Option<List<FDXOrderLeg>?> legs = default;
@@ -450,7 +450,7 @@ namespace Finatic.Server.Model
                             clientOrderId = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "commission":
-                            commission = new Option<Commission?>(JsonSerializer.Deserialize<Commission>(ref utf8JsonReader, jsonSerializerOptions));
+                            commission = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "connectionId":
                             connectionId = new Option<string?>(utf8JsonReader.GetString());
@@ -577,12 +577,10 @@ namespace Finatic.Server.Model
 
             if (fDXBrokerOrder.CommissionOption.IsSet)
                 if (fDXBrokerOrder.CommissionOption.Value != null)
-                {
-                    writer.WritePropertyName("commission");
-                    JsonSerializer.Serialize(writer, fDXBrokerOrder.Commission, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("commission", fDXBrokerOrder.CommissionOption.Value!.Value);
                 else
                     writer.WriteNull("commission");
+
             if (fDXBrokerOrder.ConnectionIdOption.IsSet)
                 if (fDXBrokerOrder.ConnectionIdOption.Value != null)
                     writer.WriteString("connectionId", fDXBrokerOrder.ConnectionId);

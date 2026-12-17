@@ -36,15 +36,17 @@ namespace Finatic.Server.Model
         /// <param name="action">Normalized order command action.</param>
         /// <param name="brokerId">Broker adapter selected by the grant.</param>
         /// <param name="eventContract">Account-scoped Event Contract capability axes.</param>
+        /// <param name="orderFeaturesByAssetClass">Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null &#x3D; not verified).</param>
         /// <param name="orderSchema">Developer-facing normalized order JSON Schema.</param>
         /// <param name="supportedOrderTypesByAssetClass">Supported order types keyed by normalized asset class.</param>
         /// <param name="brokerWireSchema">brokerWireSchema</param>
         [JsonConstructor]
-        public AccountOrderSchemaResponse(ActionEnum action, string brokerId, EventContractCapabilityResponse eventContract, Dictionary<string, Object> orderSchema, Dictionary<string, List<string>> supportedOrderTypesByAssetClass, Dictionary<string, Object>? brokerWireSchema = default)
+        public AccountOrderSchemaResponse(ActionEnum action, string brokerId, EventContractCapabilityResponse eventContract, Dictionary<string, Dictionary<string, Object>> orderFeaturesByAssetClass, Dictionary<string, Object> orderSchema, Dictionary<string, List<string>> supportedOrderTypesByAssetClass, Dictionary<string, Object>? brokerWireSchema = default)
         {
             Action = action;
             BrokerId = brokerId;
             EventContract = eventContract;
+            OrderFeaturesByAssetClass = orderFeaturesByAssetClass;
             OrderSchema = orderSchema;
             SupportedOrderTypesByAssetClass = supportedOrderTypesByAssetClass;
             BrokerWireSchema = brokerWireSchema;
@@ -156,6 +158,13 @@ namespace Finatic.Server.Model
         public EventContractCapabilityResponse EventContract { get; set; }
 
         /// <summary>
+        /// Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null &#x3D; not verified).
+        /// </summary>
+        /// <value>Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null &#x3D; not verified).</value>
+        [JsonPropertyName("orderFeaturesByAssetClass")]
+        public Dictionary<string, Dictionary<string, Object>> OrderFeaturesByAssetClass { get; set; }
+
+        /// <summary>
         /// Developer-facing normalized order JSON Schema.
         /// </summary>
         /// <value>Developer-facing normalized order JSON Schema.</value>
@@ -192,6 +201,7 @@ namespace Finatic.Server.Model
             sb.Append("  Action: ").Append(Action).Append("\n");
             sb.Append("  BrokerId: ").Append(BrokerId).Append("\n");
             sb.Append("  EventContract: ").Append(EventContract).Append("\n");
+            sb.Append("  OrderFeaturesByAssetClass: ").Append(OrderFeaturesByAssetClass).Append("\n");
             sb.Append("  OrderSchema: ").Append(OrderSchema).Append("\n");
             sb.Append("  SupportedOrderTypesByAssetClass: ").Append(SupportedOrderTypesByAssetClass).Append("\n");
             sb.Append("  BrokerWireSchema: ").Append(BrokerWireSchema).Append("\n");
@@ -236,6 +246,7 @@ namespace Finatic.Server.Model
             Option<AccountOrderSchemaResponse.ActionEnum?> action = default;
             Option<string?> brokerId = default;
             Option<EventContractCapabilityResponse?> eventContract = default;
+            Option<Dictionary<string, Dictionary<string, Object>>?> orderFeaturesByAssetClass = default;
             Option<Dictionary<string, Object>?> orderSchema = default;
             Option<Dictionary<string, List<string>>?> supportedOrderTypesByAssetClass = default;
             Option<Dictionary<string, Object>?> brokerWireSchema = default;
@@ -266,6 +277,9 @@ namespace Finatic.Server.Model
                         case "eventContract":
                             eventContract = new Option<EventContractCapabilityResponse?>(JsonSerializer.Deserialize<EventContractCapabilityResponse>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
+                        case "orderFeaturesByAssetClass":
+                            orderFeaturesByAssetClass = new Option<Dictionary<string, Dictionary<string, Object>>?>(JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Object>>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "orderSchema":
                             orderSchema = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
@@ -290,6 +304,9 @@ namespace Finatic.Server.Model
             if (!eventContract.IsSet)
                 throw new ArgumentException("Property is required for class AccountOrderSchemaResponse.", nameof(eventContract));
 
+            if (!orderFeaturesByAssetClass.IsSet)
+                throw new ArgumentException("Property is required for class AccountOrderSchemaResponse.", nameof(orderFeaturesByAssetClass));
+
             if (!orderSchema.IsSet)
                 throw new ArgumentException("Property is required for class AccountOrderSchemaResponse.", nameof(orderSchema));
 
@@ -308,13 +325,16 @@ namespace Finatic.Server.Model
             if (eventContract.IsSet && eventContract.Value == null)
                 throw new ArgumentNullException(nameof(eventContract), "Property is not nullable for class AccountOrderSchemaResponse.");
 
+            if (orderFeaturesByAssetClass.IsSet && orderFeaturesByAssetClass.Value == null)
+                throw new ArgumentNullException(nameof(orderFeaturesByAssetClass), "Property is not nullable for class AccountOrderSchemaResponse.");
+
             if (orderSchema.IsSet && orderSchema.Value == null)
                 throw new ArgumentNullException(nameof(orderSchema), "Property is not nullable for class AccountOrderSchemaResponse.");
 
             if (supportedOrderTypesByAssetClass.IsSet && supportedOrderTypesByAssetClass.Value == null)
                 throw new ArgumentNullException(nameof(supportedOrderTypesByAssetClass), "Property is not nullable for class AccountOrderSchemaResponse.");
 
-            return new AccountOrderSchemaResponse(action.Value!.Value!, brokerId.Value!, eventContract.Value!, orderSchema.Value!, supportedOrderTypesByAssetClass.Value!, brokerWireSchema.Value!);
+            return new AccountOrderSchemaResponse(action.Value!.Value!, brokerId.Value!, eventContract.Value!, orderFeaturesByAssetClass.Value!, orderSchema.Value!, supportedOrderTypesByAssetClass.Value!, brokerWireSchema.Value!);
         }
 
         /// <summary>
@@ -347,6 +367,9 @@ namespace Finatic.Server.Model
             if (accountOrderSchemaResponse.EventContract == null)
                 throw new ArgumentNullException(nameof(accountOrderSchemaResponse.EventContract), "Property is required for class AccountOrderSchemaResponse.");
 
+            if (accountOrderSchemaResponse.OrderFeaturesByAssetClass == null)
+                throw new ArgumentNullException(nameof(accountOrderSchemaResponse.OrderFeaturesByAssetClass), "Property is required for class AccountOrderSchemaResponse.");
+
             if (accountOrderSchemaResponse.OrderSchema == null)
                 throw new ArgumentNullException(nameof(accountOrderSchemaResponse.OrderSchema), "Property is required for class AccountOrderSchemaResponse.");
 
@@ -359,6 +382,8 @@ namespace Finatic.Server.Model
 
             writer.WritePropertyName("eventContract");
             JsonSerializer.Serialize(writer, accountOrderSchemaResponse.EventContract, jsonSerializerOptions);
+            writer.WritePropertyName("orderFeaturesByAssetClass");
+            JsonSerializer.Serialize(writer, accountOrderSchemaResponse.OrderFeaturesByAssetClass, jsonSerializerOptions);
             writer.WritePropertyName("orderSchema");
             JsonSerializer.Serialize(writer, accountOrderSchemaResponse.OrderSchema, jsonSerializerOptions);
             writer.WritePropertyName("supportedOrderTypesByAssetClass");

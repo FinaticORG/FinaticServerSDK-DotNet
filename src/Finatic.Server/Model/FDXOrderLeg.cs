@@ -35,7 +35,7 @@ namespace Finatic.Server.Model
         /// </summary>
         /// <param name="assetType">assetType</param>
         /// <param name="legIndex">Leg index (0 for single-leg)</param>
-        /// <param name="quantity">quantity</param>
+        /// <param name="quantity">Requested quantity</param>
         /// <param name="securityId">Symbol or instrument identifier</param>
         /// <param name="securityIdType">securityIdType</param>
         /// <param name="side">side</param>
@@ -61,7 +61,7 @@ namespace Finatic.Server.Model
         /// <param name="tickValue">tickValue</param>
         /// <param name="underlyingSymbol">underlyingSymbol</param>
         [JsonConstructor]
-        public FDXOrderLeg(Assettype assetType, int legIndex, Quantity2 quantity, string securityId, Securityidtype securityIdType, Side2 side, Option<Averagefillprice?> averageFillPrice = default, Option<string?> brokerProvidedSymbol = default, Option<string?> contractCode = default, Option<Contractmultiplier1?> contractMultiplier = default, Option<string?> cryptoBaseSymbol = default, Option<string?> cryptoQuoteSymbol = default, Option<DateOnly?> expirationDate = default, Option<Filledquantity?> filledQuantity = default, Option<Futureunderlyingassettype?> futureUnderlyingAssetType = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<Limitprice?> limitPrice = default, Option<Notional2?> notional = default, Option<string?> optionType = default, Option<Positionintent?> positionIntent = default, Option<string?> quoteCurrency = default, Option<Remainingquantity?> remainingQuantity = default, Option<Stopprice?> stopPrice = default, Option<Strikeprice1?> strikePrice = default, Option<Ticksize1?> tickSize = default, Option<Tickvalue1?> tickValue = default, Option<string?> underlyingSymbol = default)
+        public FDXOrderLeg(Assettype assetType, int legIndex, decimal quantity, string securityId, Securityidtype securityIdType, Side2 side, Option<decimal?> averageFillPrice = default, Option<string?> brokerProvidedSymbol = default, Option<string?> contractCode = default, Option<decimal?> contractMultiplier = default, Option<string?> cryptoBaseSymbol = default, Option<string?> cryptoQuoteSymbol = default, Option<DateOnly?> expirationDate = default, Option<decimal?> filledQuantity = default, Option<Futureunderlyingassettype?> futureUnderlyingAssetType = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<decimal?> limitPrice = default, Option<decimal?> notional = default, Option<string?> optionType = default, Option<Positionintent?> positionIntent = default, Option<string?> quoteCurrency = default, Option<decimal?> remainingQuantity = default, Option<decimal?> stopPrice = default, Option<decimal?> strikePrice = default, Option<decimal?> tickSize = default, Option<decimal?> tickValue = default, Option<string?> underlyingSymbol = default)
         {
             AssetType = assetType;
             LegIndex = legIndex;
@@ -109,10 +109,11 @@ namespace Finatic.Server.Model
         public int LegIndex { get; set; }
 
         /// <summary>
-        /// Gets or Sets Quantity
+        /// Requested quantity
         /// </summary>
+        /// <value>Requested quantity</value>
         [JsonPropertyName("quantity")]
-        public Quantity2 Quantity { get; set; }
+        public decimal Quantity { get; set; }
 
         /// <summary>
         /// Symbol or instrument identifier
@@ -138,13 +139,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Averagefillprice?> AverageFillPriceOption { get; private set; }
+        public Option<decimal?> AverageFillPriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets AverageFillPrice
         /// </summary>
         [JsonPropertyName("averageFillPrice")]
-        public Averagefillprice? AverageFillPrice { get { return this.AverageFillPriceOption; } set { this.AverageFillPriceOption = new(value); } }
+        public decimal? AverageFillPrice { get { return this.AverageFillPriceOption; } set { this.AverageFillPriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of BrokerProvidedSymbol
@@ -177,13 +178,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Contractmultiplier1?> ContractMultiplierOption { get; private set; }
+        public Option<decimal?> ContractMultiplierOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets ContractMultiplier
         /// </summary>
         [JsonPropertyName("contractMultiplier")]
-        public Contractmultiplier1? ContractMultiplier { get { return this.ContractMultiplierOption; } set { this.ContractMultiplierOption = new(value); } }
+        public decimal? ContractMultiplier { get { return this.ContractMultiplierOption; } set { this.ContractMultiplierOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of CryptoBaseSymbol
@@ -229,13 +230,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Filledquantity?> FilledQuantityOption { get; private set; }
+        public Option<decimal?> FilledQuantityOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets FilledQuantity
         /// </summary>
         [JsonPropertyName("filledQuantity")]
-        public Filledquantity? FilledQuantity { get { return this.FilledQuantityOption; } set { this.FilledQuantityOption = new(value); } }
+        public decimal? FilledQuantity { get { return this.FilledQuantityOption; } set { this.FilledQuantityOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of FutureUnderlyingAssetType
@@ -268,26 +269,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Limitprice?> LimitPriceOption { get; private set; }
+        public Option<decimal?> LimitPriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets LimitPrice
         /// </summary>
         [JsonPropertyName("limitPrice")]
-        public Limitprice? LimitPrice { get { return this.LimitPriceOption; } set { this.LimitPriceOption = new(value); } }
+        public decimal? LimitPrice { get { return this.LimitPriceOption; } set { this.LimitPriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Notional
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Notional2?> NotionalOption { get; private set; }
+        public Option<decimal?> NotionalOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Notional
         /// </summary>
         [JsonPropertyName("notional")]
-        public Notional2? Notional { get { return this.NotionalOption; } set { this.NotionalOption = new(value); } }
+        public decimal? Notional { get { return this.NotionalOption; } set { this.NotionalOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of OptionType
@@ -333,65 +334,65 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Remainingquantity?> RemainingQuantityOption { get; private set; }
+        public Option<decimal?> RemainingQuantityOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets RemainingQuantity
         /// </summary>
         [JsonPropertyName("remainingQuantity")]
-        public Remainingquantity? RemainingQuantity { get { return this.RemainingQuantityOption; } set { this.RemainingQuantityOption = new(value); } }
+        public decimal? RemainingQuantity { get { return this.RemainingQuantityOption; } set { this.RemainingQuantityOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of StopPrice
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Stopprice?> StopPriceOption { get; private set; }
+        public Option<decimal?> StopPriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets StopPrice
         /// </summary>
         [JsonPropertyName("stopPrice")]
-        public Stopprice? StopPrice { get { return this.StopPriceOption; } set { this.StopPriceOption = new(value); } }
+        public decimal? StopPrice { get { return this.StopPriceOption; } set { this.StopPriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of StrikePrice
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Strikeprice1?> StrikePriceOption { get; private set; }
+        public Option<decimal?> StrikePriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets StrikePrice
         /// </summary>
         [JsonPropertyName("strikePrice")]
-        public Strikeprice1? StrikePrice { get { return this.StrikePriceOption; } set { this.StrikePriceOption = new(value); } }
+        public decimal? StrikePrice { get { return this.StrikePriceOption; } set { this.StrikePriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TickSize
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Ticksize1?> TickSizeOption { get; private set; }
+        public Option<decimal?> TickSizeOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TickSize
         /// </summary>
         [JsonPropertyName("tickSize")]
-        public Ticksize1? TickSize { get { return this.TickSizeOption; } set { this.TickSizeOption = new(value); } }
+        public decimal? TickSize { get { return this.TickSizeOption; } set { this.TickSizeOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TickValue
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Tickvalue1?> TickValueOption { get; private set; }
+        public Option<decimal?> TickValueOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TickValue
         /// </summary>
         [JsonPropertyName("tickValue")]
-        public Tickvalue1? TickValue { get { return this.TickValueOption; } set { this.TickValueOption = new(value); } }
+        public decimal? TickValue { get { return this.TickValueOption; } set { this.TickValueOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of UnderlyingSymbol
@@ -492,30 +493,30 @@ namespace Finatic.Server.Model
 
             Option<Assettype?> assetType = default;
             Option<int?> legIndex = default;
-            Option<Quantity2?> quantity = default;
+            Option<decimal?> quantity = default;
             Option<string?> securityId = default;
             Option<Securityidtype?> securityIdType = default;
             Option<Side2?> side = default;
-            Option<Averagefillprice?> averageFillPrice = default;
+            Option<decimal?> averageFillPrice = default;
             Option<string?> brokerProvidedSymbol = default;
             Option<string?> contractCode = default;
-            Option<Contractmultiplier1?> contractMultiplier = default;
+            Option<decimal?> contractMultiplier = default;
             Option<string?> cryptoBaseSymbol = default;
             Option<string?> cryptoQuoteSymbol = default;
             Option<DateOnly?> expirationDate = default;
-            Option<Filledquantity?> filledQuantity = default;
+            Option<decimal?> filledQuantity = default;
             Option<Futureunderlyingassettype?> futureUnderlyingAssetType = default;
             Option<FDXInstrumentDescriptor?> instrument = default;
-            Option<Limitprice?> limitPrice = default;
-            Option<Notional2?> notional = default;
+            Option<decimal?> limitPrice = default;
+            Option<decimal?> notional = default;
             Option<string?> optionType = default;
             Option<Positionintent?> positionIntent = default;
             Option<string?> quoteCurrency = default;
-            Option<Remainingquantity?> remainingQuantity = default;
-            Option<Stopprice?> stopPrice = default;
-            Option<Strikeprice1?> strikePrice = default;
-            Option<Ticksize1?> tickSize = default;
-            Option<Tickvalue1?> tickValue = default;
+            Option<decimal?> remainingQuantity = default;
+            Option<decimal?> stopPrice = default;
+            Option<decimal?> strikePrice = default;
+            Option<decimal?> tickSize = default;
+            Option<decimal?> tickValue = default;
             Option<string?> underlyingSymbol = default;
 
             while (utf8JsonReader.Read())
@@ -540,7 +541,7 @@ namespace Finatic.Server.Model
                             legIndex = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "quantity":
-                            quantity = new Option<Quantity2?>(JsonSerializer.Deserialize<Quantity2>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "securityId":
                             securityId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -552,7 +553,7 @@ namespace Finatic.Server.Model
                             side = new Option<Side2?>(JsonSerializer.Deserialize<Side2>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "averageFillPrice":
-                            averageFillPrice = new Option<Averagefillprice?>(JsonSerializer.Deserialize<Averagefillprice>(ref utf8JsonReader, jsonSerializerOptions));
+                            averageFillPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "brokerProvidedSymbol":
                             brokerProvidedSymbol = new Option<string?>(utf8JsonReader.GetString());
@@ -561,7 +562,7 @@ namespace Finatic.Server.Model
                             contractCode = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "contractMultiplier":
-                            contractMultiplier = new Option<Contractmultiplier1?>(JsonSerializer.Deserialize<Contractmultiplier1>(ref utf8JsonReader, jsonSerializerOptions));
+                            contractMultiplier = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "cryptoBaseSymbol":
                             cryptoBaseSymbol = new Option<string?>(utf8JsonReader.GetString());
@@ -573,7 +574,7 @@ namespace Finatic.Server.Model
                             expirationDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "filledQuantity":
-                            filledQuantity = new Option<Filledquantity?>(JsonSerializer.Deserialize<Filledquantity>(ref utf8JsonReader, jsonSerializerOptions));
+                            filledQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "futureUnderlyingAssetType":
                             futureUnderlyingAssetType = new Option<Futureunderlyingassettype?>(JsonSerializer.Deserialize<Futureunderlyingassettype>(ref utf8JsonReader, jsonSerializerOptions));
@@ -582,10 +583,10 @@ namespace Finatic.Server.Model
                             instrument = new Option<FDXInstrumentDescriptor?>(JsonSerializer.Deserialize<FDXInstrumentDescriptor>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "limitPrice":
-                            limitPrice = new Option<Limitprice?>(JsonSerializer.Deserialize<Limitprice>(ref utf8JsonReader, jsonSerializerOptions));
+                            limitPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "notional":
-                            notional = new Option<Notional2?>(JsonSerializer.Deserialize<Notional2>(ref utf8JsonReader, jsonSerializerOptions));
+                            notional = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "optionType":
                             optionType = new Option<string?>(utf8JsonReader.GetString());
@@ -597,19 +598,19 @@ namespace Finatic.Server.Model
                             quoteCurrency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "remainingQuantity":
-                            remainingQuantity = new Option<Remainingquantity?>(JsonSerializer.Deserialize<Remainingquantity>(ref utf8JsonReader, jsonSerializerOptions));
+                            remainingQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "stopPrice":
-                            stopPrice = new Option<Stopprice?>(JsonSerializer.Deserialize<Stopprice>(ref utf8JsonReader, jsonSerializerOptions));
+                            stopPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "strikePrice":
-                            strikePrice = new Option<Strikeprice1?>(JsonSerializer.Deserialize<Strikeprice1>(ref utf8JsonReader, jsonSerializerOptions));
+                            strikePrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "tickSize":
-                            tickSize = new Option<Ticksize1?>(JsonSerializer.Deserialize<Ticksize1>(ref utf8JsonReader, jsonSerializerOptions));
+                            tickSize = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "tickValue":
-                            tickValue = new Option<Tickvalue1?>(JsonSerializer.Deserialize<Tickvalue1>(ref utf8JsonReader, jsonSerializerOptions));
+                            tickValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "underlyingSymbol":
                             underlyingSymbol = new Option<string?>(utf8JsonReader.GetString());
@@ -656,7 +657,7 @@ namespace Finatic.Server.Model
             if (side.IsSet && side.Value == null)
                 throw new ArgumentNullException(nameof(side), "Property is not nullable for class FDXOrderLeg.");
 
-            return new FDXOrderLeg(assetType.Value!, legIndex.Value!.Value!, quantity.Value!, securityId.Value!, securityIdType.Value!, side.Value!, averageFillPrice, brokerProvidedSymbol, contractCode, contractMultiplier, cryptoBaseSymbol, cryptoQuoteSymbol, expirationDate, filledQuantity, futureUnderlyingAssetType, instrument, limitPrice, notional, optionType, positionIntent, quoteCurrency, remainingQuantity, stopPrice, strikePrice, tickSize, tickValue, underlyingSymbol);
+            return new FDXOrderLeg(assetType.Value!, legIndex.Value!.Value!, quantity.Value!.Value!, securityId.Value!, securityIdType.Value!, side.Value!, averageFillPrice, brokerProvidedSymbol, contractCode, contractMultiplier, cryptoBaseSymbol, cryptoQuoteSymbol, expirationDate, filledQuantity, futureUnderlyingAssetType, instrument, limitPrice, notional, optionType, positionIntent, quoteCurrency, remainingQuantity, stopPrice, strikePrice, tickSize, tickValue, underlyingSymbol);
         }
 
         /// <summary>
@@ -686,9 +687,6 @@ namespace Finatic.Server.Model
             if (fDXOrderLeg.AssetType == null)
                 throw new ArgumentNullException(nameof(fDXOrderLeg.AssetType), "Property is required for class FDXOrderLeg.");
 
-            if (fDXOrderLeg.Quantity == null)
-                throw new ArgumentNullException(nameof(fDXOrderLeg.Quantity), "Property is required for class FDXOrderLeg.");
-
             if (fDXOrderLeg.SecurityId == null)
                 throw new ArgumentNullException(nameof(fDXOrderLeg.SecurityId), "Property is required for class FDXOrderLeg.");
 
@@ -702,8 +700,8 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, fDXOrderLeg.AssetType, jsonSerializerOptions);
             writer.WriteNumber("legIndex", fDXOrderLeg.LegIndex);
 
-            writer.WritePropertyName("quantity");
-            JsonSerializer.Serialize(writer, fDXOrderLeg.Quantity, jsonSerializerOptions);
+            writer.WriteNumber("quantity", fDXOrderLeg.Quantity);
+
             writer.WriteString("securityId", fDXOrderLeg.SecurityId);
 
             writer.WritePropertyName("securityIdType");
@@ -712,12 +710,10 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, fDXOrderLeg.Side, jsonSerializerOptions);
             if (fDXOrderLeg.AverageFillPriceOption.IsSet)
                 if (fDXOrderLeg.AverageFillPriceOption.Value != null)
-                {
-                    writer.WritePropertyName("averageFillPrice");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.AverageFillPrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("averageFillPrice", fDXOrderLeg.AverageFillPriceOption.Value!.Value);
                 else
                     writer.WriteNull("averageFillPrice");
+
             if (fDXOrderLeg.BrokerProvidedSymbolOption.IsSet)
                 if (fDXOrderLeg.BrokerProvidedSymbolOption.Value != null)
                     writer.WriteString("brokerProvidedSymbol", fDXOrderLeg.BrokerProvidedSymbol);
@@ -732,12 +728,10 @@ namespace Finatic.Server.Model
 
             if (fDXOrderLeg.ContractMultiplierOption.IsSet)
                 if (fDXOrderLeg.ContractMultiplierOption.Value != null)
-                {
-                    writer.WritePropertyName("contractMultiplier");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.ContractMultiplier, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("contractMultiplier", fDXOrderLeg.ContractMultiplierOption.Value!.Value);
                 else
                     writer.WriteNull("contractMultiplier");
+
             if (fDXOrderLeg.CryptoBaseSymbolOption.IsSet)
                 if (fDXOrderLeg.CryptoBaseSymbolOption.Value != null)
                     writer.WriteString("cryptoBaseSymbol", fDXOrderLeg.CryptoBaseSymbol);
@@ -758,12 +752,10 @@ namespace Finatic.Server.Model
 
             if (fDXOrderLeg.FilledQuantityOption.IsSet)
                 if (fDXOrderLeg.FilledQuantityOption.Value != null)
-                {
-                    writer.WritePropertyName("filledQuantity");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.FilledQuantity, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("filledQuantity", fDXOrderLeg.FilledQuantityOption.Value!.Value);
                 else
                     writer.WriteNull("filledQuantity");
+
             if (fDXOrderLeg.FutureUnderlyingAssetTypeOption.IsSet)
                 if (fDXOrderLeg.FutureUnderlyingAssetTypeOption.Value != null)
                 {
@@ -782,20 +774,16 @@ namespace Finatic.Server.Model
                     writer.WriteNull("instrument");
             if (fDXOrderLeg.LimitPriceOption.IsSet)
                 if (fDXOrderLeg.LimitPriceOption.Value != null)
-                {
-                    writer.WritePropertyName("limitPrice");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.LimitPrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("limitPrice", fDXOrderLeg.LimitPriceOption.Value!.Value);
                 else
                     writer.WriteNull("limitPrice");
+
             if (fDXOrderLeg.NotionalOption.IsSet)
                 if (fDXOrderLeg.NotionalOption.Value != null)
-                {
-                    writer.WritePropertyName("notional");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.Notional, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("notional", fDXOrderLeg.NotionalOption.Value!.Value);
                 else
                     writer.WriteNull("notional");
+
             if (fDXOrderLeg.OptionTypeOption.IsSet)
                 if (fDXOrderLeg.OptionTypeOption.Value != null)
                     writer.WriteString("optionType", fDXOrderLeg.OptionType);
@@ -818,44 +806,34 @@ namespace Finatic.Server.Model
 
             if (fDXOrderLeg.RemainingQuantityOption.IsSet)
                 if (fDXOrderLeg.RemainingQuantityOption.Value != null)
-                {
-                    writer.WritePropertyName("remainingQuantity");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.RemainingQuantity, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("remainingQuantity", fDXOrderLeg.RemainingQuantityOption.Value!.Value);
                 else
                     writer.WriteNull("remainingQuantity");
+
             if (fDXOrderLeg.StopPriceOption.IsSet)
                 if (fDXOrderLeg.StopPriceOption.Value != null)
-                {
-                    writer.WritePropertyName("stopPrice");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.StopPrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("stopPrice", fDXOrderLeg.StopPriceOption.Value!.Value);
                 else
                     writer.WriteNull("stopPrice");
+
             if (fDXOrderLeg.StrikePriceOption.IsSet)
                 if (fDXOrderLeg.StrikePriceOption.Value != null)
-                {
-                    writer.WritePropertyName("strikePrice");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.StrikePrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("strikePrice", fDXOrderLeg.StrikePriceOption.Value!.Value);
                 else
                     writer.WriteNull("strikePrice");
+
             if (fDXOrderLeg.TickSizeOption.IsSet)
                 if (fDXOrderLeg.TickSizeOption.Value != null)
-                {
-                    writer.WritePropertyName("tickSize");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.TickSize, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("tickSize", fDXOrderLeg.TickSizeOption.Value!.Value);
                 else
                     writer.WriteNull("tickSize");
+
             if (fDXOrderLeg.TickValueOption.IsSet)
                 if (fDXOrderLeg.TickValueOption.Value != null)
-                {
-                    writer.WritePropertyName("tickValue");
-                    JsonSerializer.Serialize(writer, fDXOrderLeg.TickValue, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("tickValue", fDXOrderLeg.TickValueOption.Value!.Value);
                 else
                     writer.WriteNull("tickValue");
+
             if (fDXOrderLeg.UnderlyingSymbolOption.IsSet)
                 if (fDXOrderLeg.UnderlyingSymbolOption.Value != null)
                     writer.WriteString("underlyingSymbol", fDXOrderLeg.UnderlyingSymbol);

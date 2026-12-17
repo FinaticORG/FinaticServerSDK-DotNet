@@ -160,14 +160,22 @@ namespace Finatic.Server.Client
                 return AccountValueHistory.ScopeEnumToJsonValue(accountValueHistoryScopeEnum);
             if (obj is AccountValueHistory.GroupByEnum accountValueHistoryGroupByEnum)
                 return AccountValueHistory.GroupByEnumToJsonValue(accountValueHistoryGroupByEnum);
+            if (obj is AllocationBucket.ValueSourceEnum allocationBucketValueSourceEnum)
+                return AllocationBucket.ValueSourceEnumToJsonValue(allocationBucketValueSourceEnum);
             if (obj is AuthenticationType authenticationType)
                 return AuthenticationTypeValueConverter.ToJsonValue(authenticationType);
             if (obj is BrokerConnectionOffboardingResult.ActionEnum brokerConnectionOffboardingResultActionEnum)
                 return BrokerConnectionOffboardingResult.ActionEnumToJsonValue(brokerConnectionOffboardingResultActionEnum);
             if (obj is BrokerConnectionOffboardingResult.StateEnum brokerConnectionOffboardingResultStateEnum)
                 return BrokerConnectionOffboardingResult.StateEnumToJsonValue(brokerConnectionOffboardingResultStateEnum);
+            if (obj is BrokerRealizedCheck.StatusEnum brokerRealizedCheckStatusEnum)
+                return BrokerRealizedCheck.StatusEnumToJsonValue(brokerRealizedCheckStatusEnum);
+            if (obj is BrokerRealizedCheck.WindowEnum brokerRealizedCheckWindowEnum)
+                return BrokerRealizedCheck.WindowEnumToJsonValue(brokerRealizedCheckWindowEnum);
             if (obj is CatalogEnvironment catalogEnvironment)
                 return CatalogEnvironmentValueConverter.ToJsonValue(catalogEnvironment);
+            if (obj is CoverageExclusion.ReasonEnum coverageExclusionReasonEnum)
+                return CoverageExclusion.ReasonEnumToJsonValue(coverageExclusionReasonEnum);
             if (obj is DeliveryMode deliveryMode)
                 return DeliveryModeValueConverter.ToJsonValue(deliveryMode);
             if (obj is FDXAccountGrantBatchRevoke.ConfirmationEnum fDXAccountGrantBatchRevokeConfirmationEnum)
@@ -258,6 +266,14 @@ namespace Finatic.Server.Client
                 return MtIngestDnsRecord.TypeEnumToJsonValue(mtIngestDnsRecordTypeEnum);
             if (obj is MtIngestHostPending.StatusEnum mtIngestHostPendingStatusEnum)
                 return MtIngestHostPending.StatusEnumToJsonValue(mtIngestHostPendingStatusEnum);
+            if (obj is NotComputed.ReasonCodeEnum notComputedReasonCodeEnum)
+                return NotComputed.ReasonCodeEnumToJsonValue(notComputedReasonCodeEnum);
+            if (obj is OpenPosition.AccountModeEnum openPositionAccountModeEnum)
+                return OpenPosition.AccountModeEnumToJsonValue(openPositionAccountModeEnum);
+            if (obj is OpenPosition.UnrealizedPlSourceEnum openPositionUnrealizedPlSourceEnum)
+                return OpenPosition.UnrealizedPlSourceEnumToJsonValue(openPositionUnrealizedPlSourceEnum);
+            if (obj is OpenPosition.ValueSourceEnum openPositionValueSourceEnum)
+                return OpenPosition.ValueSourceEnumToJsonValue(openPositionValueSourceEnum);
             if (obj is RealizedTrade.DirectionEnum realizedTradeDirectionEnum)
                 return RealizedTrade.DirectionEnumToJsonValue(realizedTradeDirectionEnum);
             if (obj is ReleaseStage releaseStage)
