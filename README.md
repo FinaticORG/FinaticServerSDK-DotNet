@@ -110,12 +110,15 @@ active session) before account-scoped reads.
 
 ## Verify a webhook
 
-Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
-`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
-your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
-it). `FinaticWebhooks.Verify` checks it in constant time
-(`CryptographicOperations.FixedTimeEquals`), checks the signed `createdAt`
-against a replay window (`toleranceSeconds`, default 300), and returns the decoded event:
+Every delivery carries a v2 signature: `Finatic-Signature-Timestamp` (Unix
+seconds of the send attempt) and `Finatic-Signature-V2: v2=<hex>`, an
+HMAC-SHA256 over `<timestamp>.<raw body>` keyed with your endpoint's signing
+secret as given (its UTF-8 bytes; do not hex-decode it). The v1 header
+`Finatic-Signature: sha256=<hex>` (HMAC over the raw body) is still sent, and
+every header is mirrored as `X-Finatic-*`. `FinaticWebhooks.Verify` checks the
+signature in constant time (`CryptographicOperations.FixedTimeEquals`), checks the
+signed send time against a replay window (`toleranceSeconds`, default 300), and
+returns the decoded event:
 
 ```csharp
 using var buffer = new MemoryStream();
@@ -139,20 +142,25 @@ catch (WebhookVerificationException e)
   matched case-insensitively; a `Dictionary<string, string>` overload exists.
 - **Deduplicate on `EventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt`. Pass
-  `toleranceSeconds: null` (or `0`) for a manual redelivery of an old event and rely
-  on `EventId` deduplication.
+- **Replay window.** Measured on the signed send time (`Finatic-Signature-Timestamp`),
+  never on the event's `createdAt`, so a late or backlog delivery after your outage
+  still verifies. Pass `toleranceSeconds: null` (or `0`) to skip it (manual redelivery)
+  and rely on `EventId` deduplication. A delivery with only the v1 header is verified
+  without a freshness check. The `Finatic-Timestamp` header is the event time and is
+  unsigned.
+- **Secret rotation.** Pass a list of secrets (`FinaticWebhooks.Verify(body, headers, new[] { newSecret, oldSecret })`);
+  a delivery signed by any of them is accepted.
 - Failure reasons (`WebhookVerificationException.Reason`) are stable:
   `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
-  `invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
+  `invalid_payload`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`ev.IsKnownEventType` is
   then false); unknown top-level fields are kept in `AdditionalProperties`,
   and `ev.Data` is the body data whatever its shape.
+  There are no summary events: one webhook per order (`order.*`), and the first sync sends `account.sync.succeeded`.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
-Node SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, shared byte-for-byte with all
+server SDKs).
 
 ## Errors and retries
 
