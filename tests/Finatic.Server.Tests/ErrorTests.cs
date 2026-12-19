@@ -46,7 +46,7 @@ public class ErrorTests
         var html = Parse(502, "<html>bad gateway</html>");
         Assert.Equal(HttpStatusCode.BadGateway, html.StatusCode);
         Assert.Contains("bad gateway", html.ApiMessage);
-        Assert.Null(html.Code);
+        Assert.Equal("INTERNAL", html.Code); // no API code: defaults to the category
         Assert.Equal(HttpStatusCode.InternalServerError, Parse(500, "").StatusCode);
     }
 
