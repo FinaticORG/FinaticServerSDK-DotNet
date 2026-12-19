@@ -41,6 +41,7 @@ namespace Finatic.Server.Model
         /// <param name="unreconciledInstruments">unreconciledInstruments</param>
         /// <param name="basis">Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures. (default to BasisEnum.EstimatedFromFills)</param>
         /// <param name="basisNotice">basisNotice (default to &quot;Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker&#39;s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.&quot;)</param>
+        /// <param name="converted">converted</param>
         /// <param name="coverage">coverage</param>
         /// <param name="endDate">endDate</param>
         /// <param name="fillsCoverageStart">fillsCoverageStart</param>
@@ -50,7 +51,7 @@ namespace Finatic.Server.Model
         /// <param name="startDate">startDate</param>
         /// <param name="totalCurrency">totalCurrency</param>
         [JsonConstructor]
-        public AccountRealizedPnl(bool complete, List<CurrencyRealizedPnl> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, Option<RealizedPnlCoverage?> coverage = default, DateOnly? endDate = default, DateOnly? fillsCoverageStart = default, Option<MethodEnum?> method = default, Option<decimal?> realizedPnl = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
+        public AccountRealizedPnl(bool complete, List<CurrencyRealizedPnl> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, Option<ConvertedTotal?> converted = default, Option<RealizedPnlCoverage?> coverage = default, DateOnly? endDate = default, DateOnly? fillsCoverageStart = default, Option<MethodEnum?> method = default, Option<decimal?> realizedPnl = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
         {
             Complete = complete;
             Currencies = currencies;
@@ -60,6 +61,7 @@ namespace Finatic.Server.Model
             UnreconciledInstruments = unreconciledInstruments;
             BasisOption = basis;
             BasisNoticeOption = basisNotice;
+            ConvertedOption = converted;
             CoverageOption = coverage;
             EndDate = endDate;
             FillsCoverageStart = fillsCoverageStart;
@@ -350,6 +352,19 @@ namespace Finatic.Server.Model
         public string? BasisNotice { get { return this.BasisNoticeOption; } set { this.BasisNoticeOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Converted
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<ConvertedTotal?> ConvertedOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Converted
+        /// </summary>
+        [JsonPropertyName("converted")]
+        public ConvertedTotal? Converted { get { return this.ConvertedOption; } set { this.ConvertedOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of Coverage
         /// </summary>
         [JsonIgnore]
@@ -442,6 +457,7 @@ namespace Finatic.Server.Model
             sb.Append("  UnreconciledInstruments: ").Append(UnreconciledInstruments).Append("\n");
             sb.Append("  Basis: ").Append(Basis).Append("\n");
             sb.Append("  BasisNotice: ").Append(BasisNotice).Append("\n");
+            sb.Append("  Converted: ").Append(Converted).Append("\n");
             sb.Append("  Coverage: ").Append(Coverage).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
             sb.Append("  FillsCoverageStart: ").Append(FillsCoverageStart).Append("\n");
@@ -511,6 +527,7 @@ namespace Finatic.Server.Model
             Option<int?> unreconciledInstruments = default;
             Option<AccountRealizedPnl.BasisEnum?> basis = default;
             Option<string?> basisNotice = default;
+            Option<ConvertedTotal?> converted = default;
             Option<RealizedPnlCoverage?> coverage = default;
             Option<DateOnly?> endDate = default;
             Option<DateOnly?> fillsCoverageStart = default;
@@ -562,6 +579,9 @@ namespace Finatic.Server.Model
                             break;
                         case "basisNotice":
                             basisNotice = new Option<string?>(utf8JsonReader.GetString()!);
+                            break;
+                        case "converted":
+                            converted = new Option<ConvertedTotal?>(JsonSerializer.Deserialize<ConvertedTotal>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "coverage":
                             coverage = new Option<RealizedPnlCoverage?>(JsonSerializer.Deserialize<RealizedPnlCoverage>(ref utf8JsonReader, jsonSerializerOptions));
@@ -652,7 +672,7 @@ namespace Finatic.Server.Model
             if (realizedPnlByCurrency.IsSet && realizedPnlByCurrency.Value == null)
                 throw new ArgumentNullException(nameof(realizedPnlByCurrency), "Property is not nullable for class AccountRealizedPnl.");
 
-            return new AccountRealizedPnl(complete.Value!.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, basis, basisNotice, coverage, endDate.Value!, fillsCoverageStart.Value!, method, realizedPnl, realizedPnlByCurrency, startDate.Value!, totalCurrency);
+            return new AccountRealizedPnl(complete.Value!.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, basis, basisNotice, converted, coverage, endDate.Value!, fillsCoverageStart.Value!, method, realizedPnl, realizedPnlByCurrency, startDate.Value!, totalCurrency);
         }
 
         /// <summary>
@@ -708,6 +728,14 @@ namespace Finatic.Server.Model
             if (accountRealizedPnl.BasisNoticeOption.IsSet)
                 writer.WriteString("basisNotice", accountRealizedPnl.BasisNotice);
 
+            if (accountRealizedPnl.ConvertedOption.IsSet)
+                if (accountRealizedPnl.ConvertedOption.Value != null)
+                {
+                    writer.WritePropertyName("converted");
+                    JsonSerializer.Serialize(writer, accountRealizedPnl.Converted, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("converted");
             if (accountRealizedPnl.CoverageOption.IsSet)
                 if (accountRealizedPnl.CoverageOption.Value != null)
                 {
