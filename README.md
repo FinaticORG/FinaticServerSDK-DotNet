@@ -242,7 +242,7 @@ tell which SDK versions are in use. It carries no user data.
 | `src/Finatic.Server/Helpers/` | Hand-written client, retry handler, iterators, webhook verification (`*.g.cs` there are generated from the spec by scripts) |
 | `src/Finatic.Server/{Api,Client,Model,Extensions}/` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `generichost`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
 
 ## Common commands
 
@@ -250,7 +250,7 @@ tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `dotnet test tests/Finatic.Server.Tests` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && dotnet run --project examples/Smoke` |
 
 ## Documentation

@@ -1,14 +1,12 @@
 name: Release
 
-# Tag-driven: pushing vX.Y.Z on main verifies the version, runs the tests,
-# packs Finatic.Server, creates the GitHub release from the CHANGELOG entry
-# (with the .nupkg attached), opens a version-sync pull request against
-# develop, and publishes to nuget.org with Trusted Publishing: the publish job
-# runs in the "nuget" environment, exchanges a GitHub OIDC token for a
-# short-lived API key (NuGet/login), and is skipped with a notice when the
-# repository variable NUGET_USER (the nuget.org account that owns the trusted
-# publishing policy) is unset. No long-lived NuGet key is stored. Keep this
-# file name: the nuget.org policy is bound to release.yml.
+# Tag-driven thin caller (logic: FinaticORG/.github sdk-release.yml). Pushing vX.Y.Z on main verifies the
+# tag against the version source + mirrors, runs the tests, builds the artifacts, creates the GitHub release
+# from the CHANGELOG entry and opens the develop version-sync PR; then the `publish` job below publishes.
+# Packs Finatic.Server, attaches the .nupkg to the GitHub release and publishes to nuget.org with Trusted
+# Publishing: the publish job runs in the "nuget" environment, exchanges a GitHub OIDC token for a short-lived
+# API key (NuGet/login) and is skipped with a notice when the repository variable NUGET_USER is unset.
+# Keep this file name: the nuget.org policy is bound to release.yml.
 
 on:
   push:
@@ -22,88 +20,21 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  DOTNET_NOLOGO: "1"
-  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
-
 jobs:
   release:
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    env:
-      TAG: ${{ github.ref_name }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: "8.0.x"
-      - name: Verify tag
-        id: version
-        run: |
-          VERSION="${TAG#v}"
-          CURRENT=$(scripts/get_version.sh)
-          if [ "$VERSION" != "$CURRENT" ]; then
-            echo "::error::Tag $TAG does not match Finatic.Server.csproj ($CURRENT). Run Prepare release first."
-            exit 1
-          fi
-          if ! git branch -r --contains "$GITHUB_SHA" | grep -qx '  origin/main'; then
-            echo "::error::$TAG is not on main."
-            exit 1
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          scripts/changelog_entry.py "$VERSION" > "$RUNNER_TEMP/notes.md"
-      - name: Build and test
-        run: |
-          dotnet build -c Release Finatic.Server.sln
-          dotnet test -c Release --no-build tests/Finatic.Server.Tests
-      - name: Pack
-        run: dotnet pack -c Release --no-build -o artifacts src/Finatic.Server/Finatic.Server.csproj
-      - name: GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists."
-          else
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" artifacts/*.nupkg artifacts/*.snupkg
-          fi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: nupkg
-          path: artifacts/*
-          if-no-files-found: error
-      - name: Open develop version sync pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          BRANCH="chore/release-v${VERSION}-develop"
-          cp CHANGELOG.md "$RUNNER_TEMP/released-CHANGELOG.md"
-          cp scripts/release_changelog.py "$RUNNER_TEMP/release_changelog.py"
-          git fetch origin develop
-          git checkout -B "$BRANCH" origin/develop
-          scripts/set_version.sh "$VERSION"
-          python3 "$RUNNER_TEMP/release_changelog.py" --version "$VERSION" --sync-from "$RUNNER_TEMP/released-CHANGELOG.md"
-          if [ -z "$(git status --porcelain --untracked-files=all -- . ':(exclude)build' ':(exclude)artifacts')" ]; then
-            echo "develop already carries v${VERSION}."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore(release): sync v${VERSION} to develop"
-          git push --force origin "HEAD:${BRANCH}"
-          owner="${GITHUB_REPOSITORY%%/*}"
-          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq 'length')
-          if [ "$open" = "0" ]; then
-            gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
-              -f title="chore(release): sync v${VERSION} to develop" -f head="$BRANCH" -f base=develop \
-              -f body="v${VERSION} was released from main; this sets develop's version to ${VERSION} and copies the released CHANGELOG entry." \
-              || echo "::warning::Could not open the develop version sync PR (Actions may not be allowed to create PRs)."
-          fi
+    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@db4aebf7cdcb8eefb3ab5138f8ff8d1a25701487
+    with:
+      tooling_ref: db4aebf7cdcb8eefb3ab5138f8ff8d1a25701487
+      toolchain: dotnet
+      toolchain_version: "8.0.x"
+      test_cmd: |
+        dotnet build -c Release Finatic.Server.sln
+        dotnet test -c Release --no-build tests/Finatic.Server.Tests
+      build_cmd: |
+        dotnet pack -c Release --no-build -o artifacts src/Finatic.Server/Finatic.Server.csproj
+      artifact_paths: |
+        artifacts/*.nupkg
+        artifacts/*.snupkg
 
   publish:
     name: publish to nuget.org
@@ -120,7 +51,7 @@ jobs:
       - uses: actions/download-artifact@v8
         if: vars.NUGET_USER != ''
         with:
-          name: nupkg
+          name: release-artifacts
           path: artifacts
       - uses: actions/setup-dotnet@v6
         if: vars.NUGET_USER != ''
