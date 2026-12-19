@@ -75,3 +75,9 @@ with the `Finatic.*` prefix reserved).
 Versions follow semver and live in `Finatic.Server.csproj`,
 `Helpers/SdkInfo.cs` and the generator config; `scripts/set_version.sh` updates
 all three.
+
+## Sources of truth
+
+The API surface of this SDK has one owner: the published Finatic API contract (OpenAPI), pulled into `spec/` by `scripts/pull_spec.sh`. Files generated from it (`scripts/generate.sh`) must not be edited by hand; `scripts/check_drift.sh` (the CI gate) fails when the committed generated code is not reproducible from `spec/`. If an operation, field or enum value is wrong, fix the contract in the API and regenerate here.
+
+Webhook event names, signature verification rules and error codes also come from the API contract and documentation, not from this repository.
