@@ -54,7 +54,12 @@ namespace Finatic.Server.Model
         /// <summary>
         /// Enum TRAILINGSTOP for value: TRAILING_STOP
         /// </summary>
-        TRAILINGSTOP = 5
+        TRAILINGSTOP = 5,
+
+        /// <summary>
+        /// Enum MARKETIFTOUCHED for value: MARKET_IF_TOUCHED
+        /// </summary>
+        MARKETIFTOUCHED = 6
     }
 
     /// <summary>
@@ -84,6 +89,9 @@ namespace Finatic.Server.Model
             if (value.Equals("TRAILING_STOP"))
                 return FDXOrderType.TRAILINGSTOP;
 
+            if (value.Equals("MARKET_IF_TOUCHED"))
+                return FDXOrderType.MARKETIFTOUCHED;
+
             throw new NotImplementedException($"Could not convert value to type FDXOrderType: '{value}'");
         }
 
@@ -108,6 +116,9 @@ namespace Finatic.Server.Model
 
             if (value.Equals("TRAILING_STOP"))
                 return FDXOrderType.TRAILINGSTOP;
+
+            if (value.Equals("MARKET_IF_TOUCHED"))
+                return FDXOrderType.MARKETIFTOUCHED;
 
             return null;
         }
@@ -134,6 +145,9 @@ namespace Finatic.Server.Model
 
             if (value == FDXOrderType.TRAILINGSTOP)
                 return "TRAILING_STOP";
+
+            if (value == FDXOrderType.MARKETIFTOUCHED)
+                return "MARKET_IF_TOUCHED";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
