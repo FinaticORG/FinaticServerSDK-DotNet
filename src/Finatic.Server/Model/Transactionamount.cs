@@ -26,7 +26,7 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// Signed amount: negative for money leaving the account.
+    /// Signed amount: negative for money leaving the account. Null when the broker reported no amount.
     /// </summary>
     public partial class Transactionamount : IValidatableObject
     {

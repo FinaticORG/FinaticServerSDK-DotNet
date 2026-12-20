@@ -26,17 +26,17 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// ObjectListPayload
+    /// ConnectLinkResponseDataPayload
     /// </summary>
-    public partial class ObjectListPayload : IValidatableObject
+    public partial class ConnectLinkResponseDataPayload : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectListPayload" /> class.
+        /// Initializes a new instance of the <see cref="ConnectLinkResponseDataPayload" /> class.
         /// </summary>
         /// <param name="data">data</param>
         /// <param name="meta">meta</param>
         [JsonConstructor]
-        public ObjectListPayload(Option<List<Dictionary<string, Object>>?> data = default, Option<Dictionary<string, Object>?> meta = default)
+        public ConnectLinkResponseDataPayload(Option<ConnectLinkResponseData?> data = default, Option<Dictionary<string, Object>?> meta = default)
         {
             DataOption = data;
             MetaOption = meta;
@@ -50,13 +50,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<List<Dictionary<string, Object>>?> DataOption { get; private set; }
+        public Option<ConnectLinkResponseData?> DataOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Data
         /// </summary>
         [JsonPropertyName("data")]
-        public List<Dictionary<string, Object>>? Data { get { return this.DataOption; } set { this.DataOption = new(value); } }
+        public ConnectLinkResponseData? Data { get { return this.DataOption; } set { this.DataOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Meta
@@ -84,7 +84,7 @@ namespace Finatic.Server.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class ObjectListPayload {\n");
+            sb.Append("class ConnectLinkResponseDataPayload {\n");
             sb.Append("  Data: ").Append(Data).Append("\n");
             sb.Append("  Meta: ").Append(Meta).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -104,19 +104,19 @@ namespace Finatic.Server.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="ObjectListPayload" />
+    /// A Json converter for type <see cref="ConnectLinkResponseDataPayload" />
     /// </summary>
-    public class ObjectListPayloadJsonConverter : JsonConverter<ObjectListPayload>
+    public class ConnectLinkResponseDataPayloadJsonConverter : JsonConverter<ConnectLinkResponseDataPayload>
     {
         /// <summary>
-        /// Deserializes json to <see cref="ObjectListPayload" />
+        /// Deserializes json to <see cref="ConnectLinkResponseDataPayload" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override ObjectListPayload Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override ConnectLinkResponseDataPayload Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -125,7 +125,7 @@ namespace Finatic.Server.Model
 
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
-            Option<List<Dictionary<string, Object>>?> data = default;
+            Option<ConnectLinkResponseData?> data = default;
             Option<Dictionary<string, Object>?> meta = default;
 
             while (utf8JsonReader.Read())
@@ -144,7 +144,7 @@ namespace Finatic.Server.Model
                     switch (localVarJsonPropertyName)
                     {
                         case "data":
-                            data = new Option<List<Dictionary<string, Object>>?>(JsonSerializer.Deserialize<List<Dictionary<string, Object>>>(ref utf8JsonReader, jsonSerializerOptions));
+                            data = new Option<ConnectLinkResponseData?>(JsonSerializer.Deserialize<ConnectLinkResponseData>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "meta":
                             meta = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
@@ -155,46 +155,46 @@ namespace Finatic.Server.Model
                 }
             }
 
-            return new ObjectListPayload(data, meta);
+            return new ConnectLinkResponseDataPayload(data, meta);
         }
 
         /// <summary>
-        /// Serializes a <see cref="ObjectListPayload" />
+        /// Serializes a <see cref="ConnectLinkResponseDataPayload" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="objectListPayload"></param>
+        /// <param name="connectLinkResponseDataPayload"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public override void Write(Utf8JsonWriter writer, ObjectListPayload objectListPayload, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, ConnectLinkResponseDataPayload connectLinkResponseDataPayload, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            WriteProperties(writer, objectListPayload, jsonSerializerOptions);
+            WriteProperties(writer, connectLinkResponseDataPayload, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="ObjectListPayload" />
+        /// Serializes the properties of <see cref="ConnectLinkResponseDataPayload" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="objectListPayload"></param>
+        /// <param name="connectLinkResponseDataPayload"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public void WriteProperties(Utf8JsonWriter writer, ObjectListPayload objectListPayload, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, ConnectLinkResponseDataPayload connectLinkResponseDataPayload, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (objectListPayload.DataOption.IsSet)
-                if (objectListPayload.DataOption.Value != null)
+            if (connectLinkResponseDataPayload.DataOption.IsSet)
+                if (connectLinkResponseDataPayload.DataOption.Value != null)
                 {
                     writer.WritePropertyName("data");
-                    JsonSerializer.Serialize(writer, objectListPayload.Data, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, connectLinkResponseDataPayload.Data, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("data");
-            if (objectListPayload.MetaOption.IsSet)
-                if (objectListPayload.MetaOption.Value != null)
+            if (connectLinkResponseDataPayload.MetaOption.IsSet)
+                if (connectLinkResponseDataPayload.MetaOption.Value != null)
                 {
                     writer.WritePropertyName("meta");
-                    JsonSerializer.Serialize(writer, objectListPayload.Meta, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, connectLinkResponseDataPayload.Meta, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("meta");

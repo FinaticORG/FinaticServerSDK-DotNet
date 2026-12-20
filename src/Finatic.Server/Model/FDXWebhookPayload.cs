@@ -174,64 +174,59 @@ namespace Finatic.Server.Model
             AccountBalanceUpdated = 7,
 
             /// <summary>
+            /// Enum AccountRiskUpdated for value: account.risk.updated
+            /// </summary>
+            AccountRiskUpdated = 8,
+
+            /// <summary>
             /// Enum AccountPositionUpdated for value: account.position.updated
             /// </summary>
-            AccountPositionUpdated = 8,
+            AccountPositionUpdated = 9,
 
             /// <summary>
             /// Enum AccountTransactionCreated for value: account.transaction.created
             /// </summary>
-            AccountTransactionCreated = 9,
-
-            /// <summary>
-            /// Enum AccountOrdersUpdated for value: account.orders.updated
-            /// </summary>
-            AccountOrdersUpdated = 10,
-
-            /// <summary>
-            /// Enum AccountTransactionsUpdated for value: account.transactions.updated
-            /// </summary>
-            AccountTransactionsUpdated = 11,
+            AccountTransactionCreated = 10,
 
             /// <summary>
             /// Enum OrderCreated for value: order.created
             /// </summary>
-            OrderCreated = 12,
+            OrderCreated = 11,
 
             /// <summary>
             /// Enum OrderUpdated for value: order.updated
             /// </summary>
-            OrderUpdated = 13,
+            OrderUpdated = 12,
 
             /// <summary>
             /// Enum OrderFilled for value: order.filled
             /// </summary>
-            OrderFilled = 14,
+            OrderFilled = 13,
 
             /// <summary>
             /// Enum OrderFillCreated for value: order.fill.created
             /// </summary>
-            OrderFillCreated = 15,
+            OrderFillCreated = 14,
 
             /// <summary>
             /// Enum OrderCancelled for value: order.cancelled
             /// </summary>
-            OrderCancelled = 16,
+            OrderCancelled = 15,
 
             /// <summary>
             /// Enum OrderRejected for value: order.rejected
             /// </summary>
-            OrderRejected = 17,
+            OrderRejected = 16,
 
             /// <summary>
             /// Enum ConnectionReauthRequired for value: connection.reauth.required
             /// </summary>
-            ConnectionReauthRequired = 18,
+            ConnectionReauthRequired = 17,
 
             /// <summary>
             /// Enum UserMerged for value: user.merged
             /// </summary>
-            UserMerged = 19
+            UserMerged = 18
         }
 
         /// <summary>
@@ -263,17 +258,14 @@ namespace Finatic.Server.Model
             if (value.Equals("account.balance.updated"))
                 return EventTypeEnum.AccountBalanceUpdated;
 
+            if (value.Equals("account.risk.updated"))
+                return EventTypeEnum.AccountRiskUpdated;
+
             if (value.Equals("account.position.updated"))
                 return EventTypeEnum.AccountPositionUpdated;
 
             if (value.Equals("account.transaction.created"))
                 return EventTypeEnum.AccountTransactionCreated;
-
-            if (value.Equals("account.orders.updated"))
-                return EventTypeEnum.AccountOrdersUpdated;
-
-            if (value.Equals("account.transactions.updated"))
-                return EventTypeEnum.AccountTransactionsUpdated;
 
             if (value.Equals("order.created"))
                 return EventTypeEnum.OrderCreated;
@@ -330,17 +322,14 @@ namespace Finatic.Server.Model
             if (value.Equals("account.balance.updated"))
                 return EventTypeEnum.AccountBalanceUpdated;
 
+            if (value.Equals("account.risk.updated"))
+                return EventTypeEnum.AccountRiskUpdated;
+
             if (value.Equals("account.position.updated"))
                 return EventTypeEnum.AccountPositionUpdated;
 
             if (value.Equals("account.transaction.created"))
                 return EventTypeEnum.AccountTransactionCreated;
-
-            if (value.Equals("account.orders.updated"))
-                return EventTypeEnum.AccountOrdersUpdated;
-
-            if (value.Equals("account.transactions.updated"))
-                return EventTypeEnum.AccountTransactionsUpdated;
 
             if (value.Equals("order.created"))
                 return EventTypeEnum.OrderCreated;
@@ -398,17 +387,14 @@ namespace Finatic.Server.Model
             if (value == EventTypeEnum.AccountBalanceUpdated)
                 return "account.balance.updated";
 
+            if (value == EventTypeEnum.AccountRiskUpdated)
+                return "account.risk.updated";
+
             if (value == EventTypeEnum.AccountPositionUpdated)
                 return "account.position.updated";
 
             if (value == EventTypeEnum.AccountTransactionCreated)
                 return "account.transaction.created";
-
-            if (value == EventTypeEnum.AccountOrdersUpdated)
-                return "account.orders.updated";
-
-            if (value == EventTypeEnum.AccountTransactionsUpdated)
-                return "account.transactions.updated";
 
             if (value == EventTypeEnum.OrderCreated)
                 return "order.created";

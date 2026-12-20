@@ -33,8 +33,8 @@ public class PaginationTests
                 tokens.Add(token);
                 return token switch
                 {
-                    "" => (200, FakeHttp.Envelope(new[] { Order("o1"), Order("o2") }, new { has_more = true, next_page_token = "p2" })),
-                    "p2" => (200, FakeHttp.Envelope(new[] { Order("o3") }, new { has_more = false })),
+                    "" => (200, FakeHttp.Envelope(new[] { Order("o1"), Order("o2") }, new { limit = 2, has_more = true, next_page_token = "p2" })),
+                    "p2" => (200, FakeHttp.Envelope(new[] { Order("o3") }, new { limit = 2, has_more = false })),
                     _ => (500, "{}"),
                 };
             },
@@ -54,7 +54,7 @@ public class PaginationTests
             [$"GET {Base}/transactions"] = (_, _) =>
             {
                 calls++;
-                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", id = "t", status = "POSTED", transactionAmount = 1.5, transactionDate = "2026-12-01T00:00:00Z", transactionType = "BUY", unitCode = "USD" } }, new { has_more = true, next_page_token = "same" }));
+                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", id = "t", status = "POSTED", transactionAmount = 1.5, transactionDate = "2026-12-01T00:00:00Z", transactionType = "BUY", unitCode = "USD" } }, new { limit = 2, has_more = true, next_page_token = "same" }));
             },
         });
         var n = 0;
@@ -74,8 +74,8 @@ public class PaginationTests
                 var offset = FakeHttp.Query(r).GetValueOrDefault("offset", "");
                 offsets.Add(offset);
                 return offset is "" or "0"
-                    ? (200, FakeHttp.Envelope(new[] { Fill("f1"), Fill("f2") }, new { has_more = true, next_offset = 2 }))
-                    : (200, FakeHttp.Envelope(new[] { Fill("f3") }, new { has_more = false }));
+                    ? (200, FakeHttp.Envelope(new[] { Fill("f1"), Fill("f2") }, new { limit = 2, has_more = true, next_offset = 2 }))
+                    : (200, FakeHttp.Envelope(new[] { Fill("f3") }, new { limit = 2, has_more = false }));
             },
         });
         var n = 0;
@@ -95,9 +95,8 @@ public class PaginationTests
             [$"GET {Base}/balances"] = (_, _) =>
             {
                 balanceCalls++;
-                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", balanceId = "1", balanceType = "CASH" }, new { accountId = "a", balanceId = "2", balanceType = "CASH" } }, new { has_more = true, next_page_token = "n" }));
+                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", balanceId = "1", balanceType = "CASH" }, new { accountId = "a", balanceId = "2", balanceType = "CASH" } }, new { limit = 2, has_more = true, next_page_token = "n" }));
             },
-            [$"GET {Base}/lots"] = (_, _) => (200, FakeHttp.Envelope(new[] { new { a = "1" } }, new { has_more = false })),
         });
         var e = await Assert.ThrowsAsync<FinaticApiException>(async () =>
         {
@@ -106,9 +105,6 @@ public class PaginationTests
         Assert.Equal("forbidden", e.Code);
         await foreach (var _ in client.IterateBalancesAsync(ClientTests.Account)) break;
         Assert.Equal(1, balanceCalls);
-        var lots = 0;
-        await foreach (var _ in client.IterateAccountResourceAsync(ClientTests.Account, "lots")) lots++;
-        Assert.Equal(1, lots);
     }
 }
 
@@ -124,7 +120,7 @@ public class PrimitiveUnionTests
         };
         using var client = ClientTests.Client(new FakeHttp(new()
         {
-            [$"GET /api/v1/accounts/{ClientTests.Account}/positions"] = (_, _) => (200, FakeHttp.Envelope(new[] { position }, new { has_more = false })),
+            [$"GET /api/v1/accounts/{ClientTests.Account}/positions"] = (_, _) => (200, FakeHttp.Envelope(new[] { position }, new { limit = 2, has_more = false })),
         }));
         client.SetSession("sess_1");
         Finatic.Server.Model.FDXBrokerPosition? got = null;

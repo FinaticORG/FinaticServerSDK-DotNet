@@ -34,8 +34,8 @@ namespace Finatic.Server.Model
         /// Initializes a new instance of the <see cref="RealtimeTicketResponse" /> class.
         /// </summary>
         /// <param name="expiresAt">When the ticket stops being accepted (UTC).</param>
-        /// <param name="ticket">Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the &#x60;ticket&#x60; query parameter of &#x60;url&#x60;.</param>
-        /// <param name="url">WebSocket URL to open with &#x60;?ticket&#x3D;&lt;ticket&gt;&#x60;.</param>
+        /// <param name="ticket">Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an &#x60;Authorization: Bearer &lt;ticket&gt;&#x60; header when opening &#x60;url&#x60;, or, where headers cannot be set (browsers), as the first message &#x60;{\&quot;type\&quot;: \&quot;auth\&quot;, \&quot;ticket\&quot;: \&quot;&lt;ticket&gt;\&quot;}&#x60;. The &#x60;?ticket&#x3D;&#x60; query parameter still works for one more release and is logged as deprecated.</param>
+        /// <param name="url">WebSocket URL to open. Do not put the ticket in the URL.</param>
         [JsonConstructor]
         public RealtimeTicketResponse(DateTime expiresAt, string ticket, string url)
         {
@@ -55,16 +55,16 @@ namespace Finatic.Server.Model
         public DateTime ExpiresAt { get; set; }
 
         /// <summary>
-        /// Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the &#x60;ticket&#x60; query parameter of &#x60;url&#x60;.
+        /// Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an &#x60;Authorization: Bearer &lt;ticket&gt;&#x60; header when opening &#x60;url&#x60;, or, where headers cannot be set (browsers), as the first message &#x60;{\&quot;type\&quot;: \&quot;auth\&quot;, \&quot;ticket\&quot;: \&quot;&lt;ticket&gt;\&quot;}&#x60;. The &#x60;?ticket&#x3D;&#x60; query parameter still works for one more release and is logged as deprecated.
         /// </summary>
-        /// <value>Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the &#x60;ticket&#x60; query parameter of &#x60;url&#x60;.</value>
+        /// <value>Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an &#x60;Authorization: Bearer &lt;ticket&gt;&#x60; header when opening &#x60;url&#x60;, or, where headers cannot be set (browsers), as the first message &#x60;{\&quot;type\&quot;: \&quot;auth\&quot;, \&quot;ticket\&quot;: \&quot;&lt;ticket&gt;\&quot;}&#x60;. The &#x60;?ticket&#x3D;&#x60; query parameter still works for one more release and is logged as deprecated.</value>
         [JsonPropertyName("ticket")]
         public string Ticket { get; set; }
 
         /// <summary>
-        /// WebSocket URL to open with &#x60;?ticket&#x3D;&lt;ticket&gt;&#x60;.
+        /// WebSocket URL to open. Do not put the ticket in the URL.
         /// </summary>
-        /// <value>WebSocket URL to open with &#x60;?ticket&#x3D;&lt;ticket&gt;&#x60;.</value>
+        /// <value>WebSocket URL to open. Do not put the ticket in the URL.</value>
         [JsonPropertyName("url")]
         public string Url { get; set; }
 

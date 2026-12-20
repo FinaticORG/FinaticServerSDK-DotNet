@@ -26,19 +26,19 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// ObjectListEnvelope
+    /// ConnectLinkResponseDataEnvelope
     /// </summary>
-    public partial class ObjectListEnvelope : IValidatableObject
+    public partial class ConnectLinkResponseDataEnvelope : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectListEnvelope" /> class.
+        /// Initializes a new instance of the <see cref="ConnectLinkResponseDataEnvelope" /> class.
         /// </summary>
         /// <param name="error">error</param>
         /// <param name="success">success</param>
         /// <param name="traceId">Request trace identifier for tracking and debugging. Auto-generated if not provided. (default to &quot;&quot;)</param>
         /// <param name="warning">warning</param>
         [JsonConstructor]
-        public ObjectListEnvelope(Option<Dictionary<string, Object>?> error = default, Option<ObjectListPayload?> success = default, Option<string?> traceId = default, Option<List<Dictionary<string, Object>>?> warning = default)
+        public ConnectLinkResponseDataEnvelope(Option<Dictionary<string, Object>?> error = default, Option<ConnectLinkResponseDataPayload?> success = default, Option<string?> traceId = default, Option<List<Dictionary<string, Object>>?> warning = default)
         {
             ErrorOption = error;
             SuccessOption = success;
@@ -67,13 +67,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<ObjectListPayload?> SuccessOption { get; private set; }
+        public Option<ConnectLinkResponseDataPayload?> SuccessOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Success
         /// </summary>
         [JsonPropertyName("success")]
-        public ObjectListPayload? Success { get { return this.SuccessOption; } set { this.SuccessOption = new(value); } }
+        public ConnectLinkResponseDataPayload? Success { get { return this.SuccessOption; } set { this.SuccessOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TraceId
@@ -115,7 +115,7 @@ namespace Finatic.Server.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class ObjectListEnvelope {\n");
+            sb.Append("class ConnectLinkResponseDataEnvelope {\n");
             sb.Append("  Error: ").Append(Error).Append("\n");
             sb.Append("  Success: ").Append(Success).Append("\n");
             sb.Append("  TraceId: ").Append(TraceId).Append("\n");
@@ -137,19 +137,19 @@ namespace Finatic.Server.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="ObjectListEnvelope" />
+    /// A Json converter for type <see cref="ConnectLinkResponseDataEnvelope" />
     /// </summary>
-    public class ObjectListEnvelopeJsonConverter : JsonConverter<ObjectListEnvelope>
+    public class ConnectLinkResponseDataEnvelopeJsonConverter : JsonConverter<ConnectLinkResponseDataEnvelope>
     {
         /// <summary>
-        /// Deserializes json to <see cref="ObjectListEnvelope" />
+        /// Deserializes json to <see cref="ConnectLinkResponseDataEnvelope" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override ObjectListEnvelope Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override ConnectLinkResponseDataEnvelope Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -159,7 +159,7 @@ namespace Finatic.Server.Model
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
             Option<Dictionary<string, Object>?> error = default;
-            Option<ObjectListPayload?> success = default;
+            Option<ConnectLinkResponseDataPayload?> success = default;
             Option<string?> traceId = default;
             Option<List<Dictionary<string, Object>>?> warning = default;
 
@@ -182,7 +182,7 @@ namespace Finatic.Server.Model
                             error = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "success":
-                            success = new Option<ObjectListPayload?>(JsonSerializer.Deserialize<ObjectListPayload>(ref utf8JsonReader, jsonSerializerOptions));
+                            success = new Option<ConnectLinkResponseDataPayload?>(JsonSerializer.Deserialize<ConnectLinkResponseDataPayload>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "trace_id":
                             traceId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -197,62 +197,62 @@ namespace Finatic.Server.Model
             }
 
             if (traceId.IsSet && traceId.Value == null)
-                throw new ArgumentNullException(nameof(traceId), "Property is not nullable for class ObjectListEnvelope.");
+                throw new ArgumentNullException(nameof(traceId), "Property is not nullable for class ConnectLinkResponseDataEnvelope.");
 
-            return new ObjectListEnvelope(error, success, traceId, warning);
+            return new ConnectLinkResponseDataEnvelope(error, success, traceId, warning);
         }
 
         /// <summary>
-        /// Serializes a <see cref="ObjectListEnvelope" />
+        /// Serializes a <see cref="ConnectLinkResponseDataEnvelope" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="objectListEnvelope"></param>
+        /// <param name="connectLinkResponseDataEnvelope"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public override void Write(Utf8JsonWriter writer, ObjectListEnvelope objectListEnvelope, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, ConnectLinkResponseDataEnvelope connectLinkResponseDataEnvelope, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            WriteProperties(writer, objectListEnvelope, jsonSerializerOptions);
+            WriteProperties(writer, connectLinkResponseDataEnvelope, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="ObjectListEnvelope" />
+        /// Serializes the properties of <see cref="ConnectLinkResponseDataEnvelope" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="objectListEnvelope"></param>
+        /// <param name="connectLinkResponseDataEnvelope"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public void WriteProperties(Utf8JsonWriter writer, ObjectListEnvelope objectListEnvelope, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, ConnectLinkResponseDataEnvelope connectLinkResponseDataEnvelope, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (objectListEnvelope.TraceIdOption.IsSet && objectListEnvelope.TraceId == null)
-                throw new ArgumentNullException(nameof(objectListEnvelope.TraceId), "Property is required for class ObjectListEnvelope.");
+            if (connectLinkResponseDataEnvelope.TraceIdOption.IsSet && connectLinkResponseDataEnvelope.TraceId == null)
+                throw new ArgumentNullException(nameof(connectLinkResponseDataEnvelope.TraceId), "Property is required for class ConnectLinkResponseDataEnvelope.");
 
-            if (objectListEnvelope.ErrorOption.IsSet)
-                if (objectListEnvelope.ErrorOption.Value != null)
+            if (connectLinkResponseDataEnvelope.ErrorOption.IsSet)
+                if (connectLinkResponseDataEnvelope.ErrorOption.Value != null)
                 {
                     writer.WritePropertyName("error");
-                    JsonSerializer.Serialize(writer, objectListEnvelope.Error, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, connectLinkResponseDataEnvelope.Error, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("error");
-            if (objectListEnvelope.SuccessOption.IsSet)
-                if (objectListEnvelope.SuccessOption.Value != null)
+            if (connectLinkResponseDataEnvelope.SuccessOption.IsSet)
+                if (connectLinkResponseDataEnvelope.SuccessOption.Value != null)
                 {
                     writer.WritePropertyName("success");
-                    JsonSerializer.Serialize(writer, objectListEnvelope.Success, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, connectLinkResponseDataEnvelope.Success, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("success");
-            if (objectListEnvelope.TraceIdOption.IsSet)
-                writer.WriteString("trace_id", objectListEnvelope.TraceId);
+            if (connectLinkResponseDataEnvelope.TraceIdOption.IsSet)
+                writer.WriteString("trace_id", connectLinkResponseDataEnvelope.TraceId);
 
-            if (objectListEnvelope.WarningOption.IsSet)
-                if (objectListEnvelope.WarningOption.Value != null)
+            if (connectLinkResponseDataEnvelope.WarningOption.IsSet)
+                if (connectLinkResponseDataEnvelope.WarningOption.Value != null)
                 {
                     writer.WritePropertyName("warning");
-                    JsonSerializer.Serialize(writer, objectListEnvelope.Warning, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, connectLinkResponseDataEnvelope.Warning, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("warning");

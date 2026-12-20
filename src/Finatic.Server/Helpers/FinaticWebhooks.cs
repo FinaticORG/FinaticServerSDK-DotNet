@@ -10,7 +10,6 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Finatic.Server.Client;
 using Finatic.Server.Model;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Finatic.Server
 {
@@ -66,8 +65,6 @@ namespace Finatic.Server
         public WebhookResource Resource { get; init; } = null!;
         /// <summary>Event data (JSON object, or default when absent).</summary>
         public JsonElement Data { get; init; }
-        /// <summary>Decoded data of grouped-sync events (account.orders.updated / account.transactions.updated), else null.</summary>
-        public FDXSyncSummaryData? SyncSummary { get; init; }
         /// <summary>Top-level fields this SDK does not model (kept for forward compatibility).</summary>
         public IReadOnlyDictionary<string, JsonElement> AdditionalProperties { get; init; } = new Dictionary<string, JsonElement>();
         /// <summary>The exact body that was verified.</summary>
@@ -92,24 +89,10 @@ namespace Finatic.Server
         /// <summary>Signature headers, checked in order (case-insensitive).</summary>
         public static readonly IReadOnlyList<string> SignatureHeaders = new[] { "Finatic-Signature", "X-Finatic-Signature" };
 
-        /// <summary>Grouped-sync event types and their resource type.</summary>
-        public static readonly IReadOnlyDictionary<string, string> GroupedSyncEventResources = new Dictionary<string, string>
-        {
-            ["account.orders.updated"] = "orders",
-            ["account.transactions.updated"] = "transactions",
-        };
 
         private static readonly Regex HexSha256 = new("^[0-9a-fA-F]{64}$", RegexOptions.Compiled);
         private static readonly string[] KnownFields =
             { "eventId", "eventType", "createdAt", "companyAccountId", "environment", "accountId", "grantId", "schemaVersion", "resource", "data" };
-
-        private static readonly Lazy<JsonSerializerOptions> ModelJson = new(() =>
-        {
-            var services = new ServiceCollection();
-            new HostConfiguration(services).ConfigureJsonOptions(FinaticJson.Install);
-            using var provider = services.BuildServiceProvider();
-            return provider.GetRequiredService<JsonSerializerOptionsProvider>().Options;
-        });
 
         /// <summary>
         /// Whether <paramref name="signatureHeader"/> (sha256=&lt;hex&gt;) matches
@@ -231,19 +214,6 @@ namespace Finatic.Server
             foreach (var p in root.EnumerateObject())
                 if (!KnownFields.Contains(p.Name)) extra[p.Name] = p.Value.Clone();
 
-            FDXSyncSummaryData? summary = null;
-            if (GroupedSyncEventResources.ContainsKey(eventType))
-            {
-                try
-                {
-                    summary = DecodeGroupedSync(eventType, resource, data);
-                }
-                catch (FormatException e)
-                {
-                    throw new WebhookVerificationException(WebhookVerificationException.InvalidPayload, "invalid grouped-sync event: " + e.Message);
-                }
-            }
-
             return new WebhookEvent
             {
                 EventId = eventId,
@@ -256,44 +226,9 @@ namespace Finatic.Server
                 SchemaVersion = Optional(root, "schemaVersion"),
                 Resource = resource,
                 Data = data,
-                SyncSummary = summary,
                 AdditionalProperties = extra,
                 Raw = raw,
             };
-        }
-
-        /// <summary>
-        /// Typed sync summary of a grouped-sync event. Checks the event type, resource
-        /// scope and count variant but does not authenticate; call Verify first.
-        /// </summary>
-        /// <exception cref="FormatException">Not a grouped-sync event, or malformed.</exception>
-        public static FDXSyncSummaryData DecodeGroupedSync(string eventType, WebhookResource resource, JsonElement data)
-        {
-            if (!GroupedSyncEventResources.TryGetValue(eventType, out var expected))
-                throw new FormatException($"\"{eventType}\" is not a grouped-sync event");
-            if (resource.ResourceType != expected)
-                throw new FormatException("grouped event resourceType does not match eventType");
-            if (string.IsNullOrEmpty(resource.AccountId) || string.IsNullOrEmpty(resource.GrantId))
-                throw new FormatException("grouped event resource requires accountId and grantId");
-            if (data.ValueKind != JsonValueKind.Object)
-                throw new FormatException("grouped-sync event has no data object");
-            FDXSyncSummaryData? summary;
-            try
-            {
-                summary = data.Deserialize<FDXSyncSummaryData>(ModelJson.Value);
-            }
-            catch (Exception e) when (e is JsonException || e is ArgumentException || e is InvalidOperationException)
-            {
-                throw new FormatException("invalid grouped-sync data: " + e.Message, e);
-            }
-            if (summary == null) throw new FormatException("grouped-sync event has no data");
-            var hasFills = data.TryGetProperty("changeCounts", out var counts) && counts.ValueKind == JsonValueKind.Object
-                && counts.TryGetProperty("fillsCreated", out _);
-            if (eventType == "account.orders.updated" && !hasFills)
-                throw new FormatException("account.orders.updated requires changeCounts.fillsCreated");
-            if (eventType == "account.transactions.updated" && hasFills)
-                throw new FormatException("account.transactions.updated must not include changeCounts.fillsCreated");
-            return summary;
         }
 
         private static DateTimeOffset? ParseInstant(string? text)

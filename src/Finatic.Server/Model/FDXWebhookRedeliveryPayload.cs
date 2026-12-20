@@ -26,17 +26,17 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// MtIngestHostStatusPayload
+    /// FDXWebhookRedeliveryPayload
     /// </summary>
-    public partial class MtIngestHostStatusPayload : IValidatableObject
+    public partial class FDXWebhookRedeliveryPayload : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="MtIngestHostStatusPayload" /> class.
+        /// Initializes a new instance of the <see cref="FDXWebhookRedeliveryPayload" /> class.
         /// </summary>
         /// <param name="data">data</param>
         /// <param name="meta">meta</param>
         [JsonConstructor]
-        public MtIngestHostStatusPayload(Option<MtIngestHostStatus?> data = default, Option<Dictionary<string, Object>?> meta = default)
+        public FDXWebhookRedeliveryPayload(Option<FDXWebhookRedelivery?> data = default, Option<Dictionary<string, Object>?> meta = default)
         {
             DataOption = data;
             MetaOption = meta;
@@ -50,13 +50,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<MtIngestHostStatus?> DataOption { get; private set; }
+        public Option<FDXWebhookRedelivery?> DataOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Data
         /// </summary>
         [JsonPropertyName("data")]
-        public MtIngestHostStatus? Data { get { return this.DataOption; } set { this.DataOption = new(value); } }
+        public FDXWebhookRedelivery? Data { get { return this.DataOption; } set { this.DataOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Meta
@@ -84,7 +84,7 @@ namespace Finatic.Server.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class MtIngestHostStatusPayload {\n");
+            sb.Append("class FDXWebhookRedeliveryPayload {\n");
             sb.Append("  Data: ").Append(Data).Append("\n");
             sb.Append("  Meta: ").Append(Meta).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -104,19 +104,19 @@ namespace Finatic.Server.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="MtIngestHostStatusPayload" />
+    /// A Json converter for type <see cref="FDXWebhookRedeliveryPayload" />
     /// </summary>
-    public class MtIngestHostStatusPayloadJsonConverter : JsonConverter<MtIngestHostStatusPayload>
+    public class FDXWebhookRedeliveryPayloadJsonConverter : JsonConverter<FDXWebhookRedeliveryPayload>
     {
         /// <summary>
-        /// Deserializes json to <see cref="MtIngestHostStatusPayload" />
+        /// Deserializes json to <see cref="FDXWebhookRedeliveryPayload" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override MtIngestHostStatusPayload Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override FDXWebhookRedeliveryPayload Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -125,7 +125,7 @@ namespace Finatic.Server.Model
 
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
-            Option<MtIngestHostStatus?> data = default;
+            Option<FDXWebhookRedelivery?> data = default;
             Option<Dictionary<string, Object>?> meta = default;
 
             while (utf8JsonReader.Read())
@@ -144,7 +144,7 @@ namespace Finatic.Server.Model
                     switch (localVarJsonPropertyName)
                     {
                         case "data":
-                            data = new Option<MtIngestHostStatus?>(JsonSerializer.Deserialize<MtIngestHostStatus>(ref utf8JsonReader, jsonSerializerOptions));
+                            data = new Option<FDXWebhookRedelivery?>(JsonSerializer.Deserialize<FDXWebhookRedelivery>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "meta":
                             meta = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
@@ -155,46 +155,46 @@ namespace Finatic.Server.Model
                 }
             }
 
-            return new MtIngestHostStatusPayload(data, meta);
+            return new FDXWebhookRedeliveryPayload(data, meta);
         }
 
         /// <summary>
-        /// Serializes a <see cref="MtIngestHostStatusPayload" />
+        /// Serializes a <see cref="FDXWebhookRedeliveryPayload" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="mtIngestHostStatusPayload"></param>
+        /// <param name="fDXWebhookRedeliveryPayload"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public override void Write(Utf8JsonWriter writer, MtIngestHostStatusPayload mtIngestHostStatusPayload, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, FDXWebhookRedeliveryPayload fDXWebhookRedeliveryPayload, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            WriteProperties(writer, mtIngestHostStatusPayload, jsonSerializerOptions);
+            WriteProperties(writer, fDXWebhookRedeliveryPayload, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="MtIngestHostStatusPayload" />
+        /// Serializes the properties of <see cref="FDXWebhookRedeliveryPayload" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="mtIngestHostStatusPayload"></param>
+        /// <param name="fDXWebhookRedeliveryPayload"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public void WriteProperties(Utf8JsonWriter writer, MtIngestHostStatusPayload mtIngestHostStatusPayload, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, FDXWebhookRedeliveryPayload fDXWebhookRedeliveryPayload, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (mtIngestHostStatusPayload.DataOption.IsSet)
-                if (mtIngestHostStatusPayload.DataOption.Value != null)
+            if (fDXWebhookRedeliveryPayload.DataOption.IsSet)
+                if (fDXWebhookRedeliveryPayload.DataOption.Value != null)
                 {
                     writer.WritePropertyName("data");
-                    JsonSerializer.Serialize(writer, mtIngestHostStatusPayload.Data, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, fDXWebhookRedeliveryPayload.Data, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("data");
-            if (mtIngestHostStatusPayload.MetaOption.IsSet)
-                if (mtIngestHostStatusPayload.MetaOption.Value != null)
+            if (fDXWebhookRedeliveryPayload.MetaOption.IsSet)
+                if (fDXWebhookRedeliveryPayload.MetaOption.Value != null)
                 {
                     writer.WritePropertyName("meta");
-                    JsonSerializer.Serialize(writer, mtIngestHostStatusPayload.Meta, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, fDXWebhookRedeliveryPayload.Meta, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("meta");

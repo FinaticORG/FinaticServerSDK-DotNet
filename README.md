@@ -147,11 +147,8 @@ catch (WebhookVerificationException e)
   `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
   `invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`ev.IsKnownEventType` is
-  then false); unknown top-level fields are kept in `AdditionalProperties`.
-  Grouped-sync events (`account.orders.updated`,
-  `account.transactions.updated`) carry the decoded `FDXSyncSummaryData` in
-  `ev.SyncSummary`; `FinaticWebhooks.DecodeGroupedSync` decodes an
-  already-parsed payload.
+  then false); unknown top-level fields are kept in `AdditionalProperties`,
+  and `ev.Data` is the body data whatever its shape.
 
 The tests verify deliveries signed by the Finatic webhook sender
 (`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
@@ -184,8 +181,8 @@ await foreach (var order in client.IterateOrdersAsync(accountId))
 }
 ```
 
-`IterateOrdersAsync`, `IteratePositionsAsync`, `IterateBalancesAsync`,
-`IterateTransactionsAsync` and `IterateAccountResourceAsync` follow
+`IterateOrdersAsync`, `IteratePositionsAsync`, `IterateBalancesAsync` and
+`IterateTransactionsAsync` follow
 `meta.next_page_token`; `IterateOrderFillsAsync` follows `meta.next_offset`.
 Iteration stops on a repeated token or a non-advancing offset, and an API
 error throws `FinaticApiException`.
@@ -200,7 +197,7 @@ await foreach (var order in FinaticPagination.PaginateAsync<FDXBrokerOrder>(asyn
 {
     var r = await client.Accounts.ListOrdersAsync(accountId, pageToken: req.PageToken is { } t ? new(t) : default, cancellationToken: ct);
     return FinaticServerClient.ToPage<FDXBrokerOrderListEnvelope, FDXBrokerOrder>(
-        "list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+        "list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => FinaticServerClient.MetaOf(e.Success?.Meta));
 }))
 {
     Console.WriteLine(order.OrderId);
