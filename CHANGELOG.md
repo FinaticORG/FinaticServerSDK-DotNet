@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **BREAKING (realtime):** `RealtimeResumeGap.EarliestSequence` is now `long?` (null when the server holds no events) instead of `long`: a source and binary change for callers. Mark the next version as breaking.
+
 ## 0.4.1
 
 ### Fixes
