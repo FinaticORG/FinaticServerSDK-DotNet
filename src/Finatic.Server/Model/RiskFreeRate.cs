@@ -199,7 +199,7 @@ namespace Finatic.Server.Model
                     switch (localVarJsonPropertyName)
                     {
                         case "annual":
-                            annual = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            annual = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "source":
                             string? sourceRawValue = utf8JsonReader.GetString();

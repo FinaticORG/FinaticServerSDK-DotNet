@@ -163,16 +163,16 @@ namespace Finatic.Server.Model
                             buckets = new Option<List<HoldingBucket>?>(JsonSerializer.Deserialize<List<HoldingBucket>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "averageHours":
-                            averageHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            averageHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "averageLossHours":
-                            averageLossHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            averageLossHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "averageWinHours":
-                            averageWinHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            averageWinHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "medianHours":
-                            medianHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            medianHours = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

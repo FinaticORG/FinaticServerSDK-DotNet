@@ -449,7 +449,7 @@ namespace Finatic.Server.Model
                                 groupBy = new Option<AccountValueHistory.GroupByEnum?>(AccountValueHistory.GroupByEnumFromStringOrDefault(groupByRawValue));
                             break;
                         case "latestValue":
-                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "latestValueByCurrency":
                             latestValueByCurrency = new Option<Dictionary<string, TotalvaluebycurrencyValue>?>(JsonSerializer.Deserialize<Dictionary<string, TotalvaluebycurrencyValue>>(ref utf8JsonReader, jsonSerializerOptions)!);

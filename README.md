@@ -83,7 +83,7 @@ sent as given, including provider-specific ones:
 var result = await client.PlaceOrderAsync(accountId, new Dictionary<string, object?>
 {
     ["symbol"] = "AAPL", ["assetType"] = "equity", ["orderType"] = "market",
-    ["action"] = "buy", ["orderQty"] = 1, ["timeInForce"] = "day",
+    ["action"] = "buy", ["orderQty"] = 1m, ["limitPrice"] = 187.25m, ["timeInForce"] = "day",
 }, idempotencyKey: orderKey); // orderKey = FinaticServerClient.NewIdempotencyKey(), stored with your order intent
 Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
 ```
@@ -93,7 +93,7 @@ Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
 idempotency key is required (an empty one throws before any request) and is sent
 as `Idempotency-Key`; it is also what lets the retry layer resend the write.
 `FinaticServerClient.NewIdempotencyKey()` makes a fresh one: store it with your
-order intent and reuse it when you retry. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
+order intent and reuse it when you retry. Prices and quantities are `decimal` (`187.25m`) or a decimal string; a `double`/`float` value is rejected because a binary float cannot hold a decimal price. Read untyped money (webhook `Data`, realtime `Event`) with `FinaticDecimal.Get(element)`, never `GetDouble()`. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
 the generated `client.Accounts.PlaceOrderAsync` directly, build the body with
 `AccountOrderPayload.FromFields(fields)`. Fields the generated models do not
 declare are kept in `AdditionalProperties` on both requests and responses

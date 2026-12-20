@@ -350,7 +350,7 @@ namespace Finatic.Server.Model
                             source = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "total":
-                            total = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            total = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

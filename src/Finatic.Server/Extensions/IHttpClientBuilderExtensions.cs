@@ -24,14 +24,19 @@ namespace Finatic.Server.Extensions
     public static class IHttpClientBuilderExtensions
     {
         /// <summary>
-        /// Adds a Polly retry policy to your clients.
+        /// Adds a Polly retry policy to your clients. Only requests that are safe to send again are retried:
+        /// GET/HEAD/OPTIONS, or a write (POST/PUT/PATCH/DELETE) that carries a non-empty <c>Idempotency-Key</c> header.
+        /// A write without a key is sent once, so a retry cannot duplicate an order.
+        /// (Customized template; see templates/README.md.)
         /// </summary>
         /// <param name="client"></param>
         /// <param name="retries"></param>
         /// <returns></returns>
         public static IHttpClientBuilder AddRetryPolicy(this IHttpClientBuilder client, int retries)
         {
-            client.AddPolicyHandler(RetryPolicy(retries));
+            client.AddPolicyHandler((_, request) => global::Finatic.Server.FinaticRetryHandler.IsRetryableRequest(request)
+                ? RetryPolicy(retries)
+                : Policy.NoOpAsync<HttpResponseMessage>());
 
             return client;
         }

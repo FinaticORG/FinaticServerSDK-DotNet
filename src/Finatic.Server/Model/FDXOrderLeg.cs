@@ -541,7 +541,7 @@ namespace Finatic.Server.Model
                             legIndex = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "quantity":
-                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "securityId":
                             securityId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -553,7 +553,7 @@ namespace Finatic.Server.Model
                             side = new Option<Side2?>(JsonSerializer.Deserialize<Side2>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "averageFillPrice":
-                            averageFillPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            averageFillPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "brokerProvidedSymbol":
                             brokerProvidedSymbol = new Option<string?>(utf8JsonReader.GetString());
@@ -562,7 +562,7 @@ namespace Finatic.Server.Model
                             contractCode = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "contractMultiplier":
-                            contractMultiplier = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            contractMultiplier = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "cryptoBaseSymbol":
                             cryptoBaseSymbol = new Option<string?>(utf8JsonReader.GetString());
@@ -574,7 +574,7 @@ namespace Finatic.Server.Model
                             expirationDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "filledQuantity":
-                            filledQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            filledQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "futureUnderlyingAssetType":
                             futureUnderlyingAssetType = new Option<Futureunderlyingassettype?>(JsonSerializer.Deserialize<Futureunderlyingassettype>(ref utf8JsonReader, jsonSerializerOptions));
@@ -583,10 +583,10 @@ namespace Finatic.Server.Model
                             instrument = new Option<FDXInstrumentDescriptor?>(JsonSerializer.Deserialize<FDXInstrumentDescriptor>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "limitPrice":
-                            limitPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            limitPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "notional":
-                            notional = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            notional = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "optionType":
                             optionType = new Option<string?>(utf8JsonReader.GetString());
@@ -598,19 +598,19 @@ namespace Finatic.Server.Model
                             quoteCurrency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "remainingQuantity":
-                            remainingQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            remainingQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "stopPrice":
-                            stopPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            stopPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "strikePrice":
-                            strikePrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            strikePrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "tickSize":
-                            tickSize = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            tickSize = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "tickValue":
-                            tickValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            tickValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "underlyingSymbol":
                             underlyingSymbol = new Option<string?>(utf8JsonReader.GetString());
