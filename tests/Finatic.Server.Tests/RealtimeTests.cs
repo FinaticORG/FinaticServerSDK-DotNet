@@ -64,10 +64,10 @@ public class RealtimeTests
         public void Fire() { TaskCompletionSource t; lock (Pending) { t = Pending.First(p => !p.Task.IsCompleted); } t.SetResult(); }
     }
 
-    private static void Eventually(Func<bool> condition)
+    private static void Eventually(Func<bool> condition, Func<string>? what = null)
     {
         for (var i = 0; i < 400; i++) { if (condition()) return; Thread.Sleep(5); }
-        Assert.True(condition(), "condition not reached");
+        Assert.True(condition(), "condition not reached " + what?.Invoke());
     }
 
     private static object Ready(long latest = 5, int heartbeat = 30) => new { type = "ready", latestSequence = latest, heartbeatSeconds = heartbeat };
@@ -244,5 +244,42 @@ public class RealtimeTests
     {
         using var client = ClientTests.Client(new FakeHttp(new()));
         Assert.Throws<InvalidOperationException>(() => client.Realtime());
+    }
+
+    [Fact]
+    public async Task ResumeGapWithNothingBufferedHasNullEarliestAndMalformedFramesAreIgnored()
+    {
+        var h = new Harness();
+        h.Client.Subscribe(null, null, _ => { });
+        var socket = h.Socket();
+        await socket.Emit(Ready(5));
+        await socket.Emit(new { type = "resume_gap", fromSequence = 1, earliestSequence = (long?)null, latestSequence = 9 });
+        await socket.Emit(new { type = "resume_gap", fromSequence = "a", earliestSequence = 1, latestSequence = 50 });
+        await socket.Emit(new { type = "resume_gap", fromSequence = 1 });
+        await socket.Emit(new { type = "event", sequence = 99, subscriptionId = "s1" }); // no event object: ignored whole
+        var gap = Assert.Single(h.Gaps);
+        Assert.Null(gap.EarliestSequence);
+        Assert.Equal(9, gap.LatestSequence);
+        socket.OnClose!(1006);
+        Eventually(() => { lock (h.Pending) return h.Pending.Any(p => !p.Task.IsCompleted); });
+        h.Fire();
+        var next = h.Socket(1);
+        await next.Emit(Ready(20));
+        Assert.Equal(9, next.Sent.Last().GetProperty("fromSequence").GetInt64());
+    }
+
+    [Fact]
+    public async Task FractionalHeartbeatAndSendPacing()
+    {
+        var h = new Harness();
+        for (var i = 0; i < 12; i++) h.Client.Subscribe(null, null, _ => { });
+        var socket = h.Socket();
+        await socket.Emit(new { type = "ready", latestSequence = 5, heartbeatSeconds = 0.25, limits = new { maxMessagesPerSecond = 10 } });
+        Eventually(() => { lock (h.Pending) return h.Delays.Count > 0; });
+        Assert.Contains(TimeSpan.FromSeconds(0.25), h.Delays);
+        Assert.Equal(10, socket.Types().Count()); // the window is full: two subscribes wait
+        for (var i = 0; i < 300 && socket.Types().Count() < 12; i++) await Task.Delay(10);
+        Assert.Equal(12, socket.Types().Count());
+        Assert.All(socket.Types(), t => Assert.Equal("subscribe", t));
     }
 }
