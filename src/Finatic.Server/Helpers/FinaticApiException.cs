@@ -100,7 +100,7 @@ namespace Finatic.Server
             if (text.Contains("provider") || text.Contains("broker")) return "PROVIDER_ERROR";
             return status switch
             {
-                400 or 422 => "VALIDATION",
+                422 => "VALIDATION",
                 401 => "AUTHENTICATION",
                 403 => "AUTHORIZATION",
                 404 => "NOT_FOUND",
@@ -186,16 +186,23 @@ namespace Finatic.Server
                 }
                 else
                 {
-                    message = raw;
+                    message = Truncate(raw);
                 }
             }
             catch (JsonException)
             {
-                message = raw;
+                // A non-JSON body (an HTML error page, a proxy message) goes into the message only in part; RawContent keeps it whole.
+                message = Truncate(raw);
             }
             trace ??= header?.Invoke("X-Trace-Id") ?? header?.Invoke("X-Request-Id");
             return new FinaticApiException(what, status, code, message, trace, raw, field, details, retryAfter, category);
         }
+
+        /// <summary>Longest part of a non-JSON body that goes into the exception message.</summary>
+        internal const int MaxBodyInMessage = 500;
+
+        private static string Truncate(string raw) =>
+            raw.Length <= MaxBodyInMessage ? raw : raw.Substring(0, MaxBodyInMessage) + "... (truncated)";
 
         private static string? Str(JsonElement obj, string name) =>
             obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

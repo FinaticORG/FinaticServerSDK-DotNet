@@ -58,4 +58,28 @@ public class ErrorTests
         var e = await Assert.ThrowsAsync<FinaticApiException>(() => client.GetTokenAsync());
         Assert.Equal("rate_limited", e.Code);
     }
+
+    [Fact]
+    public void NonJsonBodyIsTruncatedInTheMessage()
+    {
+        var html = "<html>" + new string('x', 5000) + "</html>";
+        var e = FinaticApiException.Parse("list orders", System.Net.HttpStatusCode.BadGateway, html, null);
+        Assert.True(e.Message.Length < 700, e.Message.Length.ToString());
+        Assert.Contains("(truncated)", e.Message);
+        Assert.Equal(html, e.RawContent);
+    }
+
+    [Fact]
+    public void Status400WithoutCodeIsInternalLikeTheOtherSdks()
+    {
+        Assert.Equal("INTERNAL", FinaticApiException.Parse("x", System.Net.HttpStatusCode.BadRequest, "{}", null).Category);
+        Assert.Equal("VALIDATION", FinaticApiException.Parse("x", System.Net.HttpStatusCode.UnprocessableEntity, "{}", null).Category);
+    }
+
+    [Fact]
+    public void InvalidPortalUrlErrorDoesNotEchoTheUrl()
+    {
+        var e = Assert.Throws<InvalidOperationException>(() => FinaticServerClient.BuildPortalUrl("not a url?token=secret-portal-token", new PortalOptions()));
+        Assert.DoesNotContain("secret-portal-token", e.Message);
+    }
 }

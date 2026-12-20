@@ -18,10 +18,11 @@ public class OrderTests
     private static Dictionary<string, object?> Fields() => new()
     {
         ["symbol"] = "AAPL",
-        ["quantity"] = 1.5,
-        ["side"] = "BUY",
-        ["orderType"] = "LIMIT",
-        ["limitPrice"] = "187.25",
+        ["assetType"] = "equity",
+        ["orderQty"] = "1.5",
+        ["action"] = "buy",
+        ["orderType"] = "limit",
+        ["price"] = "187.25",
         ["timeInForce"] = "day",
         ["finaticInstrumentId"] = "finatic:equity:AAPL",
         ["acmeRoutingHint"] = new Dictionary<string, object?> { ["venue"] = "IEX", ["allOrNone"] = true }, // unknown provider field
@@ -33,10 +34,11 @@ public class OrderTests
         using var doc = JsonDocument.Parse(body!);
         var order = doc.RootElement.GetProperty("order");
         Assert.Equal("AAPL", order.GetProperty("symbol").GetString());
-        Assert.Equal(1.5, order.GetProperty("quantity").GetDouble());
-        Assert.Equal("BUY", order.GetProperty("side").GetString());
-        Assert.Equal("LIMIT", order.GetProperty("orderType").GetString());
-        Assert.Equal("187.25", order.GetProperty("limitPrice").GetString());
+        Assert.Equal("equity", order.GetProperty("assetType").GetString());
+        Assert.Equal("1.5", order.GetProperty("orderQty").GetString());
+        Assert.Equal("buy", order.GetProperty("action").GetString());
+        Assert.Equal("limit", order.GetProperty("orderType").GetString());
+        Assert.Equal("187.25", order.GetProperty("price").GetString());
         Assert.Equal("day", order.GetProperty("timeInForce").GetString());
         Assert.Equal("finatic:equity:AAPL", order.GetProperty("finaticInstrumentId").GetString());
         Assert.Equal("IEX", order.GetProperty("acmeRoutingHint").GetProperty("venue").GetString());
@@ -130,5 +132,28 @@ public class OrderTests
         Assert.True(result.Accepted);
         Assert.Equal(2, http.Seen.Count);
         Assert.All(http.Seen, s => Assert.Equal(key, FakeHttp.Header(s.Request, "Idempotency-Key")));
+    }
+
+    [Fact]
+    public async Task AssetTypeIsSentAsTheWireValue()
+    {
+        var http = new FakeHttp(new() { [$"POST {Orders}"] = (_, _) => (200, Result("PLACE")) });
+        using var client = ClientTests.Client(http);
+        client.SetSession("sess_1");
+        await client.PlaceOrderAsync(ClientTests.Account, new Dictionary<string, object?> { ["symbol"] = "AAPL", ["assetType"] = "OPTION", ["orderQty"] = 1 }, "k1");
+        await client.PlaceOrderAsync(ClientTests.Account, new Dictionary<string, object?> { ["symbol"] = "X", ["asset_type"] = " Crypto ", ["orderQty"] = 1 }, "k2");
+        await client.PlaceOrderAsync(ClientTests.Account, new Dictionary<string, object?> { ["symbol"] = "X", ["assetType"] = "SomethingNew", ["orderQty"] = 1 }, "k3");
+        await client.PlaceOrderAsync(ClientTests.Account, new Dictionary<string, object?> { ["symbol"] = "FED", ["assetType"] = "EVENT_CONTRACT", ["positionEffect"] = " Open", ["orderQty"] = 1 }, "k4");
+        var sent = http.Seen.Select(s => JsonDocument.Parse(s.Body!).RootElement.GetProperty("order").Clone()).ToList();
+        Assert.Equal("equity_option", sent[0].GetProperty("assetType").GetString());
+        Assert.Equal("crypto", sent[1].GetProperty("asset_type").GetString());
+        Assert.Equal("SomethingNew", sent[2].GetProperty("assetType").GetString());
+        Assert.Equal("event_contract", sent[3].GetProperty("assetType").GetString());
+        Assert.Equal("open", sent[3].GetProperty("positionEffect").GetString());
+
+        var e = await Assert.ThrowsAsync<ArgumentException>(() => client.PlaceOrderAsync(ClientTests.Account,
+            new Dictionary<string, object?> { ["symbol"] = "FED", ["assetType"] = "event_contract", ["orderQty"] = 1 }, "k5"));
+        Assert.Contains("positionEffect", e.Message);
+        Assert.Equal(4, http.Seen.Count); // nothing sent
     }
 }

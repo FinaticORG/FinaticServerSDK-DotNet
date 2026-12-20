@@ -34,10 +34,11 @@ public class RealtimeTests
         public List<RealtimeError> Errors { get; } = new();
         public List<RealtimeResumeGap> Gaps { get; } = new();
 
-        public Harness()
+        public Harness(TimeSpan? readyTimeout = null)
         {
             Client = new RealtimeClient(new RealtimeClientOptions
             {
+                ReadyTimeout = readyTimeout,
                 GetTicket = _ =>
                 {
                     Tickets++;
@@ -95,6 +96,84 @@ public class RealtimeTests
         await socket.Emit(Event("nope", "e3", 9)); // unknown subscription
         Assert.Equal(new[] { "e1", "e2" }, got.Select(m => m.EventId));
         Assert.Equal("order.created", got[0].EventType);
+    }
+
+    [Fact]
+    public async Task EventsWithoutEventIdAreNotDeduped()
+    {
+        var h = new Harness();
+        var got = new List<long>();
+        h.Client.Subscribe(null, null, m => got.Add(m.Sequence));
+        var socket = h.Socket();
+        await socket.Emit(Ready());
+        await socket.Emit(new { type = "event", sequence = 6, subscriptionId = "s1", @event = new { eventType = "order.created" } });
+        await socket.Emit(new { type = "event", sequence = 7, subscriptionId = "s1", @event = new { eventType = "order.created" } });
+        await socket.Emit(new { type = "event", sequence = 8, subscriptionId = "s1", @event = new { eventId = "", eventType = "order.created" } });
+        await socket.Emit(new { type = "event", sequence = 9, subscriptionId = "s1", @event = new { eventId = "", eventType = "order.created" } });
+        Assert.Equal(new long[] { 6, 7, 8, 9 }, got);
+    }
+
+    [Fact]
+    public async Task HandlerFailureIsReplayedOnResume()
+    {
+        var h = new Harness();
+        var fail = true;
+        var got = new List<string?>();
+        h.Client.Subscribe(null, null, m =>
+        {
+            if (m.EventId == "boom" && fail) { fail = false; throw new InvalidOperationException("handler failed"); }
+            got.Add(m.EventId);
+        });
+        var first = h.Socket();
+        await first.Emit(Ready(5));
+        await first.Emit(Event("s1", "e1", 6));
+        await first.Emit(Event("s1", "boom", 7));
+        Assert.Equal("handler_error", Assert.Single(h.Errors).Code);
+        first.OnClose!(1006);
+        Eventually(() => { lock (h.Pending) return h.Pending.Any(p => !p.Task.IsCompleted); });
+        h.Fire();
+        var second = h.Socket(1);
+        await second.Emit(Ready(20));
+        Assert.Equal(6, second.Sent[1].GetProperty("fromSequence").GetInt64()); // not 7: the failed event is not the resume position
+        await second.Emit(Event("s1", "boom", 7));
+        Assert.Equal(new[] { "e1", "boom" }, got); // and it is not marked as seen
+    }
+
+    [Fact]
+    public void NoReadyFrameReconnects()
+    {
+        var h = new Harness(TimeSpan.FromMilliseconds(50));
+        h.Client.Subscribe(null, null, _ => { });
+        var first = h.Socket();
+        Eventually(() => first.ClosedWith == 1000, () => "first socket not closed");
+        Assert.Equal(RealtimeStatus.Reconnecting, h.Client.Status);
+        Eventually(() => { lock (h.Pending) return h.Pending.Any(p => !p.Task.IsCompleted); });
+        h.Fire();
+        var second = h.Socket(1);
+        Assert.Equal(2, h.Tickets);
+        Assert.NotSame(first, second);
+    }
+
+    [Fact]
+    public async Task StatusListenerRunsOutsideTheLock()
+    {
+        var h = new Harness();
+        Exception? fromOtherThread = null;
+        var reentered = false;
+        h.Client.OnStatusChange += (status, _) =>
+        {
+            if (status != RealtimeStatus.Open || reentered) return;
+            reentered = true;
+            // A listener that waits on another thread using the client used to deadlock (the lock was held).
+            var other = Task.Run(() => h.Client.Subscribe(null, null, _ => { }));
+            if (!other.Wait(TimeSpan.FromSeconds(5))) fromOtherThread = new TimeoutException("deadlock");
+            else if (other.Exception != null) fromOtherThread = other.Exception;
+        };
+        h.Client.Subscribe(null, null, _ => { });
+        var socket = h.Socket();
+        await socket.Emit(Ready());
+        Eventually(() => reentered);
+        Assert.Null(fromOtherThread);
     }
 
     [Fact]

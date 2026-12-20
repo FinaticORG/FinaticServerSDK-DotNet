@@ -104,6 +104,17 @@ namespace Finatic.Server
     /// <summary>What to fetch next: <see cref="PageToken"/> (null first) in token mode, <see cref="Offset"/> (0 first) in offset mode.</summary>
     public readonly record struct FinaticPageRequest(string? PageToken, int Offset);
 
+    /// <summary>
+    /// The API said more pages exist (<c>has_more</c>) but gave no usable cursor: the next page token
+    /// or offset is missing, empty, already used, or does not advance. Rows already yielded are valid;
+    /// the listing is incomplete.
+    /// </summary>
+    public sealed class FinaticPaginationException : InvalidOperationException
+    {
+        /// <summary>Create the error.</summary>
+        public FinaticPaginationException(string message) : base(message) { }
+    }
+
     /// <summary>Generic auto-pagination over any generated list call.</summary>
     public static class FinaticPagination
     {
@@ -111,14 +122,16 @@ namespace Finatic.Server
         /// Yield every row lazily. <paramref name="fetch"/> fetches one page for the request (send
         /// <c>page_token</c> or <c>offset</c> as your endpoint takes) and returns it via
         /// <see cref="FinaticServerClient.ToPage{TEnv, T}"/>. Follows <c>meta.next_page_token</c> or
-        /// <c>meta.next_offset</c> while <c>meta.has_more</c>; stops on a missing or repeated token or a
-        /// non-advancing offset. A failed page throws <see cref="FinaticApiException"/>.
+        /// <c>meta.next_offset</c> while <c>meta.has_more</c>. A failed page throws <see cref="FinaticApiException"/>;
+        /// <c>has_more</c> with a missing, empty or already used token and no advancing offset throws
+        /// <see cref="FinaticPaginationException"/> after the rows already fetched, instead of ending silently.
         /// </summary>
         public static async IAsyncEnumerable<T> PaginateAsync<T>(Func<FinaticPageRequest, CancellationToken, Task<FinaticPage<T>>> fetch,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             string? token = null;
             var offset = 0;
+            var usedTokens = new HashSet<string>(StringComparer.Ordinal);
             while (true)
             {
                 var page = await fetch(new FinaticPageRequest(token, offset), cancellationToken).ConfigureAwait(false);
@@ -127,12 +140,13 @@ namespace Finatic.Server
                 var nextToken = MetaString(page.Meta, "next_page_token");
                 if (!string.IsNullOrEmpty(nextToken))
                 {
-                    if (nextToken == token) yield break;
+                    if (!usedTokens.Add(nextToken))
+                        throw new FinaticPaginationException("finatic: the API reported more rows (has_more) but next_page_token was already used; the listing is incomplete");
                     token = nextToken;
                     continue;
                 }
                 if (MetaInt(page.Meta, "next_offset") is int next && next > offset) offset = next;
-                else yield break;
+                else throw new FinaticPaginationException("finatic: the API reported more rows (has_more) but gave no usable next_page_token or advancing next_offset; the listing is incomplete");
             }
         }
 
