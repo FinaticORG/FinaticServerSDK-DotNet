@@ -2,6 +2,8 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Finatic.Server.Client;
@@ -62,7 +64,58 @@ namespace Finatic.Server
                 : idempotencyKey;
 
         private static AccountOrderCommandRequest Command(AccountOrderPayload order, string? broker) =>
-            new(order ?? throw new ArgumentNullException(nameof(order)), broker != null ? new Option<string?>(broker) : default);
+            new(PrepareOrderFields(order ?? throw new ArgumentNullException(nameof(order))), broker != null ? new Option<string?>(broker) : default);
+
+        /// <summary>Canonical lowercase asset types the order API accepts (the wire contract).</summary>
+        public static readonly IReadOnlyList<string> OrderAssetTypes = new[]
+        {
+            "equity", "equity_option", "crypto", "future", "future_option", "forex", "bond", "cfd", "event_contract",
+        };
+
+        private static readonly Dictionary<string, string> OrderAssetTypeAliases = new(StringComparer.Ordinal)
+        {
+            ["EQUITY"] = "equity", ["OPTION"] = "equity_option", ["CRYPTO"] = "crypto", ["FOREX"] = "forex",
+            ["FUTURE"] = "future", ["FUTURE_OPTION"] = "future_option", ["BOND"] = "bond", ["CFD"] = "cfd",
+            ["EVENT_CONTRACT"] = "event_contract",
+        };
+
+        /// <summary>
+        /// The canonical wire asset type for a canonical value or a deprecated uppercase alias
+        /// (<c>OPTION</c> becomes <c>equity_option</c>), or null when unknown.
+        /// </summary>
+        public static string? ToOrderAssetTypeWire(string? value)
+        {
+            if (value == null) return null;
+            var trimmed = value.Trim();
+            if (OrderAssetTypeAliases.TryGetValue(trimmed.ToUpperInvariant(), out var alias)) return alias;
+            var lower = trimmed.ToLowerInvariant();
+            return OrderAssetTypes.Contains(lower) ? lower : null;
+        }
+
+        /// <summary>
+        /// Known <c>assetType</c>/<c>asset_type</c> values are rewritten (in the payload) to the lowercase wire
+        /// value; unknown values pass through and the API decides. An Event Contract order needs
+        /// <c>positionEffect</c> <c>open</c> or <c>close</c> and fails here, before any request.
+        /// </summary>
+        private static AccountOrderPayload PrepareOrderFields(AccountOrderPayload order)
+        {
+            var fields = order.AdditionalProperties;
+            foreach (var key in new[] { "assetType", "asset_type" })
+            {
+                if (fields.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String && ToOrderAssetTypeWire(v.GetString()) is string wire)
+                    fields[key] = JsonSerializer.SerializeToElement(wire);
+            }
+            var assetKey = fields.ContainsKey("assetType") ? "assetType" : "asset_type";
+            if (fields.TryGetValue(assetKey, out var asset) && asset.ValueKind == JsonValueKind.String && asset.GetString() == "event_contract")
+            {
+                var effectKey = fields.ContainsKey("positionEffect") ? "positionEffect" : "position_effect";
+                var effect = fields.TryGetValue(effectKey, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString()!.Trim().ToLowerInvariant() : "";
+                if (effect != "open" && effect != "close")
+                    throw new ArgumentException("Event Contract orders require positionEffect \"open\" or \"close\"; no request was sent.", nameof(order));
+                fields[effectKey] = JsonSerializer.SerializeToElement(effect);
+            }
+            return order;
+        }
 
         private static FDXBrokerOrderCommandResult CommandResult(string what, IApiResponse response, Func<FDXBrokerOrderCommandResultEnvelope?> ok)
         {

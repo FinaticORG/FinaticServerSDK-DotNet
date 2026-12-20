@@ -46,7 +46,7 @@ public class PaginationTests
     }
 
     [Fact]
-    public async Task StopsOnRepeatedToken()
+    public async Task ThrowsOnRepeatedToken()
     {
         var calls = 0;
         using var client = Client(new()
@@ -58,7 +58,10 @@ public class PaginationTests
             },
         });
         var n = 0;
-        await foreach (var _ in client.IterateTransactionsAsync(ClientTests.Account)) n++;
+        await Assert.ThrowsAsync<FinaticPaginationException>(async () =>
+        {
+            await foreach (var _ in client.IterateTransactionsAsync(ClientTests.Account)) n++;
+        });
         Assert.Equal(2, calls);
         Assert.Equal(2, n);
     }
@@ -159,26 +162,40 @@ public class PrimitiveUnionTests
     {
         var offsets = new List<int>();
         var rows = new List<int>();
-        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        await Assert.ThrowsAsync<FinaticPaginationException>(async () =>
         {
-            offsets.Add(req.Offset);
-            return Task.FromResult(req.Offset == 0 ? P(new[] { 1 }, new { has_more = true, next_offset = 1 }) : P(new[] { 2 }, new { has_more = true, next_offset = 1 }));
-        })) rows.Add(n);
+            await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+            {
+                offsets.Add(req.Offset);
+                return Task.FromResult(req.Offset == 0 ? P(new[] { 1 }, new { has_more = true, next_offset = 1 }) : P(new[] { 2 }, new { has_more = true, next_offset = 1 }));
+            })) rows.Add(n);
+        });
         Assert.Equal(new[] { 1, 2 }, rows);
         Assert.Equal(new[] { 0, 1 }, offsets);
     }
 
     [Fact]
-    public async Task GenericHelperStopsOnRepeatedTokenAndPropagatesErrors()
+    public async Task GenericHelperThrowsOnRepeatedMissingOrLoopingTokenAndPropagatesErrors()
     {
-        var calls = 0;
-        var rows = new List<int>();
-        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        async Task<List<int>> RowsUntilError(Func<FinaticPageRequest, int, object> meta)
         {
-            calls++;
-            return Task.FromResult(P(new[] { calls }, new { has_more = true, next_page_token = "same" }));
-        })) rows.Add(n);
-        Assert.Equal(new[] { 1, 2 }, rows);
+            var calls = 0;
+            var rows = new List<int>();
+            await Assert.ThrowsAsync<FinaticPaginationException>(async () =>
+            {
+                await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+                {
+                    calls++;
+                    return Task.FromResult(P(new[] { calls }, meta(req, calls)));
+                })) rows.Add(n);
+            });
+            return rows;
+        }
+        Assert.Equal(new[] { 1, 2 }, await RowsUntilError((_, _) => new { has_more = true, next_page_token = "same" }));
+        var loop = new[] { "a", "b", "a" };
+        Assert.Equal(new[] { 1, 2, 3 }, await RowsUntilError((_, c) => new { has_more = true, next_page_token = loop[c - 1] }));
+        Assert.Equal(new[] { 1 }, await RowsUntilError((_, _) => new { has_more = true }));
+        Assert.Equal(new[] { 1 }, await RowsUntilError((_, _) => new { has_more = true, next_page_token = "" }));
 
         await Assert.ThrowsAsync<FinaticApiException>(async () =>
         {

@@ -103,6 +103,34 @@ public class RetryTests
         Assert.Null(FinaticRetryHandler.ParseRetryAfter("soon", now));
     }
 
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("-3")]
+    [InlineData("1e30")]
+    [InlineData("+5")]
+    [InlineData("0x10")]
+    [InlineData("1,5")]
+    public void ParseRetryAfterRejectsNonDigitValues(string value)
+    {
+        Assert.Null(FinaticRetryHandler.ParseRetryAfter(value, DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
+    public void ParseRetryAfterCapsHugeValuesWithoutThrowing()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(2.5), FinaticRetryHandler.ParseRetryAfter("2.5", DateTimeOffset.UnixEpoch));
+        Assert.Equal(TimeSpan.MaxValue, FinaticRetryHandler.ParseRetryAfter(new string('9', 400), DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
+    public async Task HugeRetryAfterIsReturnedNotThrown()
+    {
+        var (c, inner, _) = Make(3, Status(503, new string('9', 30)));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await c.GetAsync("http://x/a")).StatusCode);
+        Assert.Single(inner.Calls);
+    }
+
     [Fact]
     public async Task MaxRetriesAndDisable()
     {

@@ -309,7 +309,7 @@ namespace Finatic.Server
         public static string BuildPortalUrl(string portalUrl, PortalOptions options)
         {
             if (!Uri.TryCreate(portalUrl, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.Host))
-                throw new InvalidOperationException($"finatic: invalid portal URL received from API: \"{portalUrl}\"");
+                throw new InvalidOperationException("finatic: invalid portal URL received from API (the URL is a secret and is not shown)");
             var query = ParseQuery(uri.Query);
             if (options.CustomTheme != null)
             {

@@ -20,7 +20,7 @@
     <PackageReleaseNotes>https://github.com/FinaticORG/FinaticServerSDK-DotNet/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591;CS0612;CS0618;CS8600;CS8602;CS8604</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS0612;CS0618</NoWarn>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>

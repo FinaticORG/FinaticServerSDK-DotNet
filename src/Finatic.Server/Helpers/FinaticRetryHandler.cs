@@ -64,17 +64,28 @@ namespace Finatic.Server
             }
         }
 
-        /// <summary>The wait a Retry-After header asks for (delta-seconds or HTTP-date), or null.</summary>
+        /// <summary>
+        /// The wait a Retry-After header asks for: delta-seconds (digits, optional fraction) or an HTTP-date;
+        /// null for anything else (signs, exponents, NaN, Infinity text). Values too large for a
+        /// <see cref="TimeSpan"/> are capped at <see cref="TimeSpan.MaxValue"/>, which the retry limit then rejects.
+        /// </summary>
         public static TimeSpan? ParseRetryAfter(string? value, DateTimeOffset now)
         {
             if (string.IsNullOrWhiteSpace(value)) return null;
             var text = value.Trim();
-            if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds))
-                return TimeSpan.FromSeconds(Math.Max(0, seconds));
+            if (DeltaSeconds.IsMatch(text))
+            {
+                var seconds = double.Parse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+                // Digits only, so never NaN; a value past TimeSpan's range (or past double's) is capped, not thrown.
+                return double.IsInfinity(seconds) || seconds >= TimeSpan.MaxValue.TotalSeconds ? TimeSpan.MaxValue : TimeSpan.FromSeconds(seconds);
+            }
             if (DateTimeOffset.TryParseExact(text, "r", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var when))
                 return when > now ? when - now : TimeSpan.Zero;
             return null;
         }
+
+        private static readonly System.Text.RegularExpressions.Regex DeltaSeconds =
+            new(@"^[0-9]+(\.[0-9]+)?$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
         /// <summary>Full-jitter backoff for retry number <paramref name="attempt"/> (0-based).</summary>
         public static TimeSpan BackoffDelay(int attempt, Func<double> random)
