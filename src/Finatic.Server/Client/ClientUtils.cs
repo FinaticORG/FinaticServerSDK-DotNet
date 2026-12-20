@@ -196,14 +196,6 @@ namespace Finatic.Server.Client
                 return FDXBrokerOrderCommandResult.ExecutionStrategyEnumToJsonValue(fDXBrokerOrderCommandResultExecutionStrategyEnum);
             if (obj is FDXFutureInstrumentDetails.IdentityQualityEnum fDXFutureInstrumentDetailsIdentityQualityEnum)
                 return FDXFutureInstrumentDetails.IdentityQualityEnumToJsonValue(fDXFutureInstrumentDetailsIdentityQualityEnum);
-            if (obj is FDXHistoryCoverageReceipt.BoundaryModeEnum fDXHistoryCoverageReceiptBoundaryModeEnum)
-                return FDXHistoryCoverageReceipt.BoundaryModeEnumToJsonValue(fDXHistoryCoverageReceiptBoundaryModeEnum);
-            if (obj is FDXHistoryCoverageReceipt.StatusEnum fDXHistoryCoverageReceiptStatusEnum)
-                return FDXHistoryCoverageReceipt.StatusEnumToJsonValue(fDXHistoryCoverageReceiptStatusEnum);
-            if (obj is FDXHistoryCoverageReceipt.ExhaustionEvidenceEnum fDXHistoryCoverageReceiptExhaustionEvidenceEnum)
-                return FDXHistoryCoverageReceipt.ExhaustionEvidenceEnumToJsonValue(fDXHistoryCoverageReceiptExhaustionEvidenceEnum);
-            if (obj is FDXHistoryCoverageReceipt.VarVersionEnum fDXHistoryCoverageReceiptVarVersionEnum)
-                return FDXHistoryCoverageReceipt.VarVersionEnumToJsonValue(fDXHistoryCoverageReceiptVarVersionEnum).ToString();
             if (obj is FDXInstrumentDescriptor.VarVersionEnum fDXInstrumentDescriptorVarVersionEnum)
                 return FDXInstrumentDescriptor.VarVersionEnumToJsonValue(fDXInstrumentDescriptorVarVersionEnum);
             if (obj is FDXOptionInstrumentDetails.OptionTypeEnum fDXOptionInstrumentDetailsOptionTypeEnum)
@@ -222,20 +214,12 @@ namespace Finatic.Server.Client
                 return FDXOrderTypeValueConverter.ToJsonValue(fDXOrderType);
             if (obj is FDXPartialOptionInstrumentDetails.OptionTypeEnum fDXPartialOptionInstrumentDetailsOptionTypeEnum)
                 return FDXPartialOptionInstrumentDetails.OptionTypeEnumToJsonValue(fDXPartialOptionInstrumentDetailsOptionTypeEnum);
-            if (obj is FDXPersistenceAuditReceipt.StatusEnum fDXPersistenceAuditReceiptStatusEnum)
-                return FDXPersistenceAuditReceipt.StatusEnumToJsonValue(fDXPersistenceAuditReceiptStatusEnum);
-            if (obj is FDXPersistenceAuditReceipt.VarVersionEnum fDXPersistenceAuditReceiptVarVersionEnum)
-                return FDXPersistenceAuditReceipt.VarVersionEnumToJsonValue(fDXPersistenceAuditReceiptVarVersionEnum).ToString();
             if (obj is FDXPositionSide fDXPositionSide)
                 return FDXPositionSideValueConverter.ToJsonValue(fDXPositionSide);
             if (obj is FDXPositionStatus fDXPositionStatus)
                 return FDXPositionStatusValueConverter.ToJsonValue(fDXPositionStatus);
             if (obj is FDXSecurityIdType fDXSecurityIdType)
                 return FDXSecurityIdTypeValueConverter.ToJsonValue(fDXSecurityIdType);
-            if (obj is FDXSyncSummaryData.OriginEnum fDXSyncSummaryDataOriginEnum)
-                return FDXSyncSummaryData.OriginEnumToJsonValue(fDXSyncSummaryDataOriginEnum);
-            if (obj is FDXSyncSummaryData.ContractVersionEnum fDXSyncSummaryDataContractVersionEnum)
-                return FDXSyncSummaryData.ContractVersionEnumToJsonValue(fDXSyncSummaryDataContractVersionEnum);
             if (obj is FDXTimeInForce fDXTimeInForce)
                 return FDXTimeInForceValueConverter.ToJsonValue(fDXTimeInForce);
             if (obj is FDXWebhookEventDefinition.EnvironmentsEnum fDXWebhookEventDefinitionEnvironmentsEnum)
@@ -246,6 +230,12 @@ namespace Finatic.Server.Client
                 return FDXWebhookPayload.EventTypeEnumToJsonValue(fDXWebhookPayloadEventTypeEnum);
             if (obj is FDXWebhookPayload.SchemaVersionEnum fDXWebhookPayloadSchemaVersionEnum)
                 return FDXWebhookPayload.SchemaVersionEnumToJsonValue(fDXWebhookPayloadSchemaVersionEnum);
+            if (obj is FDXWebhookRedelivery.StatusEnum fDXWebhookRedeliveryStatusEnum)
+                return FDXWebhookRedelivery.StatusEnumToJsonValue(fDXWebhookRedeliveryStatusEnum);
+            if (obj is FDXWebhookRedeliveryCreate.VarEnvironmentEnum fDXWebhookRedeliveryCreateVarEnvironmentEnum)
+                return FDXWebhookRedeliveryCreate.VarEnvironmentEnumToJsonValue(fDXWebhookRedeliveryCreateVarEnvironmentEnum);
+            if (obj is FDXWebhookRedeliveryCreate.EventTypesEnum fDXWebhookRedeliveryCreateEventTypesEnum)
+                return FDXWebhookRedeliveryCreate.EventTypesEnumToJsonValue(fDXWebhookRedeliveryCreateEventTypesEnum);
             if (obj is FDXWebhookSubscription.VarEnvironmentEnum fDXWebhookSubscriptionVarEnvironmentEnum)
                 return FDXWebhookSubscription.VarEnvironmentEnumToJsonValue(fDXWebhookSubscriptionVarEnvironmentEnum);
             if (obj is FDXWebhookSubscription.StatusEnum fDXWebhookSubscriptionStatusEnum)
@@ -286,10 +276,6 @@ namespace Finatic.Server.Client
                 return IntegrationKindValueConverter.ToJsonValue(integrationKind);
             if (obj is ModifyStrategy modifyStrategy)
                 return ModifyStrategyValueConverter.ToJsonValue(modifyStrategy);
-            if (obj is MtIngestDnsRecord.TypeEnum mtIngestDnsRecordTypeEnum)
-                return MtIngestDnsRecord.TypeEnumToJsonValue(mtIngestDnsRecordTypeEnum);
-            if (obj is MtIngestHostPending.StatusEnum mtIngestHostPendingStatusEnum)
-                return MtIngestHostPending.StatusEnumToJsonValue(mtIngestHostPendingStatusEnum);
             if (obj is NotComputed.ReasonCodeEnum notComputedReasonCodeEnum)
                 return NotComputed.ReasonCodeEnumToJsonValue(notComputedReasonCodeEnum);
             if (obj is OpenPosition.AccountModeEnum openPositionAccountModeEnum)

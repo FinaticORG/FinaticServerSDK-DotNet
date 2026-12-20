@@ -89,7 +89,22 @@ namespace Finatic.Server.Model
         /// <summary>
         /// Enum EXPIRED for value: EXPIRED
         /// </summary>
-        EXPIRED = 12
+        EXPIRED = 12,
+
+        /// <summary>
+        /// Enum ASSIGNED for value: ASSIGNED
+        /// </summary>
+        ASSIGNED = 13,
+
+        /// <summary>
+        /// Enum EXERCISED for value: EXERCISED
+        /// </summary>
+        EXERCISED = 14,
+
+        /// <summary>
+        /// Enum CORRECTED for value: CORRECTED
+        /// </summary>
+        CORRECTED = 15
     }
 
     /// <summary>
@@ -140,6 +155,15 @@ namespace Finatic.Server.Model
             if (value.Equals("EXPIRED"))
                 return FDXOrderStatus.EXPIRED;
 
+            if (value.Equals("ASSIGNED"))
+                return FDXOrderStatus.ASSIGNED;
+
+            if (value.Equals("EXERCISED"))
+                return FDXOrderStatus.EXERCISED;
+
+            if (value.Equals("CORRECTED"))
+                return FDXOrderStatus.CORRECTED;
+
             throw new NotImplementedException($"Could not convert value to type FDXOrderStatus: '{value}'");
         }
 
@@ -185,6 +209,15 @@ namespace Finatic.Server.Model
 
             if (value.Equals("EXPIRED"))
                 return FDXOrderStatus.EXPIRED;
+
+            if (value.Equals("ASSIGNED"))
+                return FDXOrderStatus.ASSIGNED;
+
+            if (value.Equals("EXERCISED"))
+                return FDXOrderStatus.EXERCISED;
+
+            if (value.Equals("CORRECTED"))
+                return FDXOrderStatus.CORRECTED;
 
             return null;
         }
@@ -232,6 +265,15 @@ namespace Finatic.Server.Model
 
             if (value == FDXOrderStatus.EXPIRED)
                 return "EXPIRED";
+
+            if (value == FDXOrderStatus.ASSIGNED)
+                return "ASSIGNED";
+
+            if (value == FDXOrderStatus.EXERCISED)
+                return "EXERCISED";
+
+            if (value == FDXOrderStatus.CORRECTED)
+                return "CORRECTED";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }

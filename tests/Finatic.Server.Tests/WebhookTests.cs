@@ -39,8 +39,6 @@ public class WebhookTests
         var f = all.FixtureList.Single(x => x.Name == name);
         var ev = FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, now: At(f.CreatedAt));
         Assert.False(string.IsNullOrEmpty(ev.EventId));
-        Assert.True(ev.IsKnownEventType, ev.EventType);
-        if (FinaticWebhooks.GroupedSyncEventResources.ContainsKey(ev.EventType)) Assert.NotNull(ev.SyncSummary);
         Assert.True(FinaticWebhooks.VerifySignature(Encoding.UTF8.GetBytes(f.Body), f.Headers["Finatic-Signature"], all.Secret));
         // byte[] overload with multi-value headers
         var bytes = FinaticWebhooks.Verify(Encoding.UTF8.GetBytes(f.Body),
@@ -49,13 +47,14 @@ public class WebhookTests
     }
 
     [Fact]
-    public void GroupedSyncSummaryIsDecoded()
+    public void ValidlySignedEventOfUnknownShapeIsAccepted()
     {
         var all = Load();
         var f = all.FixtureList.Single(x => x.Name == "orders_sync_summary");
         var ev = FinaticWebhooks.Verify(f.Body, f.Headers, all.Secret, now: At(f.CreatedAt));
         Assert.Equal("account.orders.updated", ev.EventType);
-        Assert.False(string.IsNullOrEmpty(ev.SyncSummary!.Result.ResourceUrl));
+        Assert.False(ev.IsKnownEventType);
+        Assert.Equal(System.Text.Json.JsonValueKind.Object, ev.Data.ValueKind);
     }
 
     [Fact]
@@ -121,13 +120,4 @@ public class WebhookTests
     [Fact]
     public void EmptySecretThrows() =>
         Assert.Throws<ArgumentException>(() => FinaticWebhooks.Verify("{}", new Dictionary<string, string>(), ""));
-
-    [Fact]
-    public void OrdersSummaryWithoutFillsCreatedRejected()
-    {
-        const string secret = "whsec_test";
-        var body = """{"companyAccountId":"c","createdAt":"2026-12-12T15:04:05Z","environment":"live","eventId":"evt_1","eventType":"account.orders.updated","resource":{"accountId":"a","grantId":"g","resourceId":"r","resourceType":"orders"},"data":{"batchId":"6f0c5c1e-1111-4a5d-9e7f-1a2b3c4d5e6f","origin":"poll","completedAt":"2026-12-12T15:04:05Z","changeCounts":{"created":1,"updated":0,"deleted":0,"unchanged":0},"result":{"resourceUrl":"/api/v1/accounts/a/orders","cursor":"c"}}}""";
-        Assert.Equal("invalid_payload", Reason(() =>
-            FinaticWebhooks.Verify(body, new Dictionary<string, string> { ["Finatic-Signature"] = Sign(secret, body) }, secret, toleranceSeconds: 0)));
-    }
 }

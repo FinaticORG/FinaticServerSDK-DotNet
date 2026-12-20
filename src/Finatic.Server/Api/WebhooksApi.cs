@@ -36,6 +36,33 @@ namespace Finatic.Server.Api
         WebhooksApiEvents Events { get; }
 
         /// <summary>
+        /// Create Webhook Redelivery
+        /// </summary>
+        /// <remarks>
+        /// Re-send stored events to this endpoint, by event id or time range.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateWebhookRedeliveryApiResponse"/>&gt;</returns>
+        Task<ICreateWebhookRedeliveryApiResponse> CreateWebhookRedeliveryAsync(Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Create Webhook Redelivery
+        /// </summary>
+        /// <remarks>
+        /// Re-send stored events to this endpoint, by event id or time range.
+        /// </remarks>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateWebhookRedeliveryApiResponse"/>?&gt;</returns>
+        Task<ICreateWebhookRedeliveryApiResponse?> CreateWebhookRedeliveryOrDefaultAsync(Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Create Webhook Subscription
         /// </summary>
         /// <remarks>
@@ -107,6 +134,58 @@ namespace Finatic.Server.Api
         Task<IGetWebhookPayloadSchemaApiResponse?> GetWebhookPayloadSchemaOrDefaultAsync(Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Get Webhook Redelivery
+        /// </summary>
+        /// <remarks>
+        /// Progress of one redelivery request.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetWebhookRedeliveryApiResponse"/>&gt;</returns>
+        Task<IGetWebhookRedeliveryApiResponse> GetWebhookRedeliveryAsync(Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Webhook Redelivery
+        /// </summary>
+        /// <remarks>
+        /// Progress of one redelivery request.
+        /// </remarks>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetWebhookRedeliveryApiResponse"/>?&gt;</returns>
+        Task<IGetWebhookRedeliveryApiResponse?> GetWebhookRedeliveryOrDefaultAsync(Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// List Webhook Redeliveries
+        /// </summary>
+        /// <remarks>
+        /// Recent redelivery requests for this endpoint with their progress.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListWebhookRedeliveriesApiResponse"/>&gt;</returns>
+        Task<IListWebhookRedeliveriesApiResponse> ListWebhookRedeliveriesAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// List Webhook Redeliveries
+        /// </summary>
+        /// <remarks>
+        /// Recent redelivery requests for this endpoint with their progress.
+        /// </remarks>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListWebhookRedeliveriesApiResponse"/>?&gt;</returns>
+        Task<IListWebhookRedeliveriesApiResponse?> ListWebhookRedeliveriesOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// List Webhook Subscriptions
         /// </summary>
         /// <remarks>
@@ -128,6 +207,31 @@ namespace Finatic.Server.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListWebhookSubscriptionsApiResponse"/>?&gt;</returns>
         Task<IListWebhookSubscriptionsApiResponse?> ListWebhookSubscriptionsOrDefaultAsync(Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Resume Webhook Subscription
+        /// </summary>
+        /// <remarks>
+        /// Resume delivery to an endpoint Finatic paused after repeated failures.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IResumeWebhookSubscriptionApiResponse"/>&gt;</returns>
+        Task<IResumeWebhookSubscriptionApiResponse> ResumeWebhookSubscriptionAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Resume Webhook Subscription
+        /// </summary>
+        /// <remarks>
+        /// Resume delivery to an endpoint Finatic paused after repeated failures.
+        /// </remarks>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IResumeWebhookSubscriptionApiResponse"/>?&gt;</returns>
+        Task<IResumeWebhookSubscriptionApiResponse?> ResumeWebhookSubscriptionOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Revoke Webhook Subscription
@@ -155,6 +259,33 @@ namespace Finatic.Server.Api
         Task<IRevokeWebhookSubscriptionApiResponse?> RevokeWebhookSubscriptionOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Rotate Webhook Subscription Secret
+        /// </summary>
+        /// <remarks>
+        /// Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="fDXWebhookSecretRotate"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IRotateWebhookSecretApiResponse"/>&gt;</returns>
+        Task<IRotateWebhookSecretApiResponse> RotateWebhookSecretAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Rotate Webhook Subscription Secret
+        /// </summary>
+        /// <remarks>
+        /// Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+        /// </remarks>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="fDXWebhookSecretRotate"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IRotateWebhookSecretApiResponse"/>?&gt;</returns>
+        Task<IRotateWebhookSecretApiResponse?> RotateWebhookSecretOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Update Webhook Subscription
         /// </summary>
         /// <remarks>
@@ -180,6 +311,72 @@ namespace Finatic.Server.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IUpdateWebhookSubscriptionApiResponse"/>?&gt;</returns>
         Task<IUpdateWebhookSubscriptionApiResponse?> UpdateWebhookSubscriptionOrDefaultAsync(Guid subscriptionId, FDXWebhookSubscriptionUpdate fDXWebhookSubscriptionUpdate, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+    }
+
+    /// <summary>
+    /// The <see cref="ICreateWebhookRedeliveryApiResponse"/>
+    /// </summary>
+    public interface ICreateWebhookRedeliveryApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookRedeliveryEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
     }
 
     /// <summary>
@@ -381,6 +578,138 @@ namespace Finatic.Server.Api
     }
 
     /// <summary>
+    /// The <see cref="IGetWebhookRedeliveryApiResponse"/>
+    /// </summary>
+    public interface IGetWebhookRedeliveryApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookRedeliveryEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IListWebhookRedeliveriesApiResponse"/>
+    /// </summary>
+    public interface IListWebhookRedeliveriesApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookRedeliveryListEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
     /// The <see cref="IListWebhookSubscriptionsApiResponse"/>
     /// </summary>
     public interface IListWebhookSubscriptionsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookSubscriptionListEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
@@ -447,9 +776,141 @@ namespace Finatic.Server.Api
     }
 
     /// <summary>
+    /// The <see cref="IResumeWebhookSubscriptionApiResponse"/>
+    /// </summary>
+    public interface IResumeWebhookSubscriptionApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookSubscriptionEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
     /// The <see cref="IRevokeWebhookSubscriptionApiResponse"/>
     /// </summary>
     public interface IRevokeWebhookSubscriptionApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookSubscriptionEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IRotateWebhookSecretApiResponse"/>
+    /// </summary>
+    public interface IRotateWebhookSecretApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXWebhookSubscriptionEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -586,6 +1047,26 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnCreateWebhookRedelivery;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorCreateWebhookRedelivery;
+
+        internal void ExecuteOnCreateWebhookRedelivery(WebhooksApi.CreateWebhookRedeliveryApiResponse apiResponse)
+        {
+            OnCreateWebhookRedelivery?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorCreateWebhookRedelivery(Exception exception)
+        {
+            OnErrorCreateWebhookRedelivery?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnCreateWebhookSubscription;
 
         /// <summary>
@@ -646,6 +1127,46 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetWebhookRedelivery;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetWebhookRedelivery;
+
+        internal void ExecuteOnGetWebhookRedelivery(WebhooksApi.GetWebhookRedeliveryApiResponse apiResponse)
+        {
+            OnGetWebhookRedelivery?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetWebhookRedelivery(Exception exception)
+        {
+            OnErrorGetWebhookRedelivery?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnListWebhookRedeliveries;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorListWebhookRedeliveries;
+
+        internal void ExecuteOnListWebhookRedeliveries(WebhooksApi.ListWebhookRedeliveriesApiResponse apiResponse)
+        {
+            OnListWebhookRedeliveries?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorListWebhookRedeliveries(Exception exception)
+        {
+            OnErrorListWebhookRedeliveries?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnListWebhookSubscriptions;
 
         /// <summary>
@@ -666,6 +1187,26 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnResumeWebhookSubscription;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorResumeWebhookSubscription;
+
+        internal void ExecuteOnResumeWebhookSubscription(WebhooksApi.ResumeWebhookSubscriptionApiResponse apiResponse)
+        {
+            OnResumeWebhookSubscription?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorResumeWebhookSubscription(Exception exception)
+        {
+            OnErrorResumeWebhookSubscription?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnRevokeWebhookSubscription;
 
         /// <summary>
@@ -681,6 +1222,26 @@ namespace Finatic.Server.Api
         internal void ExecuteOnErrorRevokeWebhookSubscription(Exception exception)
         {
             OnErrorRevokeWebhookSubscription?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnRotateWebhookSecret;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorRotateWebhookSecret;
+
+        internal void ExecuteOnRotateWebhookSecret(WebhooksApi.RotateWebhookSecretApiResponse apiResponse)
+        {
+            OnRotateWebhookSecret?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorRotateWebhookSecret(Exception exception)
+        {
+            OnErrorRotateWebhookSecret?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -756,6 +1317,633 @@ namespace Finatic.Server.Api
             Events = webhooksApiEvents;
             ApiKeyProvider = apiKeyProvider;
             BearerTokenProvider = bearerTokenProvider;
+        }
+
+        partial void FormatCreateWebhookRedelivery(ref Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <returns></returns>
+        private void ValidateCreateWebhookRedelivery(FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate)
+        {
+            if (fDXWebhookRedeliveryCreate == null)
+                throw new ArgumentNullException(nameof(fDXWebhookRedeliveryCreate));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterCreateWebhookRedeliveryDefaultImplementation(ICreateWebhookRedeliveryApiResponse apiResponseLocalVar, Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterCreateWebhookRedelivery(ref suppressDefaultLog, apiResponseLocalVar, subscriptionId, fDXWebhookRedeliveryCreate, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterCreateWebhookRedelivery(ref bool suppressDefaultLog, ICreateWebhookRedeliveryApiResponse apiResponseLocalVar, Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorCreateWebhookRedeliveryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorCreateWebhookRedelivery(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, subscriptionId, fDXWebhookRedeliveryCreate, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorCreateWebhookRedelivery(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Create Webhook Redelivery Re-send stored events to this endpoint, by event id or time range.
+        /// </summary>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateWebhookRedeliveryApiResponse"/>&gt;</returns>
+        public async Task<ICreateWebhookRedeliveryApiResponse?> CreateWebhookRedeliveryOrDefaultAsync(Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await CreateWebhookRedeliveryAsync(subscriptionId, fDXWebhookRedeliveryCreate, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Create Webhook Redelivery Re-send stored events to this endpoint, by event id or time range.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="fDXWebhookRedeliveryCreate"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateWebhookRedeliveryApiResponse"/>&gt;</returns>
+        public async Task<ICreateWebhookRedeliveryApiResponse> CreateWebhookRedeliveryAsync(Guid subscriptionId, FDXWebhookRedeliveryCreate fDXWebhookRedeliveryCreate, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateCreateWebhookRedelivery(fDXWebhookRedeliveryCreate);
+
+                FormatCreateWebhookRedelivery(ref subscriptionId, fDXWebhookRedeliveryCreate, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BsubscriptionId%7D", Uri.EscapeDataString(subscriptionId.ToString()));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    httpRequestMessageLocalVar.Content = (fDXWebhookRedeliveryCreate as object) is System.IO.Stream stream
+                        ? httpRequestMessageLocalVar.Content = new StreamContent(stream)
+                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(fDXWebhookRedeliveryCreate, _jsonSerializerOptions));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] contentTypes = new string[] {
+                        "application/json"
+                    };
+
+                    string? contentTypeLocalVar = ClientUtils.SelectHeaderContentType(contentTypes);
+
+                    if (contentTypeLocalVar != null && httpRequestMessageLocalVar.Content != null)
+                        httpRequestMessageLocalVar.Content.Headers.ContentType = new MediaTypeHeaderValue(contentTypeLocalVar);
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<CreateWebhookRedeliveryApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<CreateWebhookRedeliveryApiResponse>();
+                        CreateWebhookRedeliveryApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterCreateWebhookRedeliveryDefaultImplementation(apiResponseLocalVar, subscriptionId, fDXWebhookRedeliveryCreate, xFinaticEnvironment);
+
+                        Events.ExecuteOnCreateWebhookRedelivery(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorCreateWebhookRedeliveryDefaultImplementation(e, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries", uriBuilderLocalVar.Path, subscriptionId, fDXWebhookRedeliveryCreate, xFinaticEnvironment);
+                Events.ExecuteOnErrorCreateWebhookRedelivery(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="CreateWebhookRedeliveryApiResponse"/>
+        /// </summary>
+        public partial class CreateWebhookRedeliveryApiResponse : Finatic.Server.Client.ApiResponse, ICreateWebhookRedeliveryApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<CreateWebhookRedeliveryApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="CreateWebhookRedeliveryApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public CreateWebhookRedeliveryApiResponse(ILogger<CreateWebhookRedeliveryApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="CreateWebhookRedeliveryApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public CreateWebhookRedeliveryApiResponse(ILogger<CreateWebhookRedeliveryApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXWebhookRedeliveryEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXWebhookRedeliveryEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXWebhookRedeliveryEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
         partial void FormatCreateWebhookSubscription(FDXWebhookSubscriptionCreate fDXWebhookSubscriptionCreate, ref Option<string?> xFinaticEnvironment);
@@ -2524,6 +3712,1203 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
+        partial void FormatGetWebhookRedelivery(ref Guid subscriptionId, ref Guid redeliveryId, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterGetWebhookRedeliveryDefaultImplementation(IGetWebhookRedeliveryApiResponse apiResponseLocalVar, Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetWebhookRedelivery(ref suppressDefaultLog, apiResponseLocalVar, subscriptionId, redeliveryId, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterGetWebhookRedelivery(ref bool suppressDefaultLog, IGetWebhookRedeliveryApiResponse apiResponseLocalVar, Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorGetWebhookRedeliveryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetWebhookRedelivery(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, subscriptionId, redeliveryId, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorGetWebhookRedelivery(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Webhook Redelivery Progress of one redelivery request.
+        /// </summary>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetWebhookRedeliveryApiResponse"/>&gt;</returns>
+        public async Task<IGetWebhookRedeliveryApiResponse?> GetWebhookRedeliveryOrDefaultAsync(Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetWebhookRedeliveryAsync(subscriptionId, redeliveryId, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Webhook Redelivery Progress of one redelivery request.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="redeliveryId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetWebhookRedeliveryApiResponse"/>&gt;</returns>
+        public async Task<IGetWebhookRedeliveryApiResponse> GetWebhookRedeliveryAsync(Guid subscriptionId, Guid redeliveryId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetWebhookRedelivery(ref subscriptionId, ref redeliveryId, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BsubscriptionId%7D", Uri.EscapeDataString(subscriptionId.ToString()));
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bredelivery_id%7D", Uri.EscapeDataString(redeliveryId.ToString()));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetWebhookRedeliveryApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetWebhookRedeliveryApiResponse>();
+                        GetWebhookRedeliveryApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetWebhookRedeliveryDefaultImplementation(apiResponseLocalVar, subscriptionId, redeliveryId, xFinaticEnvironment);
+
+                        Events.ExecuteOnGetWebhookRedelivery(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetWebhookRedeliveryDefaultImplementation(e, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries/{redelivery_id}", uriBuilderLocalVar.Path, subscriptionId, redeliveryId, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetWebhookRedelivery(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetWebhookRedeliveryApiResponse"/>
+        /// </summary>
+        public partial class GetWebhookRedeliveryApiResponse : Finatic.Server.Client.ApiResponse, IGetWebhookRedeliveryApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetWebhookRedeliveryApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetWebhookRedeliveryApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetWebhookRedeliveryApiResponse(ILogger<GetWebhookRedeliveryApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetWebhookRedeliveryApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetWebhookRedeliveryApiResponse(ILogger<GetWebhookRedeliveryApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXWebhookRedeliveryEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXWebhookRedeliveryEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXWebhookRedeliveryEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatListWebhookRedeliveries(ref Guid subscriptionId, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterListWebhookRedeliveriesDefaultImplementation(IListWebhookRedeliveriesApiResponse apiResponseLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterListWebhookRedeliveries(ref suppressDefaultLog, apiResponseLocalVar, subscriptionId, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterListWebhookRedeliveries(ref bool suppressDefaultLog, IListWebhookRedeliveriesApiResponse apiResponseLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorListWebhookRedeliveriesDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorListWebhookRedeliveries(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, subscriptionId, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorListWebhookRedeliveries(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// List Webhook Redeliveries Recent redelivery requests for this endpoint with their progress.
+        /// </summary>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListWebhookRedeliveriesApiResponse"/>&gt;</returns>
+        public async Task<IListWebhookRedeliveriesApiResponse?> ListWebhookRedeliveriesOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ListWebhookRedeliveriesAsync(subscriptionId, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// List Webhook Redeliveries Recent redelivery requests for this endpoint with their progress.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListWebhookRedeliveriesApiResponse"/>&gt;</returns>
+        public async Task<IListWebhookRedeliveriesApiResponse> ListWebhookRedeliveriesAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatListWebhookRedeliveries(ref subscriptionId, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BsubscriptionId%7D", Uri.EscapeDataString(subscriptionId.ToString()));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<ListWebhookRedeliveriesApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ListWebhookRedeliveriesApiResponse>();
+                        ListWebhookRedeliveriesApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterListWebhookRedeliveriesDefaultImplementation(apiResponseLocalVar, subscriptionId, xFinaticEnvironment);
+
+                        Events.ExecuteOnListWebhookRedeliveries(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorListWebhookRedeliveriesDefaultImplementation(e, "/api/v1/webhooks/subscriptions/{subscriptionId}/redeliveries", uriBuilderLocalVar.Path, subscriptionId, xFinaticEnvironment);
+                Events.ExecuteOnErrorListWebhookRedeliveries(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ListWebhookRedeliveriesApiResponse"/>
+        /// </summary>
+        public partial class ListWebhookRedeliveriesApiResponse : Finatic.Server.Client.ApiResponse, IListWebhookRedeliveriesApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<ListWebhookRedeliveriesApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ListWebhookRedeliveriesApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ListWebhookRedeliveriesApiResponse(ILogger<ListWebhookRedeliveriesApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ListWebhookRedeliveriesApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ListWebhookRedeliveriesApiResponse(ILogger<ListWebhookRedeliveriesApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXWebhookRedeliveryListEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXWebhookRedeliveryListEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXWebhookRedeliveryListEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
         partial void FormatListWebhookSubscriptions(ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
@@ -3112,6 +5497,601 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
+        partial void FormatResumeWebhookSubscription(ref Guid subscriptionId, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterResumeWebhookSubscriptionDefaultImplementation(IResumeWebhookSubscriptionApiResponse apiResponseLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterResumeWebhookSubscription(ref suppressDefaultLog, apiResponseLocalVar, subscriptionId, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterResumeWebhookSubscription(ref bool suppressDefaultLog, IResumeWebhookSubscriptionApiResponse apiResponseLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorResumeWebhookSubscriptionDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorResumeWebhookSubscription(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, subscriptionId, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorResumeWebhookSubscription(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Resume Webhook Subscription Resume delivery to an endpoint Finatic paused after repeated failures.
+        /// </summary>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IResumeWebhookSubscriptionApiResponse"/>&gt;</returns>
+        public async Task<IResumeWebhookSubscriptionApiResponse?> ResumeWebhookSubscriptionOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ResumeWebhookSubscriptionAsync(subscriptionId, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Resume Webhook Subscription Resume delivery to an endpoint Finatic paused after repeated failures.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IResumeWebhookSubscriptionApiResponse"/>&gt;</returns>
+        public async Task<IResumeWebhookSubscriptionApiResponse> ResumeWebhookSubscriptionAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatResumeWebhookSubscription(ref subscriptionId, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/webhooks/subscriptions/{subscriptionId}/resume"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/webhooks/subscriptions/{subscriptionId}/resume");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BsubscriptionId%7D", Uri.EscapeDataString(subscriptionId.ToString()));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<ResumeWebhookSubscriptionApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ResumeWebhookSubscriptionApiResponse>();
+                        ResumeWebhookSubscriptionApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/webhooks/subscriptions/{subscriptionId}/resume", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterResumeWebhookSubscriptionDefaultImplementation(apiResponseLocalVar, subscriptionId, xFinaticEnvironment);
+
+                        Events.ExecuteOnResumeWebhookSubscription(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorResumeWebhookSubscriptionDefaultImplementation(e, "/api/v1/webhooks/subscriptions/{subscriptionId}/resume", uriBuilderLocalVar.Path, subscriptionId, xFinaticEnvironment);
+                Events.ExecuteOnErrorResumeWebhookSubscription(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ResumeWebhookSubscriptionApiResponse"/>
+        /// </summary>
+        public partial class ResumeWebhookSubscriptionApiResponse : Finatic.Server.Client.ApiResponse, IResumeWebhookSubscriptionApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<ResumeWebhookSubscriptionApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ResumeWebhookSubscriptionApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ResumeWebhookSubscriptionApiResponse(ILogger<ResumeWebhookSubscriptionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ResumeWebhookSubscriptionApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ResumeWebhookSubscriptionApiResponse(ILogger<ResumeWebhookSubscriptionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXWebhookSubscriptionEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXWebhookSubscriptionEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXWebhookSubscriptionEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
         partial void FormatRevokeWebhookSubscription(ref Guid subscriptionId, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
@@ -3309,6 +6289,621 @@ namespace Finatic.Server.Api
             /// <param name="requestedAt"></param>
             /// <param name="jsonSerializerOptions"></param>
             public RevokeWebhookSubscriptionApiResponse(ILogger<RevokeWebhookSubscriptionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXWebhookSubscriptionEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXWebhookSubscriptionEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXWebhookSubscriptionEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatRotateWebhookSecret(ref Guid subscriptionId, ref Option<string?> xFinaticEnvironment, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        /// <param name="fDXWebhookSecretRotate"></param>
+        private void AfterRotateWebhookSecretDefaultImplementation(IRotateWebhookSecretApiResponse apiResponseLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate)
+        {
+            bool suppressDefaultLog = false;
+            AfterRotateWebhookSecret(ref suppressDefaultLog, apiResponseLocalVar, subscriptionId, xFinaticEnvironment, fDXWebhookSecretRotate);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        /// <param name="fDXWebhookSecretRotate"></param>
+        partial void AfterRotateWebhookSecret(ref bool suppressDefaultLog, IRotateWebhookSecretApiResponse apiResponseLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        /// <param name="fDXWebhookSecretRotate"></param>
+        private void OnErrorRotateWebhookSecretDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorRotateWebhookSecret(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, subscriptionId, xFinaticEnvironment, fDXWebhookSecretRotate);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        /// <param name="fDXWebhookSecretRotate"></param>
+        partial void OnErrorRotateWebhookSecret(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid subscriptionId, Option<string?> xFinaticEnvironment, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate);
+
+        /// <summary>
+        /// Rotate Webhook Subscription Secret Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+        /// </summary>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="fDXWebhookSecretRotate"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IRotateWebhookSecretApiResponse"/>&gt;</returns>
+        public async Task<IRotateWebhookSecretApiResponse?> RotateWebhookSecretOrDefaultAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await RotateWebhookSecretAsync(subscriptionId, xFinaticEnvironment, fDXWebhookSecretRotate, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Rotate Webhook Subscription Secret Rotate the signing secret; the new secret is returned once.  The previous secret stays valid for &#x60;overlapHours&#x60; (default 24): each delivery then also carries &#x60;Finatic-Signature-Previous&#x60;.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId"></param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="fDXWebhookSecretRotate"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IRotateWebhookSecretApiResponse"/>&gt;</returns>
+        public async Task<IRotateWebhookSecretApiResponse> RotateWebhookSecretAsync(Guid subscriptionId, Option<string?> xFinaticEnvironment = default, Option<FDXWebhookSecretRotate?> fDXWebhookSecretRotate = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatRotateWebhookSecret(ref subscriptionId, ref xFinaticEnvironment, fDXWebhookSecretRotate);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BsubscriptionId%7D", Uri.EscapeDataString(subscriptionId.ToString()));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    if (fDXWebhookSecretRotate.IsSet)
+                        httpRequestMessageLocalVar.Content = (fDXWebhookSecretRotate.Value as object) is System.IO.Stream stream
+                            ? httpRequestMessageLocalVar.Content = new StreamContent(stream)
+                            : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(fDXWebhookSecretRotate.Value, _jsonSerializerOptions));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] contentTypes = new string[] {
+                        "application/json"
+                    };
+
+                    string? contentTypeLocalVar = ClientUtils.SelectHeaderContentType(contentTypes);
+
+                    if (contentTypeLocalVar != null && httpRequestMessageLocalVar.Content != null)
+                        httpRequestMessageLocalVar.Content.Headers.ContentType = new MediaTypeHeaderValue(contentTypeLocalVar);
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<RotateWebhookSecretApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<RotateWebhookSecretApiResponse>();
+                        RotateWebhookSecretApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterRotateWebhookSecretDefaultImplementation(apiResponseLocalVar, subscriptionId, xFinaticEnvironment, fDXWebhookSecretRotate);
+
+                        Events.ExecuteOnRotateWebhookSecret(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorRotateWebhookSecretDefaultImplementation(e, "/api/v1/webhooks/subscriptions/{subscriptionId}/rotate-secret", uriBuilderLocalVar.Path, subscriptionId, xFinaticEnvironment, fDXWebhookSecretRotate);
+                Events.ExecuteOnErrorRotateWebhookSecret(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="RotateWebhookSecretApiResponse"/>
+        /// </summary>
+        public partial class RotateWebhookSecretApiResponse : Finatic.Server.Client.ApiResponse, IRotateWebhookSecretApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<RotateWebhookSecretApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="RotateWebhookSecretApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public RotateWebhookSecretApiResponse(ILogger<RotateWebhookSecretApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="RotateWebhookSecretApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public RotateWebhookSecretApiResponse(ILogger<RotateWebhookSecretApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
             {
                 Logger = logger;
                 OnCreated(httpRequestMessage, httpResponseMessage);

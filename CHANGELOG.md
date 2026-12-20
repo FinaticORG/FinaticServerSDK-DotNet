@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix (webhooks):** `FinaticWebhooks.Verify` no longer rejects a validly signed delivery whose data shape is unknown. **BREAKING:** the API dropped grouped-sync summaries, so `DecodeGroupedSync`, `GroupedSyncEventResources` and `WebhookEvent.SyncSummary` are removed. Signature verification is unchanged.
+- **Spec:** regenerated from FinaticAPI develop: adds `CreateConnectLink`, `RotateWebhookSecret`, `ResumeWebhookSubscription`, `ListWebhookRedeliveries`, `CreateWebhookRedelivery`, `GetWebhookRedelivery`. **BREAKING:** removes `CompanyApi` (mt-ingest-host) and `IterateAccountResourceAsync`, both removed from the API. List `meta` is the typed `PageMeta`; `FinaticServerClient.MetaOf(meta)` gives the map `ToPage` takes.
 - **BREAKING (realtime):** `RealtimeResumeGap.EarliestSequence` is now `long?` (null when the server holds no events) instead of `long`: a source and binary change for callers. Mark the next version as breaking.
 
 ## 0.4.1

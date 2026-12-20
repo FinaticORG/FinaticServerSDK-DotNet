@@ -210,39 +210,6 @@ namespace Finatic.Server.Api
         Task<IGetAccountRealizedPnlApiResponse?> GetAccountRealizedPnlOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// List Account Resource
-        /// </summary>
-        /// <remarks>
-        /// List account-scoped balances, positions, transactions, or orders.
-        /// </remarks>
-        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
-        /// <param name="xFinaticEnvironment"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>&gt;</returns>
-        Task<IGetAccountResourceApiResponse> GetAccountResourceAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// List Account Resource
-        /// </summary>
-        /// <remarks>
-        /// List account-scoped balances, positions, transactions, or orders.
-        /// </remarks>
-        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
-        /// <param name="xFinaticEnvironment"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>?&gt;</returns>
-        Task<IGetAccountResourceApiResponse?> GetAccountResourceOrDefaultAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
         /// Get Account Risk Adjusted Returns
         /// </summary>
         /// <remarks>
@@ -655,7 +622,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -670,7 +637,7 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -747,7 +714,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>&gt;</returns>
@@ -762,7 +729,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>?&gt;</returns>
@@ -777,9 +744,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -795,9 +762,9 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -814,7 +781,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -829,7 +796,7 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -845,9 +812,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -862,9 +829,9 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -1266,72 +1233,6 @@ namespace Finatic.Server.Api
     /// The <see cref="IGetAccountRealizedPnlApiResponse"/>
     /// </summary>
     public interface IGetAccountRealizedPnlApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.AccountRealizedPnlEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
-    {
-        /// <summary>
-        /// Returns true if the response is 200 Ok
-        /// </summary>
-        /// <returns></returns>
-        bool IsOk { get; }
-
-        /// <summary>
-        /// Returns true if the response is 400 BadRequest
-        /// </summary>
-        /// <returns></returns>
-        bool IsBadRequest { get; }
-
-        /// <summary>
-        /// Returns true if the response is 401 Unauthorized
-        /// </summary>
-        /// <returns></returns>
-        bool IsUnauthorized { get; }
-
-        /// <summary>
-        /// Returns true if the response is 403 Forbidden
-        /// </summary>
-        /// <returns></returns>
-        bool IsForbidden { get; }
-
-        /// <summary>
-        /// Returns true if the response is 404 NotFound
-        /// </summary>
-        /// <returns></returns>
-        bool IsNotFound { get; }
-
-        /// <summary>
-        /// Returns true if the response is 409 Conflict
-        /// </summary>
-        /// <returns></returns>
-        bool IsConflict { get; }
-
-        /// <summary>
-        /// Returns true if the response is 422 UnprocessableContent
-        /// </summary>
-        /// <returns></returns>
-        bool IsUnprocessableContent { get; }
-
-        /// <summary>
-        /// Returns true if the response is 429 TooManyRequests
-        /// </summary>
-        /// <returns></returns>
-        bool IsTooManyRequests { get; }
-
-        /// <summary>
-        /// Returns true if the response is 500 InternalServerError
-        /// </summary>
-        /// <returns></returns>
-        bool IsInternalServerError { get; }
-
-        /// <summary>
-        /// Returns true if the response is 502 BadGateway
-        /// </summary>
-        /// <returns></returns>
-        bool IsBadGateway { get; }
-    }
-
-    /// <summary>
-    /// The <see cref="IGetAccountResourceApiResponse"/>
-    /// </summary>
-    public interface IGetAccountResourceApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.ObjectListEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -3035,26 +2936,6 @@ namespace Finatic.Server.Api
         internal void ExecuteOnErrorGetAccountRealizedPnl(Exception exception)
         {
             OnErrorGetAccountRealizedPnl?.Invoke(this, new ExceptionEventArgs(exception));
-        }
-
-        /// <summary>
-        /// The event raised after the server response
-        /// </summary>
-        public event EventHandler<ApiResponseEventArgs>? OnGetAccountResource;
-
-        /// <summary>
-        /// The event raised after an error querying the server
-        /// </summary>
-        public event EventHandler<ExceptionEventArgs>? OnErrorGetAccountResource;
-
-        internal void ExecuteOnGetAccountResource(AccountsApi.GetAccountResourceApiResponse apiResponse)
-        {
-            OnGetAccountResource?.Invoke(this, new ApiResponseEventArgs(apiResponse));
-        }
-
-        internal void ExecuteOnErrorGetAccountResource(Exception exception)
-        {
-            OnErrorGetAccountResource?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -6917,652 +6798,6 @@ namespace Finatic.Server.Api
             /// <param name="result"></param>
             /// <returns></returns>
             public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.AccountRealizedPnlEnvelope? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = Ok();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 400 BadRequest
-            /// </summary>
-            /// <returns></returns>
-            public bool IsBadRequest => 400 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 400 BadRequest
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsBadRequest
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = BadRequest();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 401 Unauthorized
-            /// </summary>
-            /// <returns></returns>
-            public bool IsUnauthorized => 401 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 401 Unauthorized
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsUnauthorized
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = Unauthorized();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 403 Forbidden
-            /// </summary>
-            /// <returns></returns>
-            public bool IsForbidden => 403 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 403 Forbidden
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsForbidden
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = Forbidden();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 404 NotFound
-            /// </summary>
-            /// <returns></returns>
-            public bool IsNotFound => 404 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 404 NotFound
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsNotFound
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 404 NotFound and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = NotFound();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 409 Conflict
-            /// </summary>
-            /// <returns></returns>
-            public bool IsConflict => 409 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 409 Conflict
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsConflict
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 409 Conflict and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = Conflict();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 422 UnprocessableContent
-            /// </summary>
-            /// <returns></returns>
-            public bool IsUnprocessableContent => 422 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 422 UnprocessableContent
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = UnprocessableContent();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 429 TooManyRequests
-            /// </summary>
-            /// <returns></returns>
-            public bool IsTooManyRequests => 429 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 429 TooManyRequests
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsTooManyRequests
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = TooManyRequests();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 500 InternalServerError
-            /// </summary>
-            /// <returns></returns>
-            public bool IsInternalServerError => 500 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 500 InternalServerError
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = InternalServerError();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 502 BadGateway
-            /// </summary>
-            /// <returns></returns>
-            public bool IsBadGateway => 502 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 502 BadGateway
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsBadGateway
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = BadGateway();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
-                }
-
-                return result != null;
-            }
-
-            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
-            {
-                bool suppressDefaultLog = false;
-                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
-                if (!suppressDefaultLog)
-                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
-            }
-
-            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
-        }
-
-        partial void FormatGetAccountResource(ref Guid accountId, ref string resource, ref Option<int> limit, ref Option<int> offset, ref Option<string?> pageToken, ref Option<string?> xFinaticEnvironment);
-
-        /// <summary>
-        /// Validates the request parameters
-        /// </summary>
-        /// <param name="resource"></param>
-        /// <returns></returns>
-        private void ValidateGetAccountResource(string resource)
-        {
-            if (resource == null)
-                throw new ArgumentNullException(nameof(resource));
-        }
-
-        /// <summary>
-        /// Processes the server response
-        /// </summary>
-        /// <param name="apiResponseLocalVar"></param>
-        /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
-        /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAccountResourceDefaultImplementation(IGetAccountResourceApiResponse apiResponseLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment)
-        {
-            bool suppressDefaultLog = false;
-            AfterGetAccountResource(ref suppressDefaultLog, apiResponseLocalVar, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
-            if (!suppressDefaultLog)
-                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
-        }
-
-        /// <summary>
-        /// Processes the server response
-        /// </summary>
-        /// <param name="suppressDefaultLog"></param>
-        /// <param name="apiResponseLocalVar"></param>
-        /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
-        /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAccountResource(ref bool suppressDefaultLog, IGetAccountResourceApiResponse apiResponseLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment);
-
-        /// <summary>
-        /// Logs exceptions that occur while retrieving the server response
-        /// </summary>
-        /// <param name="exceptionLocalVar"></param>
-        /// <param name="pathFormatLocalVar"></param>
-        /// <param name="pathLocalVar"></param>
-        /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
-        /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAccountResourceDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment)
-        {
-            bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAccountResource(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
-            if (!suppressDefaultLogLocalVar)
-                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
-        }
-
-        /// <summary>
-        /// A partial method that gives developers a way to provide customized exception handling
-        /// </summary>
-        /// <param name="suppressDefaultLogLocalVar"></param>
-        /// <param name="exceptionLocalVar"></param>
-        /// <param name="pathFormatLocalVar"></param>
-        /// <param name="pathLocalVar"></param>
-        /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
-        /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAccountResource(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment);
-
-        /// <summary>
-        /// List Account Resource List account-scoped balances, positions, transactions, or orders.
-        /// </summary>
-        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
-        /// <param name="xFinaticEnvironment"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountResourceApiResponse?> GetAccountResourceOrDefaultAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                return await GetAccountResourceAsync(accountId, resource, limit, offset, pageToken, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// List Account Resource List account-scoped balances, positions, transactions, or orders.
-        /// </summary>
-        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
-        /// <param name="xFinaticEnvironment"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountResourceApiResponse> GetAccountResourceAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            UriBuilder uriBuilderLocalVar = new UriBuilder();
-
-            try
-            {
-                ValidateGetAccountResource(resource);
-
-                FormatGetAccountResource(ref accountId, ref resource, ref limit, ref offset, ref pageToken, ref xFinaticEnvironment);
-
-                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
-                {
-                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
-                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
-                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
-                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
-                        ? "/api/v1/accounts/{accountId}/{resource}"
-                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/{resource}");
-                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
-                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bresource%7D", Uri.EscapeDataString(resource.ToString()));
-
-                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
-
-                    if (limit.IsSet)
-                        parseQueryStringLocalVar["limit"] = ClientUtils.ParameterToString(limit.Value);
-
-                    if (offset.IsSet)
-                        parseQueryStringLocalVar["offset"] = ClientUtils.ParameterToString(offset.Value);
-
-                    if (pageToken.IsSet)
-                        parseQueryStringLocalVar["pageToken"] = ClientUtils.ParameterToString(pageToken.Value);
-
-                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
-
-                    if (xFinaticEnvironment.IsSet)
-                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
-
-                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
-                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
-                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
-                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
-
-                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
-
-                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
-
-                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
-
-                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
-
-                    string[] acceptLocalVars = new string[] {
-                        "application/json"
-                    };
-
-                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
-
-                    if (acceptLocalVar != null)
-                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
-
-                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
-
-                    DateTime requestedAtLocalVar = DateTime.UtcNow;
-
-                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
-                    {
-                        ILogger<GetAccountResourceApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetAccountResourceApiResponse>();
-                        GetAccountResourceApiResponse apiResponseLocalVar;
-
-                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
-                            default: {
-                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/{resource}", requestedAtLocalVar, _jsonSerializerOptions);
-
-                                break;
-                            }
-                        }
-
-                        AfterGetAccountResourceDefaultImplementation(apiResponseLocalVar, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
-
-                        Events.ExecuteOnGetAccountResource(apiResponseLocalVar);
-
-                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
-                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
-                                tokenBaseLocalVar.BeginRateLimit();
-
-                        return apiResponseLocalVar;
-                    }
-                }
-            }
-            catch(Exception e)
-            {
-                OnErrorGetAccountResourceDefaultImplementation(e, "/api/v1/accounts/{accountId}/{resource}", uriBuilderLocalVar.Path, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
-                Events.ExecuteOnErrorGetAccountResource(e);
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// The <see cref="GetAccountResourceApiResponse"/>
-        /// </summary>
-        public partial class GetAccountResourceApiResponse : Finatic.Server.Client.ApiResponse, IGetAccountResourceApiResponse
-        {
-            /// <summary>
-            /// The logger
-            /// </summary>
-            public ILogger<GetAccountResourceApiResponse> Logger { get; }
-
-            /// <summary>
-            /// The <see cref="GetAccountResourceApiResponse"/>
-            /// </summary>
-            /// <param name="logger"></param>
-            /// <param name="httpRequestMessage"></param>
-            /// <param name="httpResponseMessage"></param>
-            /// <param name="rawContent"></param>
-            /// <param name="path"></param>
-            /// <param name="requestedAt"></param>
-            /// <param name="jsonSerializerOptions"></param>
-            public GetAccountResourceApiResponse(ILogger<GetAccountResourceApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
-            {
-                Logger = logger;
-                OnCreated(httpRequestMessage, httpResponseMessage);
-            }
-
-            /// <summary>
-            /// The <see cref="GetAccountResourceApiResponse"/>
-            /// </summary>
-            /// <param name="logger"></param>
-            /// <param name="httpRequestMessage"></param>
-            /// <param name="httpResponseMessage"></param>
-            /// <param name="contentStream"></param>
-            /// <param name="path"></param>
-            /// <param name="requestedAt"></param>
-            /// <param name="jsonSerializerOptions"></param>
-            public GetAccountResourceApiResponse(ILogger<GetAccountResourceApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
-            {
-                Logger = logger;
-                OnCreated(httpRequestMessage, httpResponseMessage);
-            }
-
-            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
-
-            /// <summary>
-            /// Returns true if the response is 200 Ok
-            /// </summary>
-            /// <returns></returns>
-            public bool IsOk => 200 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 200 Ok
-            /// </summary>
-            /// <returns></returns>
-            public Finatic.Server.Model.ObjectListEnvelope? Ok()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.ObjectListEnvelope>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 200 Ok and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.ObjectListEnvelope? result)
             {
                 result = null;
 
@@ -16652,7 +15887,7 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -16675,7 +15910,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -18540,7 +17775,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>&gt;</returns>
@@ -18563,7 +17798,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>&gt;</returns>
@@ -19177,9 +18412,9 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -19203,9 +18438,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -19818,7 +19053,7 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -19841,7 +19076,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -20452,9 +19687,9 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -20477,9 +19712,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>

@@ -23,7 +23,6 @@ app.MapPost("/webhooks/finatic", async (HttpRequest request) =>
     }
     if (!seen.TryAdd(ev.EventId, true)) return Results.Ok();
     Console.WriteLine($"{ev.EventType} {ev.EventId}");
-    if (ev.SyncSummary != null) Console.WriteLine($"  batch {ev.SyncSummary.BatchId} -> {ev.SyncSummary.Result.ResourceUrl}");
     return Results.Ok();
 });
 

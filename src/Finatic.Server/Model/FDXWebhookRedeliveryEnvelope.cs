@@ -26,19 +26,19 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// MtIngestHostStatusEnvelope
+    /// FDXWebhookRedeliveryEnvelope
     /// </summary>
-    public partial class MtIngestHostStatusEnvelope : IValidatableObject
+    public partial class FDXWebhookRedeliveryEnvelope : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="MtIngestHostStatusEnvelope" /> class.
+        /// Initializes a new instance of the <see cref="FDXWebhookRedeliveryEnvelope" /> class.
         /// </summary>
         /// <param name="error">error</param>
         /// <param name="success">success</param>
         /// <param name="traceId">Request trace identifier for tracking and debugging. Auto-generated if not provided. (default to &quot;&quot;)</param>
         /// <param name="warning">warning</param>
         [JsonConstructor]
-        public MtIngestHostStatusEnvelope(Option<Dictionary<string, Object>?> error = default, Option<MtIngestHostStatusPayload?> success = default, Option<string?> traceId = default, Option<List<Dictionary<string, Object>>?> warning = default)
+        public FDXWebhookRedeliveryEnvelope(Option<Dictionary<string, Object>?> error = default, Option<FDXWebhookRedeliveryPayload?> success = default, Option<string?> traceId = default, Option<List<Dictionary<string, Object>>?> warning = default)
         {
             ErrorOption = error;
             SuccessOption = success;
@@ -67,13 +67,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<MtIngestHostStatusPayload?> SuccessOption { get; private set; }
+        public Option<FDXWebhookRedeliveryPayload?> SuccessOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Success
         /// </summary>
         [JsonPropertyName("success")]
-        public MtIngestHostStatusPayload? Success { get { return this.SuccessOption; } set { this.SuccessOption = new(value); } }
+        public FDXWebhookRedeliveryPayload? Success { get { return this.SuccessOption; } set { this.SuccessOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TraceId
@@ -115,7 +115,7 @@ namespace Finatic.Server.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class MtIngestHostStatusEnvelope {\n");
+            sb.Append("class FDXWebhookRedeliveryEnvelope {\n");
             sb.Append("  Error: ").Append(Error).Append("\n");
             sb.Append("  Success: ").Append(Success).Append("\n");
             sb.Append("  TraceId: ").Append(TraceId).Append("\n");
@@ -137,19 +137,19 @@ namespace Finatic.Server.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="MtIngestHostStatusEnvelope" />
+    /// A Json converter for type <see cref="FDXWebhookRedeliveryEnvelope" />
     /// </summary>
-    public class MtIngestHostStatusEnvelopeJsonConverter : JsonConverter<MtIngestHostStatusEnvelope>
+    public class FDXWebhookRedeliveryEnvelopeJsonConverter : JsonConverter<FDXWebhookRedeliveryEnvelope>
     {
         /// <summary>
-        /// Deserializes json to <see cref="MtIngestHostStatusEnvelope" />
+        /// Deserializes json to <see cref="FDXWebhookRedeliveryEnvelope" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override MtIngestHostStatusEnvelope Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override FDXWebhookRedeliveryEnvelope Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -159,7 +159,7 @@ namespace Finatic.Server.Model
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
             Option<Dictionary<string, Object>?> error = default;
-            Option<MtIngestHostStatusPayload?> success = default;
+            Option<FDXWebhookRedeliveryPayload?> success = default;
             Option<string?> traceId = default;
             Option<List<Dictionary<string, Object>>?> warning = default;
 
@@ -182,7 +182,7 @@ namespace Finatic.Server.Model
                             error = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "success":
-                            success = new Option<MtIngestHostStatusPayload?>(JsonSerializer.Deserialize<MtIngestHostStatusPayload>(ref utf8JsonReader, jsonSerializerOptions));
+                            success = new Option<FDXWebhookRedeliveryPayload?>(JsonSerializer.Deserialize<FDXWebhookRedeliveryPayload>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "trace_id":
                             traceId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -197,62 +197,62 @@ namespace Finatic.Server.Model
             }
 
             if (traceId.IsSet && traceId.Value == null)
-                throw new ArgumentNullException(nameof(traceId), "Property is not nullable for class MtIngestHostStatusEnvelope.");
+                throw new ArgumentNullException(nameof(traceId), "Property is not nullable for class FDXWebhookRedeliveryEnvelope.");
 
-            return new MtIngestHostStatusEnvelope(error, success, traceId, warning);
+            return new FDXWebhookRedeliveryEnvelope(error, success, traceId, warning);
         }
 
         /// <summary>
-        /// Serializes a <see cref="MtIngestHostStatusEnvelope" />
+        /// Serializes a <see cref="FDXWebhookRedeliveryEnvelope" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="mtIngestHostStatusEnvelope"></param>
+        /// <param name="fDXWebhookRedeliveryEnvelope"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public override void Write(Utf8JsonWriter writer, MtIngestHostStatusEnvelope mtIngestHostStatusEnvelope, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, FDXWebhookRedeliveryEnvelope fDXWebhookRedeliveryEnvelope, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            WriteProperties(writer, mtIngestHostStatusEnvelope, jsonSerializerOptions);
+            WriteProperties(writer, fDXWebhookRedeliveryEnvelope, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="MtIngestHostStatusEnvelope" />
+        /// Serializes the properties of <see cref="FDXWebhookRedeliveryEnvelope" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="mtIngestHostStatusEnvelope"></param>
+        /// <param name="fDXWebhookRedeliveryEnvelope"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public void WriteProperties(Utf8JsonWriter writer, MtIngestHostStatusEnvelope mtIngestHostStatusEnvelope, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, FDXWebhookRedeliveryEnvelope fDXWebhookRedeliveryEnvelope, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (mtIngestHostStatusEnvelope.TraceIdOption.IsSet && mtIngestHostStatusEnvelope.TraceId == null)
-                throw new ArgumentNullException(nameof(mtIngestHostStatusEnvelope.TraceId), "Property is required for class MtIngestHostStatusEnvelope.");
+            if (fDXWebhookRedeliveryEnvelope.TraceIdOption.IsSet && fDXWebhookRedeliveryEnvelope.TraceId == null)
+                throw new ArgumentNullException(nameof(fDXWebhookRedeliveryEnvelope.TraceId), "Property is required for class FDXWebhookRedeliveryEnvelope.");
 
-            if (mtIngestHostStatusEnvelope.ErrorOption.IsSet)
-                if (mtIngestHostStatusEnvelope.ErrorOption.Value != null)
+            if (fDXWebhookRedeliveryEnvelope.ErrorOption.IsSet)
+                if (fDXWebhookRedeliveryEnvelope.ErrorOption.Value != null)
                 {
                     writer.WritePropertyName("error");
-                    JsonSerializer.Serialize(writer, mtIngestHostStatusEnvelope.Error, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, fDXWebhookRedeliveryEnvelope.Error, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("error");
-            if (mtIngestHostStatusEnvelope.SuccessOption.IsSet)
-                if (mtIngestHostStatusEnvelope.SuccessOption.Value != null)
+            if (fDXWebhookRedeliveryEnvelope.SuccessOption.IsSet)
+                if (fDXWebhookRedeliveryEnvelope.SuccessOption.Value != null)
                 {
                     writer.WritePropertyName("success");
-                    JsonSerializer.Serialize(writer, mtIngestHostStatusEnvelope.Success, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, fDXWebhookRedeliveryEnvelope.Success, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("success");
-            if (mtIngestHostStatusEnvelope.TraceIdOption.IsSet)
-                writer.WriteString("trace_id", mtIngestHostStatusEnvelope.TraceId);
+            if (fDXWebhookRedeliveryEnvelope.TraceIdOption.IsSet)
+                writer.WriteString("trace_id", fDXWebhookRedeliveryEnvelope.TraceId);
 
-            if (mtIngestHostStatusEnvelope.WarningOption.IsSet)
-                if (mtIngestHostStatusEnvelope.WarningOption.Value != null)
+            if (fDXWebhookRedeliveryEnvelope.WarningOption.IsSet)
+                if (fDXWebhookRedeliveryEnvelope.WarningOption.Value != null)
                 {
                     writer.WritePropertyName("warning");
-                    JsonSerializer.Serialize(writer, mtIngestHostStatusEnvelope.Warning, jsonSerializerOptions);
+                    JsonSerializer.Serialize(writer, fDXWebhookRedeliveryEnvelope.Warning, jsonSerializerOptions);
                 }
                 else
                     writer.WriteNull("warning");
