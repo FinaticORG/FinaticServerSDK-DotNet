@@ -172,12 +172,40 @@ public class DecimalConformanceTests
         Assert.Contains($"\"limitPrice\":\"{c.GetProperty("value").GetString()}\"", asText);
     }
 
+    public static IEnumerable<object[]> FloatCases() => Vectors.GetProperty("serialize_float").EnumerateArray().Select((c, i) => new object[] { i, c.GetProperty("name").GetString()! });
+
     [Theory]
-    [InlineData(0.30000000000000004)]
-    [InlineData(187.25)]
-    public void OrderBodyRejectsBinaryFloats(double price)
+    [MemberData(nameof(FloatCases))]
+    public void OrderBodyWritesAFloatAsItsShortestDigits(int index, string name)
     {
-        Assert.Throws<ArgumentException>(() => AccountOrderPayload.FromFields(new Dictionary<string, object?> { ["limitPrice"] = price }.ToList()));
-        Assert.Throws<ArgumentException>(() => AccountOrderPayload.FromFields(new Dictionary<string, object?> { ["limitPrice"] = (float)price }.ToList()));
+        _ = name;
+        var c = Vectors.GetProperty("serialize_float")[index];
+        var d = double.Parse(c.GetProperty("double").GetString()!, CultureInfo.InvariantCulture);
+        var wire = c.GetProperty("expect_wire_number").GetString()!;
+        var body = JsonSerializer.Serialize(
+            AccountOrderPayload.FromFields(new Dictionary<string, object?> { ["limitPrice"] = d, ["orderQty"] = d }.ToList()), RestOptions());
+        Assert.Contains($"\"limitPrice\":{wire}", body);
+        Assert.Contains($"\"orderQty\":{wire}", body);
+    }
+
+    [Fact]
+    public void FloatInputKeepsTheShortestDigitsNotTheBinaryExpansion()
+    {
+        var body = JsonSerializer.Serialize(
+            AccountOrderPayload.FromFields(new Dictionary<string, object?> { ["limitPrice"] = 0.1, ["orderQty"] = 0.1f }.ToList()), RestOptions());
+        Assert.Contains("\"limitPrice\":0.1", body);
+        Assert.Contains("\"orderQty\":0.1", body);
+        Assert.DoesNotContain("0.1000000000000000055511", body);
+    }
+
+    [Fact]
+    public void OrderBodyRejectsNonFiniteFloats()
+    {
+        foreach (var text in Vectors.GetProperty("serialize_float_reject").EnumerateArray().Select(e => e.GetString()!))
+        {
+            var d = text == "NaN" ? double.NaN : text == "Infinity" ? double.PositiveInfinity : double.NegativeInfinity;
+            Assert.Throws<ArgumentException>(() => AccountOrderPayload.FromFields(new Dictionary<string, object?> { ["limitPrice"] = d }.ToList()));
+            Assert.Throws<ArgumentException>(() => AccountOrderPayload.FromFields(new Dictionary<string, object?> { ["limitPrice"] = (float)d }.ToList()));
+        }
     }
 }

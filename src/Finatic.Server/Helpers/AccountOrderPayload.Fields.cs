@@ -13,10 +13,11 @@ namespace Finatic.Server.Model
         /// <c>GetOrderSchemasAsync</c>). Every field is sent as given, including
         /// provider-specific ones and <c>finaticInstrumentId</c>/<c>instrumentId</c>.
         /// Prices and quantities must be <see cref="decimal"/> (written as a JSON number with its exact digits)
-        /// or a decimal string; a <see cref="double"/> or <see cref="float"/> is rejected because a binary float
-        /// cannot hold a decimal price (<c>0.1 + 0.2</c> would be sent as <c>0.30000000000000004</c>).
+        /// or a decimal string. A <see cref="double"/> or <see cref="float"/> is accepted for compatibility and sent
+        /// as its shortest round-trip digits (<c>0.1</c> is sent as <c>0.1</c>, never its binary expansion), as an
+        /// exact JSON number; see <see cref="FinaticDecimal.FromDouble"/>.
         /// </summary>
-        /// <exception cref="ArgumentException">A field value is a <see cref="double"/> or <see cref="float"/>.</exception>
+        /// <exception cref="ArgumentException">A field value is NaN or infinity.</exception>
         /// <example><code>
         /// AccountOrderPayload.FromFields(new Dictionary&lt;string, object?&gt;
         /// {
@@ -31,7 +32,14 @@ namespace Finatic.Server.Model
             foreach (var (name, value) in fields)
             {
                 if (value is double or float)
-                    throw new ArgumentException($"Field '{name}' is a binary float; pass a decimal (187.25m) or a decimal string (\"187.25\").", nameof(fields));
+                {
+                    string text;
+                    try { text = value is double d ? FinaticDecimal.FromDouble(d) : FinaticDecimal.FromFloat((float)value); }
+                    catch (ArgumentException e) { throw new ArgumentException($"Field '{name}': {e.Message}", nameof(fields)); }
+                    using var number = JsonDocument.Parse(text);
+                    payload.AdditionalProperties[name] = number.RootElement.Clone();
+                    continue;
+                }
                 payload.AdditionalProperties[name] = value is JsonElement element ? element.Clone() : JsonSerializer.SerializeToElement(value);
             }
             return payload;
