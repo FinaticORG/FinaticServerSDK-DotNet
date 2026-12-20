@@ -76,6 +76,8 @@ namespace Finatic.Server
         public string? Kind { get; set; }
         /// <summary>Asset classes (AND).</summary>
         public IList<string>? AssetClasses { get; set; }
+        /// <summary>Alias of <see cref="AssetClasses"/>; both are merged (classes first) and de-duplicated.</summary>
+        public IList<string>? AssetTypes { get; set; }
         /// <summary>Functional capabilities (AND).</summary>
         public IList<string>? Capabilities { get; set; }
         /// <summary>Any of "production", "beta", "alpha".</summary>
@@ -321,7 +323,7 @@ namespace Finatic.Server
             if (options.Brokers is { Count: > 0 })
                 query["brokers"] = Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(options.Brokers));
             if (!string.IsNullOrEmpty(options.Kind)) query["type"] = options.Kind!;
-            var classes = Dedupe(options.AssetClasses);
+            var classes = Dedupe((options.AssetClasses ?? Array.Empty<string>()).Concat(options.AssetTypes ?? Array.Empty<string>()).ToList());
             if (classes.Count > 0) query["asset_classes"] = string.Join(",", classes);
             var caps = Dedupe(options.Capabilities);
             if (caps.Count > 0) query["functional_capabilities"] = string.Join(",", caps);
