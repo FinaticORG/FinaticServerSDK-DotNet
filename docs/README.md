@@ -30,7 +30,7 @@ Webhook verification: `FinaticWebhooks.Verify(rawBody, headers, secret | secrets
 
 ## Testing
 
-`dotnet build -c Release Finatic.Server.sln`, `dotnet test` (coverage gate `python3 scripts/coverage_gate.py 70`), `dotnet run --project examples/Smoke`.
+`dotnet build -c Release Finatic.Server.sln`, `dotnet test` (coverage gate `python3 scripts/coverage_gate.py 91`, hand-written `Helpers/*.cs` line coverage, measured 93.5%), `dotnet run --project examples/Smoke`.
 
 ## Release
 
