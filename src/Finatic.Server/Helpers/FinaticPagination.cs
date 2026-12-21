@@ -111,6 +111,12 @@ namespace Finatic.Server
     /// </summary>
     public sealed class FinaticPaginationException : InvalidOperationException
     {
+        /// <summary>The error code shared by every Finatic SDK for a stalled cursor.</summary>
+        public const string StalledCode = "PAGINATION_STALLED";
+
+        /// <summary>Always <see cref="StalledCode"/> (<c>PAGINATION_STALLED</c>).</summary>
+        public string Code => StalledCode;
+
         /// <summary>Create the error.</summary>
         public FinaticPaginationException(string message) : base(message) { }
     }

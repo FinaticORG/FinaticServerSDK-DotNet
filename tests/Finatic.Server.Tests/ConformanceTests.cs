@@ -517,14 +517,14 @@ public class ConformanceTests
             .Select(x => x.ValueKind == JsonValueKind.Null ? null : x.ToString()).ToList(), cursors);
         if (expect.TryGetProperty("error_code", out var code))
         {
-            var api = Assert.IsType<FinaticApiException>(failure);
-            Assert.Equal(code.GetString(), api.Code);
+            if (code.GetString() == FinaticPaginationException.StalledCode)
+                Assert.Equal(code.GetString(), Assert.IsType<FinaticPaginationException>(failure).Code);
+            else
+                Assert.Equal(code.GetString(), Assert.IsType<FinaticApiException>(failure).Code);
         }
-        else if (failure != null)
+        else
         {
-            // The vector says "stop"; this SDK refuses to end silently on a page it cannot trust (a
-            // truncated listing must not look complete), so it throws FinaticPaginationException instead.
-            Assert.IsType<FinaticPaginationException>(failure);
+            Assert.Null(failure);
         }
     }
 }
