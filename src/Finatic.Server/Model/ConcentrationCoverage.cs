@@ -216,10 +216,10 @@ namespace Finatic.Server.Model
                             sufficient = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "minValuedShare":
-                            minValuedShare = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            minValuedShare = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "valuedShare":
-                            valuedShare = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            valuedShare = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

@@ -305,7 +305,7 @@ namespace Finatic.Server.Model
                             instrumentsIncluded = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "minCoverageRatio":
-                            minCoverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            minCoverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "sufficient":
                             sufficient = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -317,7 +317,7 @@ namespace Finatic.Server.Model
                             brokerChecks = new Option<List<BrokerRealizedCheck>?>(JsonSerializer.Deserialize<List<BrokerRealizedCheck>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "coverageRatio":
-                            coverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            coverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "exclusions":
                             exclusions = new Option<List<CoverageExclusion>?>(JsonSerializer.Deserialize<List<CoverageExclusion>>(ref utf8JsonReader, jsonSerializerOptions)!);

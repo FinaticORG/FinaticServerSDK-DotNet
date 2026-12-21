@@ -329,16 +329,16 @@ namespace Finatic.Server.Model
                             drawdown = new Option<DrawdownRecovery?>(JsonSerializer.Deserialize<DrawdownRecovery>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "annualizedReturn":
-                            annualizedReturn = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            annualizedReturn = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "annualizedVolatility":
-                            annualizedVolatility = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            annualizedVolatility = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "currency":
                             currency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "observationsPerYear":
-                            observationsPerYear = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            observationsPerYear = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "reason":
                             string? reasonRawValue = utf8JsonReader.GetString();
@@ -346,10 +346,10 @@ namespace Finatic.Server.Model
                                 reason = new Option<CurrencyRiskAdjusted.ReasonEnum?>(CurrencyRiskAdjusted.ReasonEnumFromStringOrDefault(reasonRawValue));
                             break;
                         case "sharpe":
-                            sharpe = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            sharpe = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "sortino":
-                            sortino = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            sortino = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

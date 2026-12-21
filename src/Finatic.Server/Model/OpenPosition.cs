@@ -454,16 +454,16 @@ namespace Finatic.Server.Model
                             assetClass = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "price":
-                            price = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            price = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "quantity":
-                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "side":
                             side = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "unrealizedPl":
-                            unrealizedPl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            unrealizedPl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "unrealizedPlSource":
                             string? unrealizedPlSourceRawValue = utf8JsonReader.GetString();
@@ -471,7 +471,7 @@ namespace Finatic.Server.Model
                                 unrealizedPlSource = new Option<OpenPosition.UnrealizedPlSourceEnum?>(OpenPosition.UnrealizedPlSourceEnumFromStringOrDefault(unrealizedPlSourceRawValue));
                             break;
                         case "value":
-                            value = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            value = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "valueSource":
                             string? valueSourceRawValue = utf8JsonReader.GetString();

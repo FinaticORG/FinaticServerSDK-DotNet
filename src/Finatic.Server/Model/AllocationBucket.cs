@@ -296,7 +296,7 @@ namespace Finatic.Server.Model
                             positions = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "value":
-                            value = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            value = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "assetClass":
                             assetClass = new Option<string?>(utf8JsonReader.GetString());
@@ -313,7 +313,7 @@ namespace Finatic.Server.Model
                                 valueSource = new Option<AllocationBucket.ValueSourceEnum?>(AllocationBucket.ValueSourceEnumFromStringOrDefault(valueSourceRawValue));
                             break;
                         case "weight":
-                            weight = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            weight = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

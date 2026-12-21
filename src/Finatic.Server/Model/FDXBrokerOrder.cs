@@ -450,7 +450,7 @@ namespace Finatic.Server.Model
                             clientOrderId = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "commission":
-                            commission = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            commission = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "connectionId":
                             connectionId = new Option<string?>(utf8JsonReader.GetString());
