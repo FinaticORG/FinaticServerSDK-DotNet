@@ -20,6 +20,7 @@ public class ConformanceTests
     private static readonly JsonElement Errors = Load("errors.json");
     private static readonly JsonElement Retry = Load("retry.json");
     private static readonly JsonElement Realtime = Load("realtime.json");
+    private static readonly JsonElement Pagination = Load("pagination.json");
 
     public static IEnumerable<object[]> Names(JsonElement root, string array) =>
         root.GetProperty(array).EnumerateArray().Select((c, i) => new object[] { i, c.TryGetProperty("name", out var n) ? n.GetString()! : i.ToString() });
@@ -35,6 +36,7 @@ public class ConformanceTests
     public static IEnumerable<object[]> CloseCodes() => Names(Realtime, "close_codes");
     public static IEnumerable<object[]> Ceilings() => Names(Realtime, "backoff_ceiling_ms");
     public static IEnumerable<object[]> Scenarios() => Names(Realtime, "scenarios");
+    public static IEnumerable<object[]> PaginationCases() => Names(Pagination, "cases");
 
     private static List<string>? Strings(JsonElement o, string name) =>
         o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => x.GetString()!).ToList() : null;
@@ -473,5 +475,56 @@ public class ConformanceTests
             for (var i = 0; i < sent.Count; i++) AssertFrameSubset(secondSent[i], sent[i]);
         }
         _ = name;
+    }
+
+    // ------------------------------------------------------------ pagination
+
+    [Theory]
+    [MemberData(nameof(PaginationCases))]
+    public async Task PaginationWalk(int index, string name)
+    {
+        var c = Pagination.GetProperty("cases")[index];
+        var pages = c.GetProperty("pages");
+        var expect = c.GetProperty("expect");
+        var cursors = new List<string?>();
+        var rows = new List<string>();
+        Exception? failure = null;
+        try
+        {
+            // PaginateAsync detects token vs offset mode itself, so "mode" is not needed.
+            await foreach (var row in FinaticPagination.PaginateAsync<string>((request, _) =>
+            {
+                cursors.Add(request.PageToken ?? (request.Offset > 0 ? request.Offset.ToString() : null)); // a zero offset counts as none
+                Assert.True(cursors.Count <= pages.GetArrayLength(), $"{name}: fetched past the vector's last page");
+                var page = pages[cursors.Count - 1];
+                if (page.TryGetProperty("error", out var error))
+                    throw FinaticApiException.FromEnvelope("list rows", HttpStatusCode.OK,
+                        JsonSerializer.Deserialize<Dictionary<string, object>>(error.GetRawText()), null, "");
+                var meta = page.TryGetProperty("meta", out var m)
+                    ? JsonSerializer.Deserialize<Dictionary<string, object>>(m.GetRawText())
+                    : null;
+                return Task.FromResult(new FinaticPage<string>(Strings(page, "rows") ?? new List<string>(), meta));
+            }))
+                rows.Add(row);
+        }
+        catch (Exception e) when (e is FinaticApiException or FinaticPaginationException)
+        {
+            failure = e;
+        }
+
+        Assert.Equal(Strings(expect, "rows"), rows);
+        Assert.Equal(expect.GetProperty("fetch_cursors").EnumerateArray()
+            .Select(x => x.ValueKind == JsonValueKind.Null ? null : x.ToString()).ToList(), cursors);
+        if (expect.TryGetProperty("error_code", out var code))
+        {
+            if (code.GetString() == FinaticPaginationException.StalledCode)
+                Assert.Equal(code.GetString(), Assert.IsType<FinaticPaginationException>(failure).Code);
+            else
+                Assert.Equal(code.GetString(), Assert.IsType<FinaticApiException>(failure).Code);
+        }
+        else
+        {
+            Assert.Null(failure);
+        }
     }
 }
