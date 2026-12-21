@@ -5,7 +5,7 @@
     <AssemblyName>Finatic.Server</AssemblyName>
     <RootNamespace>Finatic.Server</RootNamespace>
     <PackageId>Finatic.Server</PackageId>
-    <Version>0.4.1</Version>
+    <Version>0.5.0</Version>
     <Authors>Finatic</Authors>
     <Company>Finatic</Company>
     <Product>Finatic Server SDK</Product>

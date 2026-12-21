@@ -1,6 +1,50 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+### Breaking changes
+
+- **realtime:** run the client against the shared protocol simulator; earliestSequence is nullable (SDK-F5 / SDK-CL15) (#47)
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 4c04e6b51d19 (#60)
+- **spec:** regenerate from FinaticAPI 236160a5eae0 (#53)
+- **webhooks:** signature v2 (signed send time), multi-secret verify, drop summary events (#41)
+- **spec:** regenerate from FinaticAPI 18aca0457a39
+- **spec:** regenerate from FinaticAPI 8c5baeb53037
+- **spec:** regenerate from FinaticAPI a48f378d79fa (#37)
+- **spec:** regenerate from FinaticAPI 60f1d6f0f2dc (#35)
+- **spec:** regenerate from FinaticAPI 8924fc98946d (#29)
+- **spec:** regenerate from FinaticAPI 331e51abaa99 (#28)
+
+### Fixes
+
+- decimal-preserving JSON, Polly retry only with an Idempotency-Key, portable dotnet.sh (COV15-04/29, COV20-178) (#51)
+- **realtime:** send ticket as first auth message, not in URL (OUT-20) (#46)
+- realtime listeners outside the lock, ready timeout, handler-failure replay; typed pagination error; strict Retry-After; truncated error bodies; assetType wire values; coverage gate (COV15-11/15/16/17/18/19/20/23/29) (#50)
+
+### Other changes
+
+- Sync main into develop before release (12-21) (#61)
+- add a hand-written branch coverage gate next to the line gate (COV-22) (#59)
+- re-pin shared .github workflows to main d0e7a15 (#58)
+- raise hand-written coverage gate 70 -> 91 (measured 93.5) (#57)
+- structure cleanup (linguist-generated, hand-written table, workflow test out of tests/) (#56)
+- **conformance:** run the shared pagination vectors (SDK-CL8) (#55)
+- architecture overview, how we work, docs checklist (#54)
+- **spec:** regenerate from API develop; drop grouped-sync decoder so verify accepts any validly signed body (COV15-03/07) (#49)
+- **ci:** re-pin sdk-tooling to .github 6ba4153 (realtime conformance, gitleaks test-data allowlist) (#48)
+- check the conformance vector copy in CI (conformance_dir) (#45)
+- **conformance:** shared cross-SDK vectors + fixes (asset_types alias, error category/retryable) (#44)
+- **tooling:** shared sdk-tooling, thin workflows, one release system (#43)
+- the API contract is the one owner of this SDK's surface (#42)
+- **spec:** fail curation if a broker-credential route or model survives
+- **spec:** name analytics and holdings operations (#36)
+- **spec-sync:** regenerate only when the FinaticAPI spec hash changed (#32)
+- spec-sync starts CI, auto-merges and closes superseded regen PRs
+
+### Notes
 
 - **Fix (realtime):** `OnStatusChange` listeners run outside the client's lock (queued and delivered in order), so a slow listener no longer stalls pings, subscribes and reads, and a listener that waits on another thread using the client no longer deadlocks.
 - **Fix (realtime):** a connection whose socket never connects or whose server never sends `ready` reconnects after `RealtimeClientOptions.ReadyTimeout` (default two heartbeats, 60 s) instead of staying `Connecting` forever.
