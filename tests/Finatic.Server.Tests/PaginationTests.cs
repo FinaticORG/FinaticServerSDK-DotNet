@@ -129,7 +129,7 @@ public class PrimitiveUnionTests
         Finatic.Server.Model.FDXBrokerPosition? got = null;
         await foreach (var p in client.IteratePositionsAsync(ClientTests.Account)) got = p;
         Assert.NotNull(got);
-        Assert.Equal(10.5m, got!.Quantity.Decimal);
+        Assert.Equal(10.5m, got!.Quantity);
         Assert.Equal("ticker", got.SecurityIdType.String);
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
         new Finatic.Server.Client.HostConfiguration(services).ConfigureJsonOptions(PrimitiveUnionConverterFactory.Install);

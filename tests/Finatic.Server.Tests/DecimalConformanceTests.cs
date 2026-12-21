@@ -72,8 +72,7 @@ public class DecimalConformanceTests
             case "commission":
                 return JsonSerializer.Deserialize<FDXBrokerOrder>($"{{\"accountId\":\"a\",\"orderId\":\"o\",\"status\":\"filled\",\"commission\":{raw}}}", o)!.Commission;
             case "balance":
-                var c = JsonSerializer.Deserialize<Cashbalance>(raw, o)!;
-                return c.Decimal ?? (c.String != null ? D(c.String) : null);
+                return JsonSerializer.Deserialize<FDXV1Balance>($"{{\"accountId\":\"a\",\"balanceId\":\"b\",\"balanceType\":\"cash\",\"cashBalance\":{raw}}}", o)!.CashBalance;
             default: throw new ArgumentException(field);
         }
     }
