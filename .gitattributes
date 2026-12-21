@@ -1,0 +1,10 @@
+# Marks generated code so GitHub collapses it in PR diffs and excludes it from language stats.
+# Hand-written files are listed in the README section "Hand-written vs generated files".
+src/Finatic.Server/Api/** linguist-generated=true
+src/Finatic.Server/Client/** linguist-generated=true
+src/Finatic.Server/Extensions/** linguist-generated=true
+src/Finatic.Server/Model/** linguist-generated=true
+src/Finatic.Server/Helpers/*.g.cs linguist-generated=true
+spec/finaticapi-v1.json linguist-generated=true
+spec/finaticapi-v1.provenance.json linguist-generated=true
+spec/curated/** linguist-generated=true
