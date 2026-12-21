@@ -241,8 +241,14 @@ public class ConformanceTests
         public Action<int>? OnClose { get; set; }
         public Uri? Url;
         public List<JsonElement> Sent { get; } = new();
+        public List<JsonElement> Auth { get; } = new();
         public Task ConnectAsync(Uri url, CancellationToken ct) { Url = url; return Task.CompletedTask; }
-        public Task SendAsync(string text) { lock (Sent) Sent.Add(JsonDocument.Parse(text).RootElement.Clone()); return Task.CompletedTask; }
+        public Task SendAsync(string text)
+        {
+            var frame = JsonDocument.Parse(text).RootElement.Clone();
+            lock (Sent) { if (frame.GetProperty("type").GetString() == "auth") Auth.Add(frame); else Sent.Add(frame); }
+            return Task.CompletedTask;
+        }
         public void Close(int code) { }
         public void Dispose() { }
         public Task Emit(JsonElement frame) => OnMessage!(frame.GetRawText());
@@ -310,7 +316,8 @@ public class ConformanceTests
         Assert.Equal(k.GetProperty("backoff_max_ms").GetDouble(), RealtimeClient.BackoffMax.TotalMilliseconds);
         var h = new Harness();
         h.Client.Subscribe(null, null, _ => { });
-        Assert.Contains("?" + k.GetProperty("ticket_query_parameter").GetString() + "=", h.Socket(0).Url!.ToString());
+        // The ticket now travels in the first auth message; the vector parameter stays for the deprecated legacy path.
+        Assert.DoesNotContain(k.GetProperty("ticket_query_parameter").GetString() + "=", h.Socket(0).Url!.ToString());
     }
 
     [Theory]

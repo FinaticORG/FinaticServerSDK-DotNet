@@ -301,7 +301,8 @@ namespace Finatic.Server
                 }
                 return;
             }
-            var url = new Uri(ticket.Url + (ticket.Url.Contains('?') ? "&" : "?") + "ticket=" + Uri.EscapeDataString(ticket.Ticket));
+            // The ticket goes in the first message, never in the URL (proxy and access logs).
+            var url = new Uri(ticket.Url);
             IRealtimeSocket socket;
             lock (_gate)
             {
@@ -332,6 +333,7 @@ namespace Finatic.Server
             try
             {
                 await socket.ConnectAsync(url, token).ConfigureAwait(false);
+                await socket.SendAsync(JsonSerializer.Serialize(new Dictionary<string, object?> { ["type"] = "auth", ["ticket"] = ticket.Ticket })).ConfigureAwait(false);
             }
             catch (Exception)
             {

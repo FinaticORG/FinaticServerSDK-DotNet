@@ -11,10 +11,16 @@ public class RealtimeTests
         public Action<int>? OnClose { get; set; }
         public Uri? Url;
         public List<JsonElement> Sent { get; } = new();
+        public List<JsonElement> Auth { get; } = new();
         public int? ClosedWith;
         public bool FailConnect;
         public Task ConnectAsync(Uri url, CancellationToken ct) { Url = url; return FailConnect ? Task.FromException(new IOException("down")) : Task.CompletedTask; }
-        public Task SendAsync(string text) { lock (Sent) Sent.Add(JsonDocument.Parse(text).RootElement.Clone()); return Task.CompletedTask; }
+        public Task SendAsync(string text)
+        {
+            var frame = JsonDocument.Parse(text).RootElement.Clone();
+            lock (Sent) { if (frame.GetProperty("type").GetString() == "auth") Auth.Add(frame); else Sent.Add(frame); }
+            return Task.CompletedTask;
+        }
         public void Close(int code) => ClosedWith = code;
         public void Dispose() { }
         public Task Emit(object frame) => OnMessage!(JsonSerializer.Serialize(frame));
@@ -81,7 +87,9 @@ public class RealtimeTests
         var got = new List<RealtimeMessage>();
         h.Client.Subscribe(new[] { "order.created" }, new[] { "acc1" }, m => got.Add(m));
         var socket = h.Socket();
-        Assert.Equal("wss://rt.test/ws?ticket=tk1", socket.Url!.ToString());
+        Assert.Equal("wss://rt.test/ws", socket.Url!.ToString());
+        Eventually(() => socket.Auth.Count == 1);
+        Assert.Equal("tk1", socket.Auth[0].GetProperty("ticket").GetString());
         await socket.Emit(Ready());
         Assert.Equal(new[] { "subscribe" }, socket.Types());
         var sub = socket.Sent[0];
@@ -190,7 +198,9 @@ public class RealtimeTests
         Assert.Equal(TimeSpan.FromMilliseconds(250), h.Delays.Single(d => d != TimeSpan.FromSeconds(30))); // full jitter: 0.5 * 500ms
         h.Fire();
         var second = h.Socket(1);
-        Assert.Equal("wss://rt.test/ws?ticket=tk2", second.Url!.ToString());
+        Assert.Equal("wss://rt.test/ws", second.Url!.ToString());
+        Eventually(() => second.Auth.Count == 1);
+        Assert.Equal("tk2", second.Auth[0].GetProperty("ticket").GetString());
         await second.Emit(Ready(20));
         Assert.Equal(new[] { "subscribe", "resume" }, second.Types());
         Assert.Equal(9, second.Sent[1].GetProperty("fromSequence").GetInt64());
