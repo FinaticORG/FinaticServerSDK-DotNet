@@ -33,8 +33,8 @@ jobs:
         run: >
           dotnet test -c Release --no-build tests/Finatic.Server.Tests
           --collect:"XPlat Code Coverage" --results-directory TestResults
-      - name: Hand-written coverage gate
-        run: python3 scripts/coverage_gate.py 91 TestResults/*/coverage.cobertura.xml
+      - name: Hand-written line and branch coverage gate
+        run: python3 scripts/coverage_gate.py 91 --branch 80 TestResults/*/coverage.cobertura.xml
       - name: Pack
         run: dotnet pack -c Release --no-build -o artifacts src/Finatic.Server/Finatic.Server.csproj
       - uses: actions/upload-artifact@v7
