@@ -38,7 +38,7 @@ namespace Finatic.Server.Model
         /// <param name="optionType">optionType</param>
         /// <param name="strikePrice">strikePrice</param>
         [JsonConstructor]
-        public FDXPartialOptionInstrumentDetails(int contractMultiplier, DateOnly expirationDate, OptionTypeEnum optionType, Strikeprice strikePrice)
+        public FDXPartialOptionInstrumentDetails(int contractMultiplier, DateOnly expirationDate, OptionTypeEnum optionType, decimal strikePrice)
         {
             ContractMultiplier = contractMultiplier;
             ExpirationDate = expirationDate;
@@ -137,7 +137,7 @@ namespace Finatic.Server.Model
         /// Gets or Sets StrikePrice
         /// </summary>
         [JsonPropertyName("strikePrice")]
-        public Strikeprice StrikePrice { get; set; }
+        public decimal StrikePrice { get; set; }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -203,7 +203,7 @@ namespace Finatic.Server.Model
             Option<int?> contractMultiplier = default;
             Option<DateOnly?> expirationDate = default;
             Option<FDXPartialOptionInstrumentDetails.OptionTypeEnum?> optionType = default;
-            Option<Strikeprice?> strikePrice = default;
+            Option<decimal?> strikePrice = default;
 
             while (utf8JsonReader.Read())
             {
@@ -232,7 +232,7 @@ namespace Finatic.Server.Model
                                 optionType = new Option<FDXPartialOptionInstrumentDetails.OptionTypeEnum?>(FDXPartialOptionInstrumentDetails.OptionTypeEnumFromStringOrDefault(optionTypeRawValue));
                             break;
                         case "strikePrice":
-                            strikePrice = new Option<Strikeprice?>(JsonSerializer.Deserialize<Strikeprice>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            strikePrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;
@@ -264,7 +264,7 @@ namespace Finatic.Server.Model
             if (strikePrice.IsSet && strikePrice.Value == null)
                 throw new ArgumentNullException(nameof(strikePrice), "Property is not nullable for class FDXPartialOptionInstrumentDetails.");
 
-            return new FDXPartialOptionInstrumentDetails(contractMultiplier.Value!.Value!, expirationDate.Value!.Value!, optionType.Value!.Value!, strikePrice.Value!);
+            return new FDXPartialOptionInstrumentDetails(contractMultiplier.Value!.Value!, expirationDate.Value!.Value!, optionType.Value!.Value!, strikePrice.Value!.Value!);
         }
 
         /// <summary>
@@ -291,17 +291,13 @@ namespace Finatic.Server.Model
         /// <exception cref="NotImplementedException"></exception>
         public void WriteProperties(Utf8JsonWriter writer, FDXPartialOptionInstrumentDetails fDXPartialOptionInstrumentDetails, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (fDXPartialOptionInstrumentDetails.StrikePrice == null)
-                throw new ArgumentNullException(nameof(fDXPartialOptionInstrumentDetails.StrikePrice), "Property is required for class FDXPartialOptionInstrumentDetails.");
-
             writer.WriteNumber("contractMultiplier", fDXPartialOptionInstrumentDetails.ContractMultiplier);
 
             writer.WriteString("expirationDate", fDXPartialOptionInstrumentDetails.ExpirationDate.ToString(ExpirationDateFormat));
 
             var optionTypeRawValue = FDXPartialOptionInstrumentDetails.OptionTypeEnumToJsonValue(fDXPartialOptionInstrumentDetails.OptionType);
             writer.WriteString("optionType", optionTypeRawValue);
-            writer.WritePropertyName("strikePrice");
-            JsonSerializer.Serialize(writer, fDXPartialOptionInstrumentDetails.StrikePrice, jsonSerializerOptions);
+            writer.WriteNumber("strikePrice", fDXPartialOptionInstrumentDetails.StrikePrice);
         }
     }
 }

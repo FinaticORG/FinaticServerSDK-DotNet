@@ -53,7 +53,7 @@ namespace Finatic.Server.Model
         /// <param name="totalRealizedPnl">totalRealizedPnl</param>
         /// <param name="unrealizedProfitLoss">unrealizedProfitLoss</param>
         [JsonConstructor]
-        public FDXV1Balance(string accountId, string balanceId, string balanceType, Option<Availablebalance?> availableBalance = default, Option<Availabletowithdraw?> availableToWithdraw = default, Option<DateTime?> balanceDate = default, Option<string?> balanceName = default, Option<Buyingpower?> buyingPower = default, Option<Cashbalance?> cashBalance = default, Option<string?> currencyCode = default, Option<Currentbalance?> currentBalance = default, Option<Initialmargin?> initialMargin = default, Option<DateTime?> lastUpdated = default, Option<Maintenancemargin?> maintenanceMargin = default, Option<Netliquidationvalue?> netLiquidationValue = default, Option<Pendingbalance?> pendingBalance = default, Option<Totalcashvalue?> totalCashValue = default, Option<Totalrealizedpnl?> totalRealizedPnl = default, Option<Unrealizedprofitloss1?> unrealizedProfitLoss = default)
+        public FDXV1Balance(string accountId, string balanceId, string balanceType, Option<decimal?> availableBalance = default, Option<decimal?> availableToWithdraw = default, Option<DateTime?> balanceDate = default, Option<string?> balanceName = default, Option<decimal?> buyingPower = default, Option<decimal?> cashBalance = default, Option<string?> currencyCode = default, Option<decimal?> currentBalance = default, Option<decimal?> initialMargin = default, Option<DateTime?> lastUpdated = default, Option<decimal?> maintenanceMargin = default, Option<decimal?> netLiquidationValue = default, Option<decimal?> pendingBalance = default, Option<decimal?> totalCashValue = default, Option<decimal?> totalRealizedPnl = default, Option<decimal?> unrealizedProfitLoss = default)
         {
             AccountId = accountId;
             BalanceId = balanceId;
@@ -103,26 +103,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Availablebalance?> AvailableBalanceOption { get; private set; }
+        public Option<decimal?> AvailableBalanceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets AvailableBalance
         /// </summary>
         [JsonPropertyName("availableBalance")]
-        public Availablebalance? AvailableBalance { get { return this.AvailableBalanceOption; } set { this.AvailableBalanceOption = new(value); } }
+        public decimal? AvailableBalance { get { return this.AvailableBalanceOption; } set { this.AvailableBalanceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of AvailableToWithdraw
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Availabletowithdraw?> AvailableToWithdrawOption { get; private set; }
+        public Option<decimal?> AvailableToWithdrawOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets AvailableToWithdraw
         /// </summary>
         [JsonPropertyName("availableToWithdraw")]
-        public Availabletowithdraw? AvailableToWithdraw { get { return this.AvailableToWithdrawOption; } set { this.AvailableToWithdrawOption = new(value); } }
+        public decimal? AvailableToWithdraw { get { return this.AvailableToWithdrawOption; } set { this.AvailableToWithdrawOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of BalanceDate
@@ -155,26 +155,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Buyingpower?> BuyingPowerOption { get; private set; }
+        public Option<decimal?> BuyingPowerOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets BuyingPower
         /// </summary>
         [JsonPropertyName("buyingPower")]
-        public Buyingpower? BuyingPower { get { return this.BuyingPowerOption; } set { this.BuyingPowerOption = new(value); } }
+        public decimal? BuyingPower { get { return this.BuyingPowerOption; } set { this.BuyingPowerOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of CashBalance
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Cashbalance?> CashBalanceOption { get; private set; }
+        public Option<decimal?> CashBalanceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets CashBalance
         /// </summary>
         [JsonPropertyName("cashBalance")]
-        public Cashbalance? CashBalance { get { return this.CashBalanceOption; } set { this.CashBalanceOption = new(value); } }
+        public decimal? CashBalance { get { return this.CashBalanceOption; } set { this.CashBalanceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of CurrencyCode
@@ -194,26 +194,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Currentbalance?> CurrentBalanceOption { get; private set; }
+        public Option<decimal?> CurrentBalanceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets CurrentBalance
         /// </summary>
         [JsonPropertyName("currentBalance")]
-        public Currentbalance? CurrentBalance { get { return this.CurrentBalanceOption; } set { this.CurrentBalanceOption = new(value); } }
+        public decimal? CurrentBalance { get { return this.CurrentBalanceOption; } set { this.CurrentBalanceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of InitialMargin
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Initialmargin?> InitialMarginOption { get; private set; }
+        public Option<decimal?> InitialMarginOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets InitialMargin
         /// </summary>
         [JsonPropertyName("initialMargin")]
-        public Initialmargin? InitialMargin { get { return this.InitialMarginOption; } set { this.InitialMarginOption = new(value); } }
+        public decimal? InitialMargin { get { return this.InitialMarginOption; } set { this.InitialMarginOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of LastUpdated
@@ -233,78 +233,78 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Maintenancemargin?> MaintenanceMarginOption { get; private set; }
+        public Option<decimal?> MaintenanceMarginOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets MaintenanceMargin
         /// </summary>
         [JsonPropertyName("maintenanceMargin")]
-        public Maintenancemargin? MaintenanceMargin { get { return this.MaintenanceMarginOption; } set { this.MaintenanceMarginOption = new(value); } }
+        public decimal? MaintenanceMargin { get { return this.MaintenanceMarginOption; } set { this.MaintenanceMarginOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of NetLiquidationValue
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Netliquidationvalue?> NetLiquidationValueOption { get; private set; }
+        public Option<decimal?> NetLiquidationValueOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets NetLiquidationValue
         /// </summary>
         [JsonPropertyName("netLiquidationValue")]
-        public Netliquidationvalue? NetLiquidationValue { get { return this.NetLiquidationValueOption; } set { this.NetLiquidationValueOption = new(value); } }
+        public decimal? NetLiquidationValue { get { return this.NetLiquidationValueOption; } set { this.NetLiquidationValueOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of PendingBalance
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Pendingbalance?> PendingBalanceOption { get; private set; }
+        public Option<decimal?> PendingBalanceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets PendingBalance
         /// </summary>
         [JsonPropertyName("pendingBalance")]
-        public Pendingbalance? PendingBalance { get { return this.PendingBalanceOption; } set { this.PendingBalanceOption = new(value); } }
+        public decimal? PendingBalance { get { return this.PendingBalanceOption; } set { this.PendingBalanceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TotalCashValue
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Totalcashvalue?> TotalCashValueOption { get; private set; }
+        public Option<decimal?> TotalCashValueOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TotalCashValue
         /// </summary>
         [JsonPropertyName("totalCashValue")]
-        public Totalcashvalue? TotalCashValue { get { return this.TotalCashValueOption; } set { this.TotalCashValueOption = new(value); } }
+        public decimal? TotalCashValue { get { return this.TotalCashValueOption; } set { this.TotalCashValueOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TotalRealizedPnl
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Totalrealizedpnl?> TotalRealizedPnlOption { get; private set; }
+        public Option<decimal?> TotalRealizedPnlOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TotalRealizedPnl
         /// </summary>
         [JsonPropertyName("totalRealizedPnl")]
-        public Totalrealizedpnl? TotalRealizedPnl { get { return this.TotalRealizedPnlOption; } set { this.TotalRealizedPnlOption = new(value); } }
+        public decimal? TotalRealizedPnl { get { return this.TotalRealizedPnlOption; } set { this.TotalRealizedPnlOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of UnrealizedProfitLoss
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Unrealizedprofitloss1?> UnrealizedProfitLossOption { get; private set; }
+        public Option<decimal?> UnrealizedProfitLossOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets UnrealizedProfitLoss
         /// </summary>
         [JsonPropertyName("unrealizedProfitLoss")]
-        public Unrealizedprofitloss1? UnrealizedProfitLoss { get { return this.UnrealizedProfitLossOption; } set { this.UnrealizedProfitLossOption = new(value); } }
+        public decimal? UnrealizedProfitLoss { get { return this.UnrealizedProfitLossOption; } set { this.UnrealizedProfitLossOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -390,22 +390,22 @@ namespace Finatic.Server.Model
             Option<string?> accountId = default;
             Option<string?> balanceId = default;
             Option<string?> balanceType = default;
-            Option<Availablebalance?> availableBalance = default;
-            Option<Availabletowithdraw?> availableToWithdraw = default;
+            Option<decimal?> availableBalance = default;
+            Option<decimal?> availableToWithdraw = default;
             Option<DateTime?> balanceDate = default;
             Option<string?> balanceName = default;
-            Option<Buyingpower?> buyingPower = default;
-            Option<Cashbalance?> cashBalance = default;
+            Option<decimal?> buyingPower = default;
+            Option<decimal?> cashBalance = default;
             Option<string?> currencyCode = default;
-            Option<Currentbalance?> currentBalance = default;
-            Option<Initialmargin?> initialMargin = default;
+            Option<decimal?> currentBalance = default;
+            Option<decimal?> initialMargin = default;
             Option<DateTime?> lastUpdated = default;
-            Option<Maintenancemargin?> maintenanceMargin = default;
-            Option<Netliquidationvalue?> netLiquidationValue = default;
-            Option<Pendingbalance?> pendingBalance = default;
-            Option<Totalcashvalue?> totalCashValue = default;
-            Option<Totalrealizedpnl?> totalRealizedPnl = default;
-            Option<Unrealizedprofitloss1?> unrealizedProfitLoss = default;
+            Option<decimal?> maintenanceMargin = default;
+            Option<decimal?> netLiquidationValue = default;
+            Option<decimal?> pendingBalance = default;
+            Option<decimal?> totalCashValue = default;
+            Option<decimal?> totalRealizedPnl = default;
+            Option<decimal?> unrealizedProfitLoss = default;
 
             while (utf8JsonReader.Read())
             {
@@ -432,10 +432,10 @@ namespace Finatic.Server.Model
                             balanceType = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "availableBalance":
-                            availableBalance = new Option<Availablebalance?>(JsonSerializer.Deserialize<Availablebalance>(ref utf8JsonReader, jsonSerializerOptions));
+                            availableBalance = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "availableToWithdraw":
-                            availableToWithdraw = new Option<Availabletowithdraw?>(JsonSerializer.Deserialize<Availabletowithdraw>(ref utf8JsonReader, jsonSerializerOptions));
+                            availableToWithdraw = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "balanceDate":
                             balanceDate = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
@@ -444,40 +444,40 @@ namespace Finatic.Server.Model
                             balanceName = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "buyingPower":
-                            buyingPower = new Option<Buyingpower?>(JsonSerializer.Deserialize<Buyingpower>(ref utf8JsonReader, jsonSerializerOptions));
+                            buyingPower = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "cashBalance":
-                            cashBalance = new Option<Cashbalance?>(JsonSerializer.Deserialize<Cashbalance>(ref utf8JsonReader, jsonSerializerOptions));
+                            cashBalance = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "currencyCode":
                             currencyCode = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "currentBalance":
-                            currentBalance = new Option<Currentbalance?>(JsonSerializer.Deserialize<Currentbalance>(ref utf8JsonReader, jsonSerializerOptions));
+                            currentBalance = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "initialMargin":
-                            initialMargin = new Option<Initialmargin?>(JsonSerializer.Deserialize<Initialmargin>(ref utf8JsonReader, jsonSerializerOptions));
+                            initialMargin = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "lastUpdated":
                             lastUpdated = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "maintenanceMargin":
-                            maintenanceMargin = new Option<Maintenancemargin?>(JsonSerializer.Deserialize<Maintenancemargin>(ref utf8JsonReader, jsonSerializerOptions));
+                            maintenanceMargin = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "netLiquidationValue":
-                            netLiquidationValue = new Option<Netliquidationvalue?>(JsonSerializer.Deserialize<Netliquidationvalue>(ref utf8JsonReader, jsonSerializerOptions));
+                            netLiquidationValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "pendingBalance":
-                            pendingBalance = new Option<Pendingbalance?>(JsonSerializer.Deserialize<Pendingbalance>(ref utf8JsonReader, jsonSerializerOptions));
+                            pendingBalance = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "totalCashValue":
-                            totalCashValue = new Option<Totalcashvalue?>(JsonSerializer.Deserialize<Totalcashvalue>(ref utf8JsonReader, jsonSerializerOptions));
+                            totalCashValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "totalRealizedPnl":
-                            totalRealizedPnl = new Option<Totalrealizedpnl?>(JsonSerializer.Deserialize<Totalrealizedpnl>(ref utf8JsonReader, jsonSerializerOptions));
+                            totalRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "unrealizedProfitLoss":
-                            unrealizedProfitLoss = new Option<Unrealizedprofitloss1?>(JsonSerializer.Deserialize<Unrealizedprofitloss1>(ref utf8JsonReader, jsonSerializerOptions));
+                            unrealizedProfitLoss = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;
@@ -547,20 +547,16 @@ namespace Finatic.Server.Model
 
             if (fDXV1Balance.AvailableBalanceOption.IsSet)
                 if (fDXV1Balance.AvailableBalanceOption.Value != null)
-                {
-                    writer.WritePropertyName("availableBalance");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.AvailableBalance, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("availableBalance", fDXV1Balance.AvailableBalanceOption.Value!.Value);
                 else
                     writer.WriteNull("availableBalance");
+
             if (fDXV1Balance.AvailableToWithdrawOption.IsSet)
                 if (fDXV1Balance.AvailableToWithdrawOption.Value != null)
-                {
-                    writer.WritePropertyName("availableToWithdraw");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.AvailableToWithdraw, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("availableToWithdraw", fDXV1Balance.AvailableToWithdrawOption.Value!.Value);
                 else
                     writer.WriteNull("availableToWithdraw");
+
             if (fDXV1Balance.BalanceDateOption.IsSet)
                 if (fDXV1Balance.BalanceDateOption.Value != null)
                     writer.WriteString("balanceDate", fDXV1Balance.BalanceDateOption.Value!.Value.ToString(BalanceDateFormat));
@@ -575,20 +571,16 @@ namespace Finatic.Server.Model
 
             if (fDXV1Balance.BuyingPowerOption.IsSet)
                 if (fDXV1Balance.BuyingPowerOption.Value != null)
-                {
-                    writer.WritePropertyName("buyingPower");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.BuyingPower, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("buyingPower", fDXV1Balance.BuyingPowerOption.Value!.Value);
                 else
                     writer.WriteNull("buyingPower");
+
             if (fDXV1Balance.CashBalanceOption.IsSet)
                 if (fDXV1Balance.CashBalanceOption.Value != null)
-                {
-                    writer.WritePropertyName("cashBalance");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.CashBalance, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("cashBalance", fDXV1Balance.CashBalanceOption.Value!.Value);
                 else
                     writer.WriteNull("cashBalance");
+
             if (fDXV1Balance.CurrencyCodeOption.IsSet)
                 if (fDXV1Balance.CurrencyCodeOption.Value != null)
                     writer.WriteString("currencyCode", fDXV1Balance.CurrencyCode);
@@ -597,20 +589,16 @@ namespace Finatic.Server.Model
 
             if (fDXV1Balance.CurrentBalanceOption.IsSet)
                 if (fDXV1Balance.CurrentBalanceOption.Value != null)
-                {
-                    writer.WritePropertyName("currentBalance");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.CurrentBalance, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("currentBalance", fDXV1Balance.CurrentBalanceOption.Value!.Value);
                 else
                     writer.WriteNull("currentBalance");
+
             if (fDXV1Balance.InitialMarginOption.IsSet)
                 if (fDXV1Balance.InitialMarginOption.Value != null)
-                {
-                    writer.WritePropertyName("initialMargin");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.InitialMargin, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("initialMargin", fDXV1Balance.InitialMarginOption.Value!.Value);
                 else
                     writer.WriteNull("initialMargin");
+
             if (fDXV1Balance.LastUpdatedOption.IsSet)
                 if (fDXV1Balance.LastUpdatedOption.Value != null)
                     writer.WriteString("lastUpdated", fDXV1Balance.LastUpdatedOption.Value!.Value.ToString(LastUpdatedFormat));
@@ -619,50 +607,37 @@ namespace Finatic.Server.Model
 
             if (fDXV1Balance.MaintenanceMarginOption.IsSet)
                 if (fDXV1Balance.MaintenanceMarginOption.Value != null)
-                {
-                    writer.WritePropertyName("maintenanceMargin");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.MaintenanceMargin, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("maintenanceMargin", fDXV1Balance.MaintenanceMarginOption.Value!.Value);
                 else
                     writer.WriteNull("maintenanceMargin");
+
             if (fDXV1Balance.NetLiquidationValueOption.IsSet)
                 if (fDXV1Balance.NetLiquidationValueOption.Value != null)
-                {
-                    writer.WritePropertyName("netLiquidationValue");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.NetLiquidationValue, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("netLiquidationValue", fDXV1Balance.NetLiquidationValueOption.Value!.Value);
                 else
                     writer.WriteNull("netLiquidationValue");
+
             if (fDXV1Balance.PendingBalanceOption.IsSet)
                 if (fDXV1Balance.PendingBalanceOption.Value != null)
-                {
-                    writer.WritePropertyName("pendingBalance");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.PendingBalance, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("pendingBalance", fDXV1Balance.PendingBalanceOption.Value!.Value);
                 else
                     writer.WriteNull("pendingBalance");
+
             if (fDXV1Balance.TotalCashValueOption.IsSet)
                 if (fDXV1Balance.TotalCashValueOption.Value != null)
-                {
-                    writer.WritePropertyName("totalCashValue");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.TotalCashValue, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("totalCashValue", fDXV1Balance.TotalCashValueOption.Value!.Value);
                 else
                     writer.WriteNull("totalCashValue");
+
             if (fDXV1Balance.TotalRealizedPnlOption.IsSet)
                 if (fDXV1Balance.TotalRealizedPnlOption.Value != null)
-                {
-                    writer.WritePropertyName("totalRealizedPnl");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.TotalRealizedPnl, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("totalRealizedPnl", fDXV1Balance.TotalRealizedPnlOption.Value!.Value);
                 else
                     writer.WriteNull("totalRealizedPnl");
+
             if (fDXV1Balance.UnrealizedProfitLossOption.IsSet)
                 if (fDXV1Balance.UnrealizedProfitLossOption.Value != null)
-                {
-                    writer.WritePropertyName("unrealizedProfitLoss");
-                    JsonSerializer.Serialize(writer, fDXV1Balance.UnrealizedProfitLoss, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("unrealizedProfitLoss", fDXV1Balance.UnrealizedProfitLossOption.Value!.Value);
                 else
                     writer.WriteNull("unrealizedProfitLoss");
         }

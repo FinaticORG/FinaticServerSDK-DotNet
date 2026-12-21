@@ -40,7 +40,7 @@ namespace Finatic.Server.Model
         /// <param name="underlyingFinaticInstrumentId">underlyingFinaticInstrumentId</param>
         /// <param name="underlyingSymbol">underlyingSymbol</param>
         [JsonConstructor]
-        public FDXOptionInstrumentDetails(int contractMultiplier, DateOnly expirationDate, OptionTypeEnum optionType, Strikeprice strikePrice, string underlyingFinaticInstrumentId, string underlyingSymbol)
+        public FDXOptionInstrumentDetails(int contractMultiplier, DateOnly expirationDate, OptionTypeEnum optionType, decimal strikePrice, string underlyingFinaticInstrumentId, string underlyingSymbol)
         {
             ContractMultiplier = contractMultiplier;
             ExpirationDate = expirationDate;
@@ -141,7 +141,7 @@ namespace Finatic.Server.Model
         /// Gets or Sets StrikePrice
         /// </summary>
         [JsonPropertyName("strikePrice")]
-        public Strikeprice StrikePrice { get; set; }
+        public decimal StrikePrice { get; set; }
 
         /// <summary>
         /// Gets or Sets UnderlyingFinaticInstrumentId
@@ -221,7 +221,7 @@ namespace Finatic.Server.Model
             Option<int?> contractMultiplier = default;
             Option<DateOnly?> expirationDate = default;
             Option<FDXOptionInstrumentDetails.OptionTypeEnum?> optionType = default;
-            Option<Strikeprice?> strikePrice = default;
+            Option<decimal?> strikePrice = default;
             Option<string?> underlyingFinaticInstrumentId = default;
             Option<string?> underlyingSymbol = default;
 
@@ -252,7 +252,7 @@ namespace Finatic.Server.Model
                                 optionType = new Option<FDXOptionInstrumentDetails.OptionTypeEnum?>(FDXOptionInstrumentDetails.OptionTypeEnumFromStringOrDefault(optionTypeRawValue));
                             break;
                         case "strikePrice":
-                            strikePrice = new Option<Strikeprice?>(JsonSerializer.Deserialize<Strikeprice>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            strikePrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "underlyingFinaticInstrumentId":
                             underlyingFinaticInstrumentId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -302,7 +302,7 @@ namespace Finatic.Server.Model
             if (underlyingSymbol.IsSet && underlyingSymbol.Value == null)
                 throw new ArgumentNullException(nameof(underlyingSymbol), "Property is not nullable for class FDXOptionInstrumentDetails.");
 
-            return new FDXOptionInstrumentDetails(contractMultiplier.Value!.Value!, expirationDate.Value!.Value!, optionType.Value!.Value!, strikePrice.Value!, underlyingFinaticInstrumentId.Value!, underlyingSymbol.Value!);
+            return new FDXOptionInstrumentDetails(contractMultiplier.Value!.Value!, expirationDate.Value!.Value!, optionType.Value!.Value!, strikePrice.Value!.Value!, underlyingFinaticInstrumentId.Value!, underlyingSymbol.Value!);
         }
 
         /// <summary>
@@ -329,9 +329,6 @@ namespace Finatic.Server.Model
         /// <exception cref="NotImplementedException"></exception>
         public void WriteProperties(Utf8JsonWriter writer, FDXOptionInstrumentDetails fDXOptionInstrumentDetails, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (fDXOptionInstrumentDetails.StrikePrice == null)
-                throw new ArgumentNullException(nameof(fDXOptionInstrumentDetails.StrikePrice), "Property is required for class FDXOptionInstrumentDetails.");
-
             if (fDXOptionInstrumentDetails.UnderlyingFinaticInstrumentId == null)
                 throw new ArgumentNullException(nameof(fDXOptionInstrumentDetails.UnderlyingFinaticInstrumentId), "Property is required for class FDXOptionInstrumentDetails.");
 
@@ -344,8 +341,8 @@ namespace Finatic.Server.Model
 
             var optionTypeRawValue = FDXOptionInstrumentDetails.OptionTypeEnumToJsonValue(fDXOptionInstrumentDetails.OptionType);
             writer.WriteString("optionType", optionTypeRawValue);
-            writer.WritePropertyName("strikePrice");
-            JsonSerializer.Serialize(writer, fDXOptionInstrumentDetails.StrikePrice, jsonSerializerOptions);
+            writer.WriteNumber("strikePrice", fDXOptionInstrumentDetails.StrikePrice);
+
             writer.WriteString("underlyingFinaticInstrumentId", fDXOptionInstrumentDetails.UnderlyingFinaticInstrumentId);
 
             writer.WriteString("underlyingSymbol", fDXOptionInstrumentDetails.UnderlyingSymbol);
