@@ -46,7 +46,7 @@ namespace Finatic.Server.Model
         /// <param name="transactionAmount">transactionAmount</param>
         /// <param name="transactionId">transactionId</param>
         [JsonConstructor]
-        public FDXV1Transaction(string accountId, string id, string status, DateTime transactionDate, string transactionType, string unitCode, Option<string?> currency = default, Option<string?> description = default, Option<string?> memo = default, Option<DateTime?> postedDate = default, Option<Transactionamount?> transactionAmount = default, Option<string?> transactionId = default)
+        public FDXV1Transaction(string accountId, string id, string status, DateTime transactionDate, string transactionType, string unitCode, Option<string?> currency = default, Option<string?> description = default, Option<string?> memo = default, Option<DateTime?> postedDate = default, Option<decimal?> transactionAmount = default, Option<string?> transactionId = default)
         {
             AccountId = accountId;
             Id = id;
@@ -161,13 +161,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Transactionamount?> TransactionAmountOption { get; private set; }
+        public Option<decimal?> TransactionAmountOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TransactionAmount
         /// </summary>
         [JsonPropertyName("transactionAmount")]
-        public Transactionamount? TransactionAmount { get { return this.TransactionAmountOption; } set { this.TransactionAmountOption = new(value); } }
+        public decimal? TransactionAmount { get { return this.TransactionAmountOption; } set { this.TransactionAmountOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TransactionId
@@ -266,7 +266,7 @@ namespace Finatic.Server.Model
             Option<string?> description = default;
             Option<string?> memo = default;
             Option<DateTime?> postedDate = default;
-            Option<Transactionamount?> transactionAmount = default;
+            Option<decimal?> transactionAmount = default;
             Option<string?> transactionId = default;
 
             while (utf8JsonReader.Read())
@@ -315,7 +315,7 @@ namespace Finatic.Server.Model
                             postedDate = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "transactionAmount":
-                            transactionAmount = new Option<Transactionamount?>(JsonSerializer.Deserialize<Transactionamount>(ref utf8JsonReader, jsonSerializerOptions));
+                            transactionAmount = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "transactionId":
                             transactionId = new Option<string?>(utf8JsonReader.GetString());
@@ -442,12 +442,10 @@ namespace Finatic.Server.Model
 
             if (fDXV1Transaction.TransactionAmountOption.IsSet)
                 if (fDXV1Transaction.TransactionAmountOption.Value != null)
-                {
-                    writer.WritePropertyName("transactionAmount");
-                    JsonSerializer.Serialize(writer, fDXV1Transaction.TransactionAmount, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("transactionAmount", fDXV1Transaction.TransactionAmountOption.Value!.Value);
                 else
                     writer.WriteNull("transactionAmount");
+
             if (fDXV1Transaction.TransactionIdOption.IsSet)
                 if (fDXV1Transaction.TransactionIdOption.Value != null)
                     writer.WriteString("transactionId", fDXV1Transaction.TransactionId);

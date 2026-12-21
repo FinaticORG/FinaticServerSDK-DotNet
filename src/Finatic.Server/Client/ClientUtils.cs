@@ -214,6 +214,8 @@ namespace Finatic.Server.Client
                 return FDXOrderTypeValueConverter.ToJsonValue(fDXOrderType);
             if (obj is FDXPartialOptionInstrumentDetails.OptionTypeEnum fDXPartialOptionInstrumentDetailsOptionTypeEnum)
                 return FDXPartialOptionInstrumentDetails.OptionTypeEnumToJsonValue(fDXPartialOptionInstrumentDetailsOptionTypeEnum);
+            if (obj is FDXPositionActionResult.ActionEnum fDXPositionActionResultActionEnum)
+                return FDXPositionActionResult.ActionEnumToJsonValue(fDXPositionActionResultActionEnum);
             if (obj is FDXPositionSide fDXPositionSide)
                 return FDXPositionSideValueConverter.ToJsonValue(fDXPositionSide);
             if (obj is FDXPositionStatus fDXPositionStatus)

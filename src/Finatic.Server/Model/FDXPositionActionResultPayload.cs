@@ -26,47 +26,50 @@ using Finatic.Server.Client;
 namespace Finatic.Server.Model
 {
     /// <summary>
-    /// Netliquidationvalue
+    /// FDXPositionActionResultPayload
     /// </summary>
-    public partial class Netliquidationvalue : IValidatableObject
+    public partial class FDXPositionActionResultPayload : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="Netliquidationvalue" /> class.
+        /// Initializes a new instance of the <see cref="FDXPositionActionResultPayload" /> class.
         /// </summary>
-        /// <param name="string"></param>
-        /// <param name="decimal"></param>
-        internal Netliquidationvalue(Option<string?> @string, Option<decimal?> @decimal)
+        /// <param name="data">data</param>
+        /// <param name="meta">meta</param>
+        [JsonConstructor]
+        public FDXPositionActionResultPayload(Option<FDXPositionActionResult?> data = default, Option<Dictionary<string, Object>?> meta = default)
         {
-            StringOption = @string;
-            DecimalOption = @decimal;
+            DataOption = data;
+            MetaOption = meta;
             OnCreated();
         }
 
         partial void OnCreated();
 
         /// <summary>
-        /// Used to track the state of String
+        /// Used to track the state of Data
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<string?> StringOption { get; private set; }
+        public Option<FDXPositionActionResult?> DataOption { get; private set; }
 
         /// <summary>
-        /// Gets or Sets String
+        /// Gets or Sets Data
         /// </summary>
-        public string? String { get { return this.StringOption; } set { this.StringOption = new(value); } }
+        [JsonPropertyName("data")]
+        public FDXPositionActionResult? Data { get { return this.DataOption; } set { this.DataOption = new(value); } }
 
         /// <summary>
-        /// Used to track the state of Decimal
+        /// Used to track the state of Meta
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<decimal?> DecimalOption { get; private set; }
+        public Option<Dictionary<string, Object>?> MetaOption { get; private set; }
 
         /// <summary>
-        /// Gets or Sets Decimal
+        /// Gets or Sets Meta
         /// </summary>
-        public decimal? Decimal { get { return this.DecimalOption; } set { this.DecimalOption = new(value); } }
+        [JsonPropertyName("meta")]
+        public Dictionary<string, Object>? Meta { get { return this.MetaOption; } set { this.MetaOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -81,7 +84,9 @@ namespace Finatic.Server.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class Netliquidationvalue {\n");
+            sb.Append("class FDXPositionActionResultPayload {\n");
+            sb.Append("  Data: ").Append(Data).Append("\n");
+            sb.Append("  Meta: ").Append(Meta).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -99,19 +104,19 @@ namespace Finatic.Server.Model
     }
 
     /// <summary>
-    /// A Json converter for type <see cref="Netliquidationvalue" />
+    /// A Json converter for type <see cref="FDXPositionActionResultPayload" />
     /// </summary>
-    public class NetliquidationvalueJsonConverter : JsonConverter<Netliquidationvalue>
+    public class FDXPositionActionResultPayloadJsonConverter : JsonConverter<FDXPositionActionResultPayload>
     {
         /// <summary>
-        /// Deserializes json to <see cref="Netliquidationvalue" />
+        /// Deserializes json to <see cref="FDXPositionActionResultPayload" />
         /// </summary>
         /// <param name="utf8JsonReader"></param>
         /// <param name="typeToConvert"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <returns></returns>
         /// <exception cref="JsonException"></exception>
-        public override Netliquidationvalue Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
+        public override FDXPositionActionResultPayload Read(ref Utf8JsonReader utf8JsonReader, Type typeToConvert, JsonSerializerOptions jsonSerializerOptions)
         {
             int currentDepth = utf8JsonReader.CurrentDepth;
 
@@ -120,27 +125,8 @@ namespace Finatic.Server.Model
 
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
-            string? varString = default;
-            decimal? varDecimal = default;
-
-            Utf8JsonReader utf8JsonReaderAnyOf = utf8JsonReader;
-            while (utf8JsonReaderAnyOf.Read())
-            {
-                if (startingTokenType == JsonTokenType.StartObject && utf8JsonReaderAnyOf.TokenType == JsonTokenType.EndObject && currentDepth == utf8JsonReaderAnyOf.CurrentDepth)
-                    break;
-
-                if (startingTokenType == JsonTokenType.StartArray && utf8JsonReaderAnyOf.TokenType == JsonTokenType.EndArray && currentDepth == utf8JsonReaderAnyOf.CurrentDepth)
-                    break;
-
-                if (utf8JsonReaderAnyOf.TokenType == JsonTokenType.PropertyName && currentDepth == utf8JsonReaderAnyOf.CurrentDepth - 1)
-                {
-                    Utf8JsonReader utf8JsonReaderString = utf8JsonReader;
-                    ClientUtils.TryDeserialize<string?>(ref utf8JsonReaderString, jsonSerializerOptions, out varString);
-
-                    Utf8JsonReader utf8JsonReaderDecimal = utf8JsonReader;
-                    ClientUtils.TryDeserialize<decimal?>(ref utf8JsonReaderDecimal, jsonSerializerOptions, out varDecimal);
-                }
-            }
+            Option<FDXPositionActionResult?> data = default;
+            Option<Dictionary<string, Object>?> meta = default;
 
             while (utf8JsonReader.Read())
             {
@@ -157,53 +143,61 @@ namespace Finatic.Server.Model
 
                     switch (localVarJsonPropertyName)
                     {
+                        case "data":
+                            data = new Option<FDXPositionActionResult?>(JsonSerializer.Deserialize<FDXPositionActionResult>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "meta":
+                            meta = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         default:
                             break;
                     }
                 }
             }
 
-            Option<string?> varStringParsedValue = varString == null
-                ? default
-                : new Option<string?>(varString);
-            Option<decimal?> varDecimalParsedValue = varDecimal == null
-                ? default
-                : new Option<decimal?>(varDecimal);
-
-            return new Netliquidationvalue(varStringParsedValue, varDecimalParsedValue);
+            return new FDXPositionActionResultPayload(data, meta);
         }
 
         /// <summary>
-        /// Serializes a <see cref="Netliquidationvalue" />
+        /// Serializes a <see cref="FDXPositionActionResultPayload" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="netliquidationvalue"></param>
+        /// <param name="fDXPositionActionResultPayload"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public override void Write(Utf8JsonWriter writer, Netliquidationvalue netliquidationvalue, JsonSerializerOptions jsonSerializerOptions)
+        public override void Write(Utf8JsonWriter writer, FDXPositionActionResultPayload fDXPositionActionResultPayload, JsonSerializerOptions jsonSerializerOptions)
         {
             writer.WriteStartObject();
 
-            if (netliquidationvalue.StringOption.IsSet && netliquidationvalue.StringOption.Value != null)
-                writer.WriteString("Unrealizedprofitlosspercent", netliquidationvalue.StringOption.Value);
-
-            if (netliquidationvalue.DecimalOption.IsSet && netliquidationvalue.DecimalOption.Value != null)
-                writer.WriteNumber("Unrealizedprofitlosspercent", netliquidationvalue.DecimalOption.Value.Value);
-
-            WriteProperties(writer, netliquidationvalue, jsonSerializerOptions);
+            WriteProperties(writer, fDXPositionActionResultPayload, jsonSerializerOptions);
             writer.WriteEndObject();
         }
 
         /// <summary>
-        /// Serializes the properties of <see cref="Netliquidationvalue" />
+        /// Serializes the properties of <see cref="FDXPositionActionResultPayload" />
         /// </summary>
         /// <param name="writer"></param>
-        /// <param name="netliquidationvalue"></param>
+        /// <param name="fDXPositionActionResultPayload"></param>
         /// <param name="jsonSerializerOptions"></param>
         /// <exception cref="NotImplementedException"></exception>
-        public void WriteProperties(Utf8JsonWriter writer, Netliquidationvalue netliquidationvalue, JsonSerializerOptions jsonSerializerOptions)
+        public void WriteProperties(Utf8JsonWriter writer, FDXPositionActionResultPayload fDXPositionActionResultPayload, JsonSerializerOptions jsonSerializerOptions)
         {
-
+            if (fDXPositionActionResultPayload.DataOption.IsSet)
+                if (fDXPositionActionResultPayload.DataOption.Value != null)
+                {
+                    writer.WritePropertyName("data");
+                    JsonSerializer.Serialize(writer, fDXPositionActionResultPayload.Data, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("data");
+            if (fDXPositionActionResultPayload.MetaOption.IsSet)
+                if (fDXPositionActionResultPayload.MetaOption.Value != null)
+                {
+                    writer.WritePropertyName("meta");
+                    JsonSerializer.Serialize(writer, fDXPositionActionResultPayload.Meta, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("meta");
         }
     }
 }
