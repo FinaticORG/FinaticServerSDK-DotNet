@@ -36,7 +36,7 @@ namespace Finatic.Server.Model
         /// <param name="accountId">accountId</param>
         /// <param name="assetClass">assetClass</param>
         /// <param name="fills">Stored fills of the instrument.</param>
-        /// <param name="reason">quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.</param>
+        /// <param name="reason">quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.</param>
         /// <param name="symbol">symbol</param>
         /// <param name="brokerCostBasis">brokerCostBasis</param>
         /// <param name="currency">currency</param>
@@ -68,9 +68,9 @@ namespace Finatic.Server.Model
         partial void OnCreated();
 
         /// <summary>
-        /// quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
+        /// quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
         /// </summary>
-        /// <value>quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.</value>
+        /// <value>quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.</value>
         public enum ReasonEnum
         {
             /// <summary>
@@ -91,7 +91,17 @@ namespace Finatic.Server.Model
             /// <summary>
             /// Enum PositionWithoutFills for value: position_without_fills
             /// </summary>
-            PositionWithoutFills = 4
+            PositionWithoutFills = 4,
+
+            /// <summary>
+            /// Enum ContractSizeUnknown for value: contract_size_unknown
+            /// </summary>
+            ContractSizeUnknown = 5,
+
+            /// <summary>
+            /// Enum ExpiredNoSettlement for value: expired_no_settlement
+            /// </summary>
+            ExpiredNoSettlement = 6
         }
 
         /// <summary>
@@ -114,6 +124,12 @@ namespace Finatic.Server.Model
             if (value.Equals("position_without_fills"))
                 return ReasonEnum.PositionWithoutFills;
 
+            if (value.Equals("contract_size_unknown"))
+                return ReasonEnum.ContractSizeUnknown;
+
+            if (value.Equals("expired_no_settlement"))
+                return ReasonEnum.ExpiredNoSettlement;
+
             throw new NotImplementedException($"Could not convert value to type ReasonEnum: '{value}'");
         }
 
@@ -135,6 +151,12 @@ namespace Finatic.Server.Model
 
             if (value.Equals("position_without_fills"))
                 return ReasonEnum.PositionWithoutFills;
+
+            if (value.Equals("contract_size_unknown"))
+                return ReasonEnum.ContractSizeUnknown;
+
+            if (value.Equals("expired_no_settlement"))
+                return ReasonEnum.ExpiredNoSettlement;
 
             return null;
         }
@@ -159,13 +181,19 @@ namespace Finatic.Server.Model
             if (value == ReasonEnum.PositionWithoutFills)
                 return "position_without_fills";
 
+            if (value == ReasonEnum.ContractSizeUnknown)
+                return "contract_size_unknown";
+
+            if (value == ReasonEnum.ExpiredNoSettlement)
+                return "expired_no_settlement";
+
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
 
         /// <summary>
-        /// quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
+        /// quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.
         /// </summary>
-        /// <value>quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.</value>
+        /// <value>quantity_mismatch: the quantity our fills leave open differs from the broker&#39;s position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&amp;L is computed and this is NOT a mismatch with the broker&#39;s positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&amp;L is not in any total and this is NOT a mismatch with the broker&#39;s positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker&#39;s cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.</value>
         [JsonPropertyName("reason")]
         public ReasonEnum Reason { get; set; }
 
@@ -364,28 +392,28 @@ namespace Finatic.Server.Model
                             symbol = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "brokerCostBasis":
-                            brokerCostBasis = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            brokerCostBasis = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "currency":
                             currency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "fillsCostBasis":
-                            fillsCostBasis = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            fillsCostBasis = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "fillsQuantity":
-                            fillsQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            fillsQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "firstFillDate":
                             firstFillDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "heldQuantity":
-                            heldQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            heldQuantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "lastFillDate":
                             lastFillDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "partialRealizedPnl":
-                            partialRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            partialRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

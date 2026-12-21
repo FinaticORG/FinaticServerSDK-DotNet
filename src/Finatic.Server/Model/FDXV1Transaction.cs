@@ -36,7 +36,6 @@ namespace Finatic.Server.Model
         /// <param name="accountId">accountId</param>
         /// <param name="id">Finatic transaction id.</param>
         /// <param name="status">POSTED, PENDING, CANCELLED, REVERSED or FAILED.</param>
-        /// <param name="transactionAmount">transactionAmount</param>
         /// <param name="transactionDate">transactionDate</param>
         /// <param name="transactionType">For example DEPOSIT, WITHDRAWAL, FEE, DIVIDEND, INTEREST, TRADE.</param>
         /// <param name="unitCode">unitCode</param>
@@ -44,14 +43,14 @@ namespace Finatic.Server.Model
         /// <param name="description">description</param>
         /// <param name="memo">memo</param>
         /// <param name="postedDate">postedDate</param>
+        /// <param name="transactionAmount">transactionAmount</param>
         /// <param name="transactionId">transactionId</param>
         [JsonConstructor]
-        public FDXV1Transaction(string accountId, string id, string status, Transactionamount transactionAmount, DateTime transactionDate, string transactionType, string unitCode, Option<string?> currency = default, Option<string?> description = default, Option<string?> memo = default, Option<DateTime?> postedDate = default, Option<string?> transactionId = default)
+        public FDXV1Transaction(string accountId, string id, string status, DateTime transactionDate, string transactionType, string unitCode, Option<string?> currency = default, Option<string?> description = default, Option<string?> memo = default, Option<DateTime?> postedDate = default, Option<decimal?> transactionAmount = default, Option<string?> transactionId = default)
         {
             AccountId = accountId;
             Id = id;
             Status = status;
-            TransactionAmount = transactionAmount;
             TransactionDate = transactionDate;
             TransactionType = transactionType;
             UnitCode = unitCode;
@@ -59,6 +58,7 @@ namespace Finatic.Server.Model
             DescriptionOption = description;
             MemoOption = memo;
             PostedDateOption = postedDate;
+            TransactionAmountOption = transactionAmount;
             TransactionIdOption = transactionId;
             OnCreated();
         }
@@ -84,12 +84,6 @@ namespace Finatic.Server.Model
         /// <value>POSTED, PENDING, CANCELLED, REVERSED or FAILED.</value>
         [JsonPropertyName("status")]
         public string Status { get; set; }
-
-        /// <summary>
-        /// Gets or Sets TransactionAmount
-        /// </summary>
-        [JsonPropertyName("transactionAmount")]
-        public Transactionamount TransactionAmount { get; set; }
 
         /// <summary>
         /// Gets or Sets TransactionDate
@@ -163,6 +157,19 @@ namespace Finatic.Server.Model
         public DateTime? PostedDate { get { return this.PostedDateOption; } set { this.PostedDateOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of TransactionAmount
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<decimal?> TransactionAmountOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets TransactionAmount
+        /// </summary>
+        [JsonPropertyName("transactionAmount")]
+        public decimal? TransactionAmount { get { return this.TransactionAmountOption; } set { this.TransactionAmountOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of TransactionId
         /// </summary>
         [JsonIgnore]
@@ -192,7 +199,6 @@ namespace Finatic.Server.Model
             sb.Append("  AccountId: ").Append(AccountId).Append("\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");
-            sb.Append("  TransactionAmount: ").Append(TransactionAmount).Append("\n");
             sb.Append("  TransactionDate: ").Append(TransactionDate).Append("\n");
             sb.Append("  TransactionType: ").Append(TransactionType).Append("\n");
             sb.Append("  UnitCode: ").Append(UnitCode).Append("\n");
@@ -200,6 +206,7 @@ namespace Finatic.Server.Model
             sb.Append("  Description: ").Append(Description).Append("\n");
             sb.Append("  Memo: ").Append(Memo).Append("\n");
             sb.Append("  PostedDate: ").Append(PostedDate).Append("\n");
+            sb.Append("  TransactionAmount: ").Append(TransactionAmount).Append("\n");
             sb.Append("  TransactionId: ").Append(TransactionId).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
@@ -252,7 +259,6 @@ namespace Finatic.Server.Model
             Option<string?> accountId = default;
             Option<string?> id = default;
             Option<string?> status = default;
-            Option<Transactionamount?> transactionAmount = default;
             Option<DateTime?> transactionDate = default;
             Option<string?> transactionType = default;
             Option<string?> unitCode = default;
@@ -260,6 +266,7 @@ namespace Finatic.Server.Model
             Option<string?> description = default;
             Option<string?> memo = default;
             Option<DateTime?> postedDate = default;
+            Option<decimal?> transactionAmount = default;
             Option<string?> transactionId = default;
 
             while (utf8JsonReader.Read())
@@ -286,9 +293,6 @@ namespace Finatic.Server.Model
                         case "status":
                             status = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
-                        case "transactionAmount":
-                            transactionAmount = new Option<Transactionamount?>(JsonSerializer.Deserialize<Transactionamount>(ref utf8JsonReader, jsonSerializerOptions)!);
-                            break;
                         case "transactionDate":
                             transactionDate = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -310,6 +314,9 @@ namespace Finatic.Server.Model
                         case "postedDate":
                             postedDate = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
+                        case "transactionAmount":
+                            transactionAmount = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
+                            break;
                         case "transactionId":
                             transactionId = new Option<string?>(utf8JsonReader.GetString());
                             break;
@@ -327,9 +334,6 @@ namespace Finatic.Server.Model
 
             if (!status.IsSet)
                 throw new ArgumentException("Property is required for class FDXV1Transaction.", nameof(status));
-
-            if (!transactionAmount.IsSet)
-                throw new ArgumentException("Property is required for class FDXV1Transaction.", nameof(transactionAmount));
 
             if (!transactionDate.IsSet)
                 throw new ArgumentException("Property is required for class FDXV1Transaction.", nameof(transactionDate));
@@ -349,9 +353,6 @@ namespace Finatic.Server.Model
             if (status.IsSet && status.Value == null)
                 throw new ArgumentNullException(nameof(status), "Property is not nullable for class FDXV1Transaction.");
 
-            if (transactionAmount.IsSet && transactionAmount.Value == null)
-                throw new ArgumentNullException(nameof(transactionAmount), "Property is not nullable for class FDXV1Transaction.");
-
             if (transactionDate.IsSet && transactionDate.Value == null)
                 throw new ArgumentNullException(nameof(transactionDate), "Property is not nullable for class FDXV1Transaction.");
 
@@ -361,7 +362,7 @@ namespace Finatic.Server.Model
             if (unitCode.IsSet && unitCode.Value == null)
                 throw new ArgumentNullException(nameof(unitCode), "Property is not nullable for class FDXV1Transaction.");
 
-            return new FDXV1Transaction(accountId.Value!, id.Value!, status.Value!, transactionAmount.Value!, transactionDate.Value!.Value!, transactionType.Value!, unitCode.Value!, currency, description, memo, postedDate, transactionId);
+            return new FDXV1Transaction(accountId.Value!, id.Value!, status.Value!, transactionDate.Value!.Value!, transactionType.Value!, unitCode.Value!, currency, description, memo, postedDate, transactionAmount, transactionId);
         }
 
         /// <summary>
@@ -397,9 +398,6 @@ namespace Finatic.Server.Model
             if (fDXV1Transaction.Status == null)
                 throw new ArgumentNullException(nameof(fDXV1Transaction.Status), "Property is required for class FDXV1Transaction.");
 
-            if (fDXV1Transaction.TransactionAmount == null)
-                throw new ArgumentNullException(nameof(fDXV1Transaction.TransactionAmount), "Property is required for class FDXV1Transaction.");
-
             if (fDXV1Transaction.TransactionType == null)
                 throw new ArgumentNullException(nameof(fDXV1Transaction.TransactionType), "Property is required for class FDXV1Transaction.");
 
@@ -412,8 +410,6 @@ namespace Finatic.Server.Model
 
             writer.WriteString("status", fDXV1Transaction.Status);
 
-            writer.WritePropertyName("transactionAmount");
-            JsonSerializer.Serialize(writer, fDXV1Transaction.TransactionAmount, jsonSerializerOptions);
             writer.WriteString("transactionDate", fDXV1Transaction.TransactionDate.ToString(TransactionDateFormat));
 
             writer.WriteString("transactionType", fDXV1Transaction.TransactionType);
@@ -443,6 +439,12 @@ namespace Finatic.Server.Model
                     writer.WriteString("postedDate", fDXV1Transaction.PostedDateOption.Value!.Value.ToString(PostedDateFormat));
                 else
                     writer.WriteNull("postedDate");
+
+            if (fDXV1Transaction.TransactionAmountOption.IsSet)
+                if (fDXV1Transaction.TransactionAmountOption.Value != null)
+                    writer.WriteNumber("transactionAmount", fDXV1Transaction.TransactionAmountOption.Value!.Value);
+                else
+                    writer.WriteNull("transactionAmount");
 
             if (fDXV1Transaction.TransactionIdOption.IsSet)
                 if (fDXV1Transaction.TransactionIdOption.Value != null)

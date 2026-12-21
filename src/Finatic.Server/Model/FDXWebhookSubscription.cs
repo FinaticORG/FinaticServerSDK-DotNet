@@ -39,10 +39,14 @@ namespace Finatic.Server.Model
         /// <param name="description">description</param>
         /// <param name="varEnvironment">varEnvironment (default to VarEnvironmentEnum.Live)</param>
         /// <param name="eventTypes">eventTypes</param>
+        /// <param name="pausedAt">pausedAt</param>
+        /// <param name="pausedReason">pausedReason</param>
+        /// <param name="secret">secret</param>
+        /// <param name="secretRotatedAt">secretRotatedAt</param>
         /// <param name="status">status (default to StatusEnum.Active)</param>
         /// <param name="updatedAt">updatedAt</param>
         [JsonConstructor]
-        public FDXWebhookSubscription(string id, string url, Option<DateTime?> createdAt = default, Option<string?> description = default, Option<VarEnvironmentEnum?> varEnvironment = default, Option<List<string>?> eventTypes = default, Option<StatusEnum?> status = default, Option<DateTime?> updatedAt = default)
+        public FDXWebhookSubscription(string id, string url, Option<DateTime?> createdAt = default, Option<string?> description = default, Option<VarEnvironmentEnum?> varEnvironment = default, Option<List<string>?> eventTypes = default, Option<DateTime?> pausedAt = default, Option<string?> pausedReason = default, Option<string?> secret = default, Option<DateTime?> secretRotatedAt = default, Option<StatusEnum?> status = default, Option<DateTime?> updatedAt = default)
         {
             Id = id;
             Url = url;
@@ -50,6 +54,10 @@ namespace Finatic.Server.Model
             DescriptionOption = description;
             VarEnvironmentOption = varEnvironment;
             EventTypesOption = eventTypes;
+            PausedAtOption = pausedAt;
+            PausedReasonOption = pausedReason;
+            SecretOption = secret;
+            SecretRotatedAtOption = secretRotatedAt;
             StatusOption = status;
             UpdatedAtOption = updatedAt;
             OnCreated();
@@ -281,6 +289,58 @@ namespace Finatic.Server.Model
         public List<string>? EventTypes { get { return this.EventTypesOption; } set { this.EventTypesOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of PausedAt
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<DateTime?> PausedAtOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets PausedAt
+        /// </summary>
+        [JsonPropertyName("pausedAt")]
+        public DateTime? PausedAt { get { return this.PausedAtOption; } set { this.PausedAtOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of PausedReason
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> PausedReasonOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets PausedReason
+        /// </summary>
+        [JsonPropertyName("pausedReason")]
+        public string? PausedReason { get { return this.PausedReasonOption; } set { this.PausedReasonOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of Secret
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> SecretOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Secret
+        /// </summary>
+        [JsonPropertyName("secret")]
+        public string? Secret { get { return this.SecretOption; } set { this.SecretOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of SecretRotatedAt
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<DateTime?> SecretRotatedAtOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets SecretRotatedAt
+        /// </summary>
+        [JsonPropertyName("secretRotatedAt")]
+        public DateTime? SecretRotatedAt { get { return this.SecretRotatedAtOption; } set { this.SecretRotatedAtOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of UpdatedAt
         /// </summary>
         [JsonIgnore]
@@ -313,6 +373,10 @@ namespace Finatic.Server.Model
             sb.Append("  Description: ").Append(Description).Append("\n");
             sb.Append("  VarEnvironment: ").Append(VarEnvironment).Append("\n");
             sb.Append("  EventTypes: ").Append(EventTypes).Append("\n");
+            sb.Append("  PausedAt: ").Append(PausedAt).Append("\n");
+            sb.Append("  PausedReason: ").Append(PausedReason).Append("\n");
+            sb.Append("  Secret: ").Append(Secret).Append("\n");
+            sb.Append("  SecretRotatedAt: ").Append(SecretRotatedAt).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");
             sb.Append("  UpdatedAt: ").Append(UpdatedAt).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -342,6 +406,16 @@ namespace Finatic.Server.Model
         public static string CreatedAtFormat { get; set; } = "yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fffffffK";
 
         /// <summary>
+        /// The format to use to serialize PausedAt
+        /// </summary>
+        public static string PausedAtFormat { get; set; } = "yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fffffffK";
+
+        /// <summary>
+        /// The format to use to serialize SecretRotatedAt
+        /// </summary>
+        public static string SecretRotatedAtFormat { get; set; } = "yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fffffffK";
+
+        /// <summary>
         /// The format to use to serialize UpdatedAt
         /// </summary>
         public static string UpdatedAtFormat { get; set; } = "yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fffffffK";
@@ -369,6 +443,10 @@ namespace Finatic.Server.Model
             Option<string?> description = default;
             Option<FDXWebhookSubscription.VarEnvironmentEnum?> varEnvironment = default;
             Option<List<string>?> eventTypes = default;
+            Option<DateTime?> pausedAt = default;
+            Option<string?> pausedReason = default;
+            Option<string?> secret = default;
+            Option<DateTime?> secretRotatedAt = default;
             Option<FDXWebhookSubscription.StatusEnum?> status = default;
             Option<DateTime?> updatedAt = default;
 
@@ -407,6 +485,18 @@ namespace Finatic.Server.Model
                         case "eventTypes":
                             eventTypes = new Option<List<string>?>(JsonSerializer.Deserialize<List<string>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
+                        case "pausedAt":
+                            pausedAt = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "pausedReason":
+                            pausedReason = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "secret":
+                            secret = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "secretRotatedAt":
+                            secretRotatedAt = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         case "status":
                             string? statusRawValue = utf8JsonReader.GetString();
                             if (statusRawValue != null)
@@ -442,7 +532,7 @@ namespace Finatic.Server.Model
             if (status.IsSet && status.Value == null)
                 throw new ArgumentNullException(nameof(status), "Property is not nullable for class FDXWebhookSubscription.");
 
-            return new FDXWebhookSubscription(id.Value!, url.Value!, createdAt, description, varEnvironment, eventTypes, status, updatedAt);
+            return new FDXWebhookSubscription(id.Value!, url.Value!, createdAt, description, varEnvironment, eventTypes, pausedAt, pausedReason, secret, secretRotatedAt, status, updatedAt);
         }
 
         /// <summary>
@@ -501,6 +591,30 @@ namespace Finatic.Server.Model
                 writer.WritePropertyName("eventTypes");
                 JsonSerializer.Serialize(writer, fDXWebhookSubscription.EventTypes, jsonSerializerOptions);
             }
+            if (fDXWebhookSubscription.PausedAtOption.IsSet)
+                if (fDXWebhookSubscription.PausedAtOption.Value != null)
+                    writer.WriteString("pausedAt", fDXWebhookSubscription.PausedAtOption.Value!.Value.ToString(PausedAtFormat));
+                else
+                    writer.WriteNull("pausedAt");
+
+            if (fDXWebhookSubscription.PausedReasonOption.IsSet)
+                if (fDXWebhookSubscription.PausedReasonOption.Value != null)
+                    writer.WriteString("pausedReason", fDXWebhookSubscription.PausedReason);
+                else
+                    writer.WriteNull("pausedReason");
+
+            if (fDXWebhookSubscription.SecretOption.IsSet)
+                if (fDXWebhookSubscription.SecretOption.Value != null)
+                    writer.WriteString("secret", fDXWebhookSubscription.Secret);
+                else
+                    writer.WriteNull("secret");
+
+            if (fDXWebhookSubscription.SecretRotatedAtOption.IsSet)
+                if (fDXWebhookSubscription.SecretRotatedAtOption.Value != null)
+                    writer.WriteString("secretRotatedAt", fDXWebhookSubscription.SecretRotatedAtOption.Value!.Value.ToString(SecretRotatedAtFormat));
+                else
+                    writer.WriteNull("secretRotatedAt");
+
             var statusRawValue = FDXWebhookSubscription.StatusEnumToJsonValue(fDXWebhookSubscription.StatusOption.Value!.Value);
             writer.WriteString("status", statusRawValue);
             if (fDXWebhookSubscription.UpdatedAtOption.IsSet)

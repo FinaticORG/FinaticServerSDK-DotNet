@@ -36,15 +36,19 @@ namespace Finatic.Server.Model
         /// <param name="dateRange">First and last fill of the included instruments.</param>
         /// <param name="fillsExcluded">fillsExcluded</param>
         /// <param name="fillsIncluded">fillsIncluded</param>
-        /// <param name="fillsNotComputed">Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.</param>
+        /// <param name="fillsNotComputed">Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).</param>
         /// <param name="instrumentsExcluded">instrumentsExcluded</param>
         /// <param name="instrumentsIncluded">instrumentsIncluded</param>
         /// <param name="minCoverageRatio">Ratio below which the headline figure is not shown.</param>
-        /// <param name="sufficient">True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).</param>
+        /// <param name="sufficient">True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).</param>
         /// <param name="unreconciledInstruments">Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker&#39;s. Reported here, never netted into totals.</param>
+        /// <param name="brokerChecks">Our P&amp;L for the day and week the broker reports its own realized P&amp;L for (Tradovate, NinjaTrader), next to the broker&#39;s figure. A status of differs means fills are likely missing and makes sufficient false.</param>
         /// <param name="coverageRatio">coverageRatio</param>
+        /// <param name="exclusions">Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.</param>
+        /// <param name="fillsExpiredUnsettled">Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded. (default to 0)</param>
+        /// <param name="fillsWithoutFee">Fills in the totals whose commission we do not hold. Their P&amp;L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false). (default to 0)</param>
         [JsonConstructor]
-        public RealizedPnlCoverage(CoverageDateRange dateRange, int fillsExcluded, int fillsIncluded, int fillsNotComputed, int instrumentsExcluded, int instrumentsIncluded, decimal minCoverageRatio, bool sufficient, List<UnreconciledInstrument> unreconciledInstruments, decimal? coverageRatio = default)
+        public RealizedPnlCoverage(CoverageDateRange dateRange, int fillsExcluded, int fillsIncluded, int fillsNotComputed, int instrumentsExcluded, int instrumentsIncluded, decimal minCoverageRatio, bool sufficient, List<UnreconciledInstrument> unreconciledInstruments, Option<List<BrokerRealizedCheck>?> brokerChecks = default, decimal? coverageRatio = default, Option<List<CoverageExclusion>?> exclusions = default, Option<int?> fillsExpiredUnsettled = default, Option<int?> fillsWithoutFee = default)
         {
             DateRange = dateRange;
             FillsExcluded = fillsExcluded;
@@ -55,7 +59,11 @@ namespace Finatic.Server.Model
             MinCoverageRatio = minCoverageRatio;
             Sufficient = sufficient;
             UnreconciledInstruments = unreconciledInstruments;
+            BrokerChecksOption = brokerChecks;
             CoverageRatio = coverageRatio;
+            ExclusionsOption = exclusions;
+            FillsExpiredUnsettledOption = fillsExpiredUnsettled;
+            FillsWithoutFeeOption = fillsWithoutFee;
             OnCreated();
         }
 
@@ -81,9 +89,9 @@ namespace Finatic.Server.Model
         public int FillsIncluded { get; set; }
 
         /// <summary>
-        /// Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.
+        /// Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).
         /// </summary>
-        /// <value>Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.</value>
+        /// <value>Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).</value>
         [JsonPropertyName("fillsNotComputed")]
         public int FillsNotComputed { get; set; }
 
@@ -107,9 +115,9 @@ namespace Finatic.Server.Model
         public decimal MinCoverageRatio { get; set; }
 
         /// <summary>
-        /// True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).
+        /// True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).
         /// </summary>
-        /// <value>True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).</value>
+        /// <value>True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&amp;L or win rate as a headline (the fills and the breakdown stay available).</value>
         [JsonPropertyName("sufficient")]
         public bool Sufficient { get; set; }
 
@@ -121,10 +129,66 @@ namespace Finatic.Server.Model
         public List<UnreconciledInstrument> UnreconciledInstruments { get; set; }
 
         /// <summary>
+        /// Used to track the state of BrokerChecks
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<BrokerRealizedCheck>?> BrokerChecksOption { get; private set; }
+
+        /// <summary>
+        /// Our P&amp;L for the day and week the broker reports its own realized P&amp;L for (Tradovate, NinjaTrader), next to the broker&#39;s figure. A status of differs means fills are likely missing and makes sufficient false.
+        /// </summary>
+        /// <value>Our P&amp;L for the day and week the broker reports its own realized P&amp;L for (Tradovate, NinjaTrader), next to the broker&#39;s figure. A status of differs means fills are likely missing and makes sufficient false.</value>
+        [JsonPropertyName("brokerChecks")]
+        public List<BrokerRealizedCheck>? BrokerChecks { get { return this.BrokerChecksOption; } set { this.BrokerChecksOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets CoverageRatio
         /// </summary>
         [JsonPropertyName("coverageRatio")]
         public decimal? CoverageRatio { get; set; }
+
+        /// <summary>
+        /// Used to track the state of Exclusions
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<CoverageExclusion>?> ExclusionsOption { get; private set; }
+
+        /// <summary>
+        /// Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.
+        /// </summary>
+        /// <value>Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.</value>
+        [JsonPropertyName("exclusions")]
+        public List<CoverageExclusion>? Exclusions { get { return this.ExclusionsOption; } set { this.ExclusionsOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of FillsExpiredUnsettled
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> FillsExpiredUnsettledOption { get; private set; }
+
+        /// <summary>
+        /// Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.
+        /// </summary>
+        /// <value>Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.</value>
+        [JsonPropertyName("fillsExpiredUnsettled")]
+        public int? FillsExpiredUnsettled { get { return this.FillsExpiredUnsettledOption; } set { this.FillsExpiredUnsettledOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of FillsWithoutFee
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> FillsWithoutFeeOption { get; private set; }
+
+        /// <summary>
+        /// Fills in the totals whose commission we do not hold. Their P&amp;L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).
+        /// </summary>
+        /// <value>Fills in the totals whose commission we do not hold. Their P&amp;L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).</value>
+        [JsonPropertyName("fillsWithoutFee")]
+        public int? FillsWithoutFee { get { return this.FillsWithoutFeeOption; } set { this.FillsWithoutFeeOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -149,7 +213,11 @@ namespace Finatic.Server.Model
             sb.Append("  MinCoverageRatio: ").Append(MinCoverageRatio).Append("\n");
             sb.Append("  Sufficient: ").Append(Sufficient).Append("\n");
             sb.Append("  UnreconciledInstruments: ").Append(UnreconciledInstruments).Append("\n");
+            sb.Append("  BrokerChecks: ").Append(BrokerChecks).Append("\n");
             sb.Append("  CoverageRatio: ").Append(CoverageRatio).Append("\n");
+            sb.Append("  Exclusions: ").Append(Exclusions).Append("\n");
+            sb.Append("  FillsExpiredUnsettled: ").Append(FillsExpiredUnsettled).Append("\n");
+            sb.Append("  FillsWithoutFee: ").Append(FillsWithoutFee).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -197,7 +265,11 @@ namespace Finatic.Server.Model
             Option<decimal?> minCoverageRatio = default;
             Option<bool?> sufficient = default;
             Option<List<UnreconciledInstrument>?> unreconciledInstruments = default;
+            Option<List<BrokerRealizedCheck>?> brokerChecks = default;
             Option<decimal?> coverageRatio = default;
+            Option<List<CoverageExclusion>?> exclusions = default;
+            Option<int?> fillsExpiredUnsettled = default;
+            Option<int?> fillsWithoutFee = default;
 
             while (utf8JsonReader.Read())
             {
@@ -233,7 +305,7 @@ namespace Finatic.Server.Model
                             instrumentsIncluded = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "minCoverageRatio":
-                            minCoverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            minCoverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "sufficient":
                             sufficient = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -241,8 +313,20 @@ namespace Finatic.Server.Model
                         case "unreconciledInstruments":
                             unreconciledInstruments = new Option<List<UnreconciledInstrument>?>(JsonSerializer.Deserialize<List<UnreconciledInstrument>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
+                        case "brokerChecks":
+                            brokerChecks = new Option<List<BrokerRealizedCheck>?>(JsonSerializer.Deserialize<List<BrokerRealizedCheck>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "coverageRatio":
-                            coverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            coverageRatio = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
+                            break;
+                        case "exclusions":
+                            exclusions = new Option<List<CoverageExclusion>?>(JsonSerializer.Deserialize<List<CoverageExclusion>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
+                        case "fillsExpiredUnsettled":
+                            fillsExpiredUnsettled = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "fillsWithoutFee":
+                            fillsWithoutFee = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         default:
                             break;
@@ -307,7 +391,19 @@ namespace Finatic.Server.Model
             if (unreconciledInstruments.IsSet && unreconciledInstruments.Value == null)
                 throw new ArgumentNullException(nameof(unreconciledInstruments), "Property is not nullable for class RealizedPnlCoverage.");
 
-            return new RealizedPnlCoverage(dateRange.Value!, fillsExcluded.Value!.Value!, fillsIncluded.Value!.Value!, fillsNotComputed.Value!.Value!, instrumentsExcluded.Value!.Value!, instrumentsIncluded.Value!.Value!, minCoverageRatio.Value!.Value!, sufficient.Value!.Value!, unreconciledInstruments.Value!, coverageRatio.Value!);
+            if (brokerChecks.IsSet && brokerChecks.Value == null)
+                throw new ArgumentNullException(nameof(brokerChecks), "Property is not nullable for class RealizedPnlCoverage.");
+
+            if (exclusions.IsSet && exclusions.Value == null)
+                throw new ArgumentNullException(nameof(exclusions), "Property is not nullable for class RealizedPnlCoverage.");
+
+            if (fillsExpiredUnsettled.IsSet && fillsExpiredUnsettled.Value == null)
+                throw new ArgumentNullException(nameof(fillsExpiredUnsettled), "Property is not nullable for class RealizedPnlCoverage.");
+
+            if (fillsWithoutFee.IsSet && fillsWithoutFee.Value == null)
+                throw new ArgumentNullException(nameof(fillsWithoutFee), "Property is not nullable for class RealizedPnlCoverage.");
+
+            return new RealizedPnlCoverage(dateRange.Value!, fillsExcluded.Value!.Value!, fillsIncluded.Value!.Value!, fillsNotComputed.Value!.Value!, instrumentsExcluded.Value!.Value!, instrumentsIncluded.Value!.Value!, minCoverageRatio.Value!.Value!, sufficient.Value!.Value!, unreconciledInstruments.Value!, brokerChecks, coverageRatio.Value!, exclusions, fillsExpiredUnsettled, fillsWithoutFee);
         }
 
         /// <summary>
@@ -340,6 +436,12 @@ namespace Finatic.Server.Model
             if (realizedPnlCoverage.UnreconciledInstruments == null)
                 throw new ArgumentNullException(nameof(realizedPnlCoverage.UnreconciledInstruments), "Property is required for class RealizedPnlCoverage.");
 
+            if (realizedPnlCoverage.BrokerChecksOption.IsSet && realizedPnlCoverage.BrokerChecks == null)
+                throw new ArgumentNullException(nameof(realizedPnlCoverage.BrokerChecks), "Property is required for class RealizedPnlCoverage.");
+
+            if (realizedPnlCoverage.ExclusionsOption.IsSet && realizedPnlCoverage.Exclusions == null)
+                throw new ArgumentNullException(nameof(realizedPnlCoverage.Exclusions), "Property is required for class RealizedPnlCoverage.");
+
             writer.WritePropertyName("dateRange");
             JsonSerializer.Serialize(writer, realizedPnlCoverage.DateRange, jsonSerializerOptions);
             writer.WriteNumber("fillsExcluded", realizedPnlCoverage.FillsExcluded);
@@ -358,10 +460,26 @@ namespace Finatic.Server.Model
 
             writer.WritePropertyName("unreconciledInstruments");
             JsonSerializer.Serialize(writer, realizedPnlCoverage.UnreconciledInstruments, jsonSerializerOptions);
+            if (realizedPnlCoverage.BrokerChecksOption.IsSet)
+            {
+                writer.WritePropertyName("brokerChecks");
+                JsonSerializer.Serialize(writer, realizedPnlCoverage.BrokerChecks, jsonSerializerOptions);
+            }
             if (realizedPnlCoverage.CoverageRatio != null)
                 writer.WriteNumber("coverageRatio", realizedPnlCoverage.CoverageRatio.Value);
             else
                 writer.WriteNull("coverageRatio");
+
+            if (realizedPnlCoverage.ExclusionsOption.IsSet)
+            {
+                writer.WritePropertyName("exclusions");
+                JsonSerializer.Serialize(writer, realizedPnlCoverage.Exclusions, jsonSerializerOptions);
+            }
+            if (realizedPnlCoverage.FillsExpiredUnsettledOption.IsSet)
+                writer.WriteNumber("fillsExpiredUnsettled", realizedPnlCoverage.FillsExpiredUnsettledOption.Value!.Value);
+
+            if (realizedPnlCoverage.FillsWithoutFeeOption.IsSet)
+                writer.WriteNumber("fillsWithoutFee", realizedPnlCoverage.FillsWithoutFeeOption.Value!.Value);
         }
     }
 }

@@ -67,6 +67,68 @@ namespace Finatic.Server.Api
         Task<ICancelOrderApiResponse?> CancelOrderOrDefaultAsync(Guid accountId, string orderId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Do Not Exercise Account Position
+        /// </summary>
+        /// <remarks>
+        /// Tell the broker not to auto-exercise an option position.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IDoNotExercisePositionApiResponse"/>&gt;</returns>
+        Task<IDoNotExercisePositionApiResponse> DoNotExercisePositionAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Do Not Exercise Account Position
+        /// </summary>
+        /// <remarks>
+        /// Tell the broker not to auto-exercise an option position.
+        /// </remarks>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IDoNotExercisePositionApiResponse"/>?&gt;</returns>
+        Task<IDoNotExercisePositionApiResponse?> DoNotExercisePositionOrDefaultAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Exercise Account Position
+        /// </summary>
+        /// <remarks>
+        /// Exercise a long option position (needs trading permission).
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExercisePositionApiResponse"/>&gt;</returns>
+        Task<IExercisePositionApiResponse> ExercisePositionAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Exercise Account Position
+        /// </summary>
+        /// <remarks>
+        /// Exercise a long option position (needs trading permission).
+        /// </remarks>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExercisePositionApiResponse"/>?&gt;</returns>
+        Task<IExercisePositionApiResponse?> ExercisePositionOrDefaultAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Get Account
         /// </summary>
         /// <remarks>
@@ -100,10 +162,11 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountAllocationApiResponse"/>&gt;</returns>
-        Task<IGetAccountAllocationApiResponse> GetAccountAllocationAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAccountAllocationApiResponse> GetAccountAllocationAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Allocation
@@ -113,10 +176,69 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountAllocationApiResponse"/>?&gt;</returns>
-        Task<IGetAccountAllocationApiResponse?> GetAccountAllocationOrDefaultAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAccountAllocationApiResponse?> GetAccountAllocationOrDefaultAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Trading Behavior
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountBehaviorAnalyticsApiResponse"/>&gt;</returns>
+        Task<IGetAccountBehaviorAnalyticsApiResponse> GetAccountBehaviorAnalyticsAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Trading Behavior
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountBehaviorAnalyticsApiResponse"/>?&gt;</returns>
+        Task<IGetAccountBehaviorAnalyticsApiResponse?> GetAccountBehaviorAnalyticsOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Concentration
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountConcentrationAnalyticsApiResponse"/>&gt;</returns>
+        Task<IGetAccountConcentrationAnalyticsApiResponse> GetAccountConcentrationAnalyticsAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Concentration
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountConcentrationAnalyticsApiResponse"/>?&gt;</returns>
+        Task<IGetAccountConcentrationAnalyticsApiResponse?> GetAccountConcentrationAnalyticsOrDefaultAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Realized Pnl
@@ -128,10 +250,11 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRealizedPnlApiResponse"/>&gt;</returns>
-        Task<IGetAccountRealizedPnlApiResponse> GetAccountRealizedPnlAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAccountRealizedPnlApiResponse> GetAccountRealizedPnlAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Realized Pnl
@@ -142,43 +265,42 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRealizedPnlApiResponse"/>?&gt;</returns>
-        Task<IGetAccountRealizedPnlApiResponse?> GetAccountRealizedPnlOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAccountRealizedPnlApiResponse?> GetAccountRealizedPnlOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// List Account Resource
+        /// Get Account Risk Adjusted Returns
         /// </summary>
         /// <remarks>
-        /// List account-scoped balances, positions, transactions, or orders.
+        /// 
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>&gt;</returns>
-        Task<IGetAccountResourceApiResponse> GetAccountResourceAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRiskAdjustedAnalyticsApiResponse"/>&gt;</returns>
+        Task<IGetAccountRiskAdjustedAnalyticsApiResponse> GetAccountRiskAdjustedAnalyticsAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// List Account Resource
+        /// Get Account Risk Adjusted Returns
         /// </summary>
         /// <remarks>
-        /// List account-scoped balances, positions, transactions, or orders.
+        /// 
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>?&gt;</returns>
-        Task<IGetAccountResourceApiResponse?> GetAccountResourceOrDefaultAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRiskAdjustedAnalyticsApiResponse"/>?&gt;</returns>
+        Task<IGetAccountRiskAdjustedAnalyticsApiResponse?> GetAccountRiskAdjustedAnalyticsOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Value History
@@ -190,10 +312,11 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountValueHistoryApiResponse"/>&gt;</returns>
-        Task<IGetAccountValueHistoryApiResponse> GetAccountValueHistoryAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAccountValueHistoryApiResponse> GetAccountValueHistoryAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Value History
@@ -204,10 +327,11 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountValueHistoryApiResponse"/>?&gt;</returns>
-        Task<IGetAccountValueHistoryApiResponse?> GetAccountValueHistoryOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAccountValueHistoryApiResponse?> GetAccountValueHistoryOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Allocation
@@ -217,11 +341,12 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>&gt;</returns>
-        Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Allocation
@@ -230,11 +355,70 @@ namespace Finatic.Server.Api
         /// Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
         /// </remarks>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>?&gt;</returns>
-        Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Accounts Trading Behavior
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBehaviorAnalyticsApiResponse"/>&gt;</returns>
+        Task<IGetBehaviorAnalyticsApiResponse> GetBehaviorAnalyticsAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Accounts Trading Behavior
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBehaviorAnalyticsApiResponse"/>?&gt;</returns>
+        Task<IGetBehaviorAnalyticsApiResponse?> GetBehaviorAnalyticsOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Accounts Concentration
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetConcentrationAnalyticsApiResponse"/>&gt;</returns>
+        Task<IGetConcentrationAnalyticsApiResponse> GetConcentrationAnalyticsAsync(Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Accounts Concentration
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetConcentrationAnalyticsApiResponse"/>?&gt;</returns>
+        Task<IGetConcentrationAnalyticsApiResponse?> GetConcentrationAnalyticsOrDefaultAsync(Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Order
@@ -301,11 +485,12 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>&gt;</returns>
-        Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Realized Pnl
@@ -315,11 +500,43 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>?&gt;</returns>
-        Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Accounts Risk Adjusted Returns
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetRiskAdjustedAnalyticsApiResponse"/>&gt;</returns>
+        Task<IGetRiskAdjustedAnalyticsApiResponse> GetRiskAdjustedAnalyticsAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Accounts Risk Adjusted Returns
+        /// </summary>
+        /// <remarks>
+        /// 
+        /// </remarks>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetRiskAdjustedAnalyticsApiResponse"/>?&gt;</returns>
+        Task<IGetRiskAdjustedAnalyticsApiResponse?> GetRiskAdjustedAnalyticsOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Account Risk Status
@@ -350,32 +567,90 @@ namespace Finatic.Server.Api
         /// Get Accounts Value History
         /// </summary>
         /// <remarks>
-        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>&gt;</returns>
-        Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Accounts Value History
         /// </summary>
         /// <remarks>
-        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </remarks>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>?&gt;</returns>
-        Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Holdings As Of
+        /// </summary>
+        /// <remarks>
+        /// What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsApiResponse"/>&gt;</returns>
+        Task<IListAccountHoldingsApiResponse> ListAccountHoldingsAsync(Guid accountId, Option<DateTime?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Holdings As Of
+        /// </summary>
+        /// <remarks>
+        /// What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+        /// </remarks>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsApiResponse"/>?&gt;</returns>
+        Task<IListAccountHoldingsApiResponse?> ListAccountHoldingsOrDefaultAsync(Guid accountId, Option<DateTime?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Holding Changes
+        /// </summary>
+        /// <remarks>
+        /// Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="from">Start of the span (exclusive).</param>
+        /// <param name="to">End of the span (inclusive); defaults to now. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsChangesApiResponse"/>&gt;</returns>
+        Task<IListAccountHoldingsChangesApiResponse> ListAccountHoldingsChangesAsync(Guid accountId, DateTime from, Option<DateTime?> to = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Account Holding Changes
+        /// </summary>
+        /// <remarks>
+        /// Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+        /// </remarks>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="from">Start of the span (exclusive).</param>
+        /// <param name="to">End of the span (inclusive); defaults to now. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsChangesApiResponse"/>?&gt;</returns>
+        Task<IListAccountHoldingsChangesApiResponse?> ListAccountHoldingsChangesOrDefaultAsync(Guid accountId, DateTime from, Option<DateTime?> to = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List Accounts
@@ -409,7 +684,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -424,7 +699,7 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -501,7 +776,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>&gt;</returns>
@@ -516,7 +791,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>?&gt;</returns>
@@ -531,9 +806,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -549,9 +824,9 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -568,7 +843,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -583,7 +858,7 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -599,9 +874,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -616,9 +891,9 @@ namespace Finatic.Server.Api
         /// </remarks>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0) (deprecated)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional) (deprecated)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -690,6 +965,138 @@ namespace Finatic.Server.Api
     /// The <see cref="ICancelOrderApiResponse"/>
     /// </summary>
     public interface ICancelOrderApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXBrokerOrderCommandResultEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IDoNotExercisePositionApiResponse"/>
+    /// </summary>
+    public interface IDoNotExercisePositionApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXPositionActionResultEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IExercisePositionApiResponse"/>
+    /// </summary>
+    public interface IExercisePositionApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.FDXPositionActionResultEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -885,6 +1292,138 @@ namespace Finatic.Server.Api
     }
 
     /// <summary>
+    /// The <see cref="IGetAccountBehaviorAnalyticsApiResponse"/>
+    /// </summary>
+    public interface IGetAccountBehaviorAnalyticsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.TradingBehaviorEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetAccountConcentrationAnalyticsApiResponse"/>
+    /// </summary>
+    public interface IGetAccountConcentrationAnalyticsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.PositionConcentrationEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
     /// The <see cref="IGetAccountRealizedPnlApiResponse"/>
     /// </summary>
     public interface IGetAccountRealizedPnlApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.AccountRealizedPnlEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
@@ -951,9 +1490,9 @@ namespace Finatic.Server.Api
     }
 
     /// <summary>
-    /// The <see cref="IGetAccountResourceApiResponse"/>
+    /// The <see cref="IGetAccountRiskAdjustedAnalyticsApiResponse"/>
     /// </summary>
-    public interface IGetAccountResourceApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.ObjectListEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    public interface IGetAccountRiskAdjustedAnalyticsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.RiskAdjustedReturnsEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -1086,6 +1625,138 @@ namespace Finatic.Server.Api
     /// The <see cref="IGetAllocationApiResponse"/>
     /// </summary>
     public interface IGetAllocationApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.AccountAllocationEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetBehaviorAnalyticsApiResponse"/>
+    /// </summary>
+    public interface IGetBehaviorAnalyticsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.TradingBehaviorEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetConcentrationAnalyticsApiResponse"/>
+    /// </summary>
+    public interface IGetConcentrationAnalyticsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.PositionConcentrationEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -1347,6 +2018,72 @@ namespace Finatic.Server.Api
     }
 
     /// <summary>
+    /// The <see cref="IGetRiskAdjustedAnalyticsApiResponse"/>
+    /// </summary>
+    public interface IGetRiskAdjustedAnalyticsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.RiskAdjustedReturnsEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
     /// The <see cref="IGetRiskStatusApiResponse"/>
     /// </summary>
     public interface IGetRiskStatusApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.AccountRiskStatusResponseEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
@@ -1416,6 +2153,138 @@ namespace Finatic.Server.Api
     /// The <see cref="IGetValueHistoryApiResponse"/>
     /// </summary>
     public interface IGetValueHistoryApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.AccountValueHistoryEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IListAccountHoldingsApiResponse"/>
+    /// </summary>
+    public interface IListAccountHoldingsApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.HoldingsAsOfEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IListAccountHoldingsChangesApiResponse"/>
+    /// </summary>
+    public interface IListAccountHoldingsChangesApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.HoldingChangesEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -2166,6 +3035,46 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnDoNotExercisePosition;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorDoNotExercisePosition;
+
+        internal void ExecuteOnDoNotExercisePosition(AccountsApi.DoNotExercisePositionApiResponse apiResponse)
+        {
+            OnDoNotExercisePosition?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorDoNotExercisePosition(Exception exception)
+        {
+            OnErrorDoNotExercisePosition?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnExercisePosition;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorExercisePosition;
+
+        internal void ExecuteOnExercisePosition(AccountsApi.ExercisePositionApiResponse apiResponse)
+        {
+            OnExercisePosition?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorExercisePosition(Exception exception)
+        {
+            OnErrorExercisePosition?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnGetAccount;
 
         /// <summary>
@@ -2206,6 +3115,46 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetAccountBehaviorAnalytics;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetAccountBehaviorAnalytics;
+
+        internal void ExecuteOnGetAccountBehaviorAnalytics(AccountsApi.GetAccountBehaviorAnalyticsApiResponse apiResponse)
+        {
+            OnGetAccountBehaviorAnalytics?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetAccountBehaviorAnalytics(Exception exception)
+        {
+            OnErrorGetAccountBehaviorAnalytics?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetAccountConcentrationAnalytics;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetAccountConcentrationAnalytics;
+
+        internal void ExecuteOnGetAccountConcentrationAnalytics(AccountsApi.GetAccountConcentrationAnalyticsApiResponse apiResponse)
+        {
+            OnGetAccountConcentrationAnalytics?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetAccountConcentrationAnalytics(Exception exception)
+        {
+            OnErrorGetAccountConcentrationAnalytics?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnGetAccountRealizedPnl;
 
         /// <summary>
@@ -2226,21 +3175,21 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
-        public event EventHandler<ApiResponseEventArgs>? OnGetAccountResource;
+        public event EventHandler<ApiResponseEventArgs>? OnGetAccountRiskAdjustedAnalytics;
 
         /// <summary>
         /// The event raised after an error querying the server
         /// </summary>
-        public event EventHandler<ExceptionEventArgs>? OnErrorGetAccountResource;
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetAccountRiskAdjustedAnalytics;
 
-        internal void ExecuteOnGetAccountResource(AccountsApi.GetAccountResourceApiResponse apiResponse)
+        internal void ExecuteOnGetAccountRiskAdjustedAnalytics(AccountsApi.GetAccountRiskAdjustedAnalyticsApiResponse apiResponse)
         {
-            OnGetAccountResource?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+            OnGetAccountRiskAdjustedAnalytics?.Invoke(this, new ApiResponseEventArgs(apiResponse));
         }
 
-        internal void ExecuteOnErrorGetAccountResource(Exception exception)
+        internal void ExecuteOnErrorGetAccountRiskAdjustedAnalytics(Exception exception)
         {
-            OnErrorGetAccountResource?.Invoke(this, new ExceptionEventArgs(exception));
+            OnErrorGetAccountRiskAdjustedAnalytics?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -2281,6 +3230,46 @@ namespace Finatic.Server.Api
         internal void ExecuteOnErrorGetAllocation(Exception exception)
         {
             OnErrorGetAllocation?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetBehaviorAnalytics;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetBehaviorAnalytics;
+
+        internal void ExecuteOnGetBehaviorAnalytics(AccountsApi.GetBehaviorAnalyticsApiResponse apiResponse)
+        {
+            OnGetBehaviorAnalytics?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetBehaviorAnalytics(Exception exception)
+        {
+            OnErrorGetBehaviorAnalytics?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetConcentrationAnalytics;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetConcentrationAnalytics;
+
+        internal void ExecuteOnGetConcentrationAnalytics(AccountsApi.GetConcentrationAnalyticsApiResponse apiResponse)
+        {
+            OnGetConcentrationAnalytics?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetConcentrationAnalytics(Exception exception)
+        {
+            OnErrorGetConcentrationAnalytics?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -2346,6 +3335,26 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetRiskAdjustedAnalytics;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetRiskAdjustedAnalytics;
+
+        internal void ExecuteOnGetRiskAdjustedAnalytics(AccountsApi.GetRiskAdjustedAnalyticsApiResponse apiResponse)
+        {
+            OnGetRiskAdjustedAnalytics?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetRiskAdjustedAnalytics(Exception exception)
+        {
+            OnErrorGetRiskAdjustedAnalytics?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnGetRiskStatus;
 
         /// <summary>
@@ -2381,6 +3390,46 @@ namespace Finatic.Server.Api
         internal void ExecuteOnErrorGetValueHistory(Exception exception)
         {
             OnErrorGetValueHistory?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnListAccountHoldings;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorListAccountHoldings;
+
+        internal void ExecuteOnListAccountHoldings(AccountsApi.ListAccountHoldingsApiResponse apiResponse)
+        {
+            OnListAccountHoldings?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorListAccountHoldings(Exception exception)
+        {
+            OnErrorListAccountHoldings?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnListAccountHoldingsChanges;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorListAccountHoldingsChanges;
+
+        internal void ExecuteOnListAccountHoldingsChanges(AccountsApi.ListAccountHoldingsChangesApiResponse apiResponse)
+        {
+            OnListAccountHoldingsChanges?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorListAccountHoldingsChanges(Exception exception)
+        {
+            OnErrorListAccountHoldingsChanges?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -2911,6 +3960,1286 @@ namespace Finatic.Server.Api
             /// <param name="result"></param>
             /// <returns></returns>
             public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXBrokerOrderCommandResultEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatDoNotExercisePosition(ref Guid accountId, ref string positionId, ref string idempotencyKey, ref Option<string?> broker, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <returns></returns>
+        private void ValidateDoNotExercisePosition(string positionId, string idempotencyKey)
+        {
+            if (positionId == null)
+                throw new ArgumentNullException(nameof(positionId));
+
+            if (idempotencyKey == null)
+                throw new ArgumentNullException(nameof(idempotencyKey));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterDoNotExercisePositionDefaultImplementation(IDoNotExercisePositionApiResponse apiResponseLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterDoNotExercisePosition(ref suppressDefaultLog, apiResponseLocalVar, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterDoNotExercisePosition(ref bool suppressDefaultLog, IDoNotExercisePositionApiResponse apiResponseLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorDoNotExercisePositionDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorDoNotExercisePosition(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorDoNotExercisePosition(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Do Not Exercise Account Position Tell the broker not to auto-exercise an option position.
+        /// </summary>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IDoNotExercisePositionApiResponse"/>&gt;</returns>
+        public async Task<IDoNotExercisePositionApiResponse?> DoNotExercisePositionOrDefaultAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await DoNotExercisePositionAsync(accountId, positionId, idempotencyKey, broker, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Do Not Exercise Account Position Tell the broker not to auto-exercise an option position.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IDoNotExercisePositionApiResponse"/>&gt;</returns>
+        public async Task<IDoNotExercisePositionApiResponse> DoNotExercisePositionAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateDoNotExercisePosition(positionId, idempotencyKey);
+
+                FormatDoNotExercisePosition(ref accountId, ref positionId, ref idempotencyKey, ref broker, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bposition_id%7D", Uri.EscapeDataString(positionId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (broker.IsSet)
+                        parseQueryStringLocalVar["broker"] = ClientUtils.ParameterToString(broker.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    httpRequestMessageLocalVar.Headers.Add("Idempotency-Key", ClientUtils.ParameterToString(idempotencyKey));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<DoNotExercisePositionApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<DoNotExercisePositionApiResponse>();
+                        DoNotExercisePositionApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterDoNotExercisePositionDefaultImplementation(apiResponseLocalVar, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+
+                        Events.ExecuteOnDoNotExercisePosition(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorDoNotExercisePositionDefaultImplementation(e, "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise", uriBuilderLocalVar.Path, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+                Events.ExecuteOnErrorDoNotExercisePosition(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="DoNotExercisePositionApiResponse"/>
+        /// </summary>
+        public partial class DoNotExercisePositionApiResponse : Finatic.Server.Client.ApiResponse, IDoNotExercisePositionApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<DoNotExercisePositionApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="DoNotExercisePositionApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public DoNotExercisePositionApiResponse(ILogger<DoNotExercisePositionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="DoNotExercisePositionApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public DoNotExercisePositionApiResponse(ILogger<DoNotExercisePositionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXPositionActionResultEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXPositionActionResultEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXPositionActionResultEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatExercisePosition(ref Guid accountId, ref string positionId, ref string idempotencyKey, ref Option<string?> broker, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <returns></returns>
+        private void ValidateExercisePosition(string positionId, string idempotencyKey)
+        {
+            if (positionId == null)
+                throw new ArgumentNullException(nameof(positionId));
+
+            if (idempotencyKey == null)
+                throw new ArgumentNullException(nameof(idempotencyKey));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterExercisePositionDefaultImplementation(IExercisePositionApiResponse apiResponseLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterExercisePosition(ref suppressDefaultLog, apiResponseLocalVar, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterExercisePosition(ref bool suppressDefaultLog, IExercisePositionApiResponse apiResponseLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorExercisePositionDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorExercisePosition(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="positionId"></param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorExercisePosition(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string positionId, string idempotencyKey, Option<string?> broker, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Exercise Account Position Exercise a long option position (needs trading permission).
+        /// </summary>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExercisePositionApiResponse"/>&gt;</returns>
+        public async Task<IExercisePositionApiResponse?> ExercisePositionOrDefaultAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ExercisePositionAsync(accountId, positionId, idempotencyKey, broker, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Exercise Account Position Exercise a long option position (needs trading permission).
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="positionId">Broker position or contract id from GET positions.</param>
+        /// <param name="idempotencyKey"></param>
+        /// <param name="broker">Optional broker id hint; must match account grant if set. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExercisePositionApiResponse"/>&gt;</returns>
+        public async Task<IExercisePositionApiResponse> ExercisePositionAsync(Guid accountId, string positionId, string idempotencyKey, Option<string?> broker = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateExercisePosition(positionId, idempotencyKey);
+
+                FormatExercisePosition(ref accountId, ref positionId, ref idempotencyKey, ref broker, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/{accountId}/positions/{position_id}/exercise"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/positions/{position_id}/exercise");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bposition_id%7D", Uri.EscapeDataString(positionId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (broker.IsSet)
+                        parseQueryStringLocalVar["broker"] = ClientUtils.ParameterToString(broker.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    httpRequestMessageLocalVar.Headers.Add("Idempotency-Key", ClientUtils.ParameterToString(idempotencyKey));
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<ExercisePositionApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ExercisePositionApiResponse>();
+                        ExercisePositionApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/positions/{position_id}/exercise", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterExercisePositionDefaultImplementation(apiResponseLocalVar, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+
+                        Events.ExecuteOnExercisePosition(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorExercisePositionDefaultImplementation(e, "/api/v1/accounts/{accountId}/positions/{position_id}/exercise", uriBuilderLocalVar.Path, accountId, positionId, idempotencyKey, broker, xFinaticEnvironment);
+                Events.ExecuteOnErrorExercisePosition(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ExercisePositionApiResponse"/>
+        /// </summary>
+        public partial class ExercisePositionApiResponse : Finatic.Server.Client.ApiResponse, IExercisePositionApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<ExercisePositionApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ExercisePositionApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ExercisePositionApiResponse(ILogger<ExercisePositionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ExercisePositionApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ExercisePositionApiResponse(ILogger<ExercisePositionApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FDXPositionActionResultEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FDXPositionActionResultEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.FDXPositionActionResultEnvelope? result)
             {
                 result = null;
 
@@ -3873,7 +6202,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetAccountAllocation(ref Guid accountId, ref Option<DateOnly?> asOf, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetAccountAllocation(ref Guid accountId, ref Option<DateOnly?> asOf, ref Option<string?> baseCurrency, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -3881,11 +6210,12 @@ namespace Finatic.Server.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="accountId"></param>
         /// <param name="asOf"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAccountAllocationDefaultImplementation(IGetAccountAllocationApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment)
+        private void AfterGetAccountAllocationDefaultImplementation(IGetAccountAllocationApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetAccountAllocation(ref suppressDefaultLog, apiResponseLocalVar, accountId, asOf, xFinaticEnvironment);
+            AfterGetAccountAllocation(ref suppressDefaultLog, apiResponseLocalVar, accountId, asOf, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -3897,8 +6227,9 @@ namespace Finatic.Server.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="accountId"></param>
         /// <param name="asOf"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAccountAllocation(ref bool suppressDefaultLog, IGetAccountAllocationApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment);
+        partial void AfterGetAccountAllocation(ref bool suppressDefaultLog, IGetAccountAllocationApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -3908,11 +6239,12 @@ namespace Finatic.Server.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="accountId"></param>
         /// <param name="asOf"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAccountAllocationDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetAccountAllocationDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAccountAllocation(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, asOf, xFinaticEnvironment);
+            OnErrorGetAccountAllocation(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, asOf, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -3926,22 +6258,24 @@ namespace Finatic.Server.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="accountId"></param>
         /// <param name="asOf"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAccountAllocation(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetAccountAllocation(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Get Account Allocation One account&#39;s allocation and concentration from its daily snapshots.  Needs the BALANCES and POSITIONS data clusters.
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountAllocationApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountAllocationApiResponse?> GetAccountAllocationOrDefaultAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAccountAllocationApiResponse?> GetAccountAllocationOrDefaultAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetAccountAllocationAsync(accountId, asOf, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetAccountAllocationAsync(accountId, asOf, baseCurrency, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -3955,16 +6289,17 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountAllocationApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountAllocationApiResponse> GetAccountAllocationAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAccountAllocationApiResponse> GetAccountAllocationAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetAccountAllocation(ref accountId, ref asOf, ref xFinaticEnvironment);
+                FormatGetAccountAllocation(ref accountId, ref asOf, ref baseCurrency, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -3980,6 +6315,9 @@ namespace Finatic.Server.Api
 
                     if (asOf.IsSet)
                         parseQueryStringLocalVar["asOf"] = ClientUtils.ParameterToString(asOf.Value);
+
+                    if (baseCurrency.IsSet)
+                        parseQueryStringLocalVar["baseCurrency"] = ClientUtils.ParameterToString(baseCurrency.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -4026,7 +6364,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetAccountAllocationDefaultImplementation(apiResponseLocalVar, accountId, asOf, xFinaticEnvironment);
+                        AfterGetAccountAllocationDefaultImplementation(apiResponseLocalVar, accountId, asOf, baseCurrency, xFinaticEnvironment);
 
                         Events.ExecuteOnGetAccountAllocation(apiResponseLocalVar);
 
@@ -4040,7 +6378,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetAccountAllocationDefaultImplementation(e, "/api/v1/accounts/{accountId}/allocation", uriBuilderLocalVar.Path, accountId, asOf, xFinaticEnvironment);
+                OnErrorGetAccountAllocationDefaultImplementation(e, "/api/v1/accounts/{accountId}/allocation", uriBuilderLocalVar.Path, accountId, asOf, baseCurrency, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetAccountAllocation(e);
                 throw;
             }
@@ -4481,7 +6819,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetAccountRealizedPnl(ref Guid accountId, ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetAccountBehaviorAnalytics(ref Guid accountId, ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -4491,10 +6829,10 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAccountRealizedPnlDefaultImplementation(IGetAccountRealizedPnlApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
+        private void AfterGetAccountBehaviorAnalyticsDefaultImplementation(IGetAccountBehaviorAnalyticsApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetAccountRealizedPnl(ref suppressDefaultLog, apiResponseLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+            AfterGetAccountBehaviorAnalytics(ref suppressDefaultLog, apiResponseLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -4508,7 +6846,7 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAccountRealizedPnl(ref bool suppressDefaultLog, IGetAccountRealizedPnlApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+        partial void AfterGetAccountBehaviorAnalytics(ref bool suppressDefaultLog, IGetAccountBehaviorAnalyticsApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -4520,10 +6858,10 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAccountRealizedPnlDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetAccountBehaviorAnalyticsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAccountRealizedPnl(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+            OnErrorGetAccountBehaviorAnalytics(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -4539,7 +6877,1245 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAccountRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetAccountBehaviorAnalytics(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Account Trading Behavior 
+        /// </summary>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountBehaviorAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetAccountBehaviorAnalyticsApiResponse?> GetAccountBehaviorAnalyticsOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetAccountBehaviorAnalyticsAsync(accountId, startDate, endDate, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Account Trading Behavior 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountBehaviorAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetAccountBehaviorAnalyticsApiResponse> GetAccountBehaviorAnalyticsAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetAccountBehaviorAnalytics(ref accountId, ref startDate, ref endDate, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/{accountId}/analytics/behavior"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/analytics/behavior");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (startDate.IsSet)
+                        parseQueryStringLocalVar["startDate"] = ClientUtils.ParameterToString(startDate.Value);
+
+                    if (endDate.IsSet)
+                        parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetAccountBehaviorAnalyticsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetAccountBehaviorAnalyticsApiResponse>();
+                        GetAccountBehaviorAnalyticsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/analytics/behavior", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetAccountBehaviorAnalyticsDefaultImplementation(apiResponseLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+
+                        Events.ExecuteOnGetAccountBehaviorAnalytics(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetAccountBehaviorAnalyticsDefaultImplementation(e, "/api/v1/accounts/{accountId}/analytics/behavior", uriBuilderLocalVar.Path, accountId, startDate, endDate, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetAccountBehaviorAnalytics(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetAccountBehaviorAnalyticsApiResponse"/>
+        /// </summary>
+        public partial class GetAccountBehaviorAnalyticsApiResponse : Finatic.Server.Client.ApiResponse, IGetAccountBehaviorAnalyticsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetAccountBehaviorAnalyticsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetAccountBehaviorAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetAccountBehaviorAnalyticsApiResponse(ILogger<GetAccountBehaviorAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetAccountBehaviorAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetAccountBehaviorAnalyticsApiResponse(ILogger<GetAccountBehaviorAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.TradingBehaviorEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.TradingBehaviorEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.TradingBehaviorEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetAccountConcentrationAnalytics(ref Guid accountId, ref Option<DateOnly?> asOf, ref Option<int> top, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterGetAccountConcentrationAnalyticsDefaultImplementation(IGetAccountConcentrationAnalyticsApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<int> top, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetAccountConcentrationAnalytics(ref suppressDefaultLog, apiResponseLocalVar, accountId, asOf, top, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterGetAccountConcentrationAnalytics(ref bool suppressDefaultLog, IGetAccountConcentrationAnalyticsApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<int> top, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorGetAccountConcentrationAnalyticsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<int> top, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetAccountConcentrationAnalytics(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, asOf, top, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorGetAccountConcentrationAnalytics(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> asOf, Option<int> top, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Account Concentration 
+        /// </summary>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountConcentrationAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetAccountConcentrationAnalyticsApiResponse?> GetAccountConcentrationAnalyticsOrDefaultAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetAccountConcentrationAnalyticsAsync(accountId, asOf, top, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Account Concentration 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountConcentrationAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetAccountConcentrationAnalyticsApiResponse> GetAccountConcentrationAnalyticsAsync(Guid accountId, Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetAccountConcentrationAnalytics(ref accountId, ref asOf, ref top, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/{accountId}/analytics/concentration"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/analytics/concentration");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (asOf.IsSet)
+                        parseQueryStringLocalVar["asOf"] = ClientUtils.ParameterToString(asOf.Value);
+
+                    if (top.IsSet)
+                        parseQueryStringLocalVar["top"] = ClientUtils.ParameterToString(top.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetAccountConcentrationAnalyticsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetAccountConcentrationAnalyticsApiResponse>();
+                        GetAccountConcentrationAnalyticsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/analytics/concentration", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetAccountConcentrationAnalyticsDefaultImplementation(apiResponseLocalVar, accountId, asOf, top, xFinaticEnvironment);
+
+                        Events.ExecuteOnGetAccountConcentrationAnalytics(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetAccountConcentrationAnalyticsDefaultImplementation(e, "/api/v1/accounts/{accountId}/analytics/concentration", uriBuilderLocalVar.Path, accountId, asOf, top, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetAccountConcentrationAnalytics(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetAccountConcentrationAnalyticsApiResponse"/>
+        /// </summary>
+        public partial class GetAccountConcentrationAnalyticsApiResponse : Finatic.Server.Client.ApiResponse, IGetAccountConcentrationAnalyticsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetAccountConcentrationAnalyticsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetAccountConcentrationAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetAccountConcentrationAnalyticsApiResponse(ILogger<GetAccountConcentrationAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetAccountConcentrationAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetAccountConcentrationAnalyticsApiResponse(ILogger<GetAccountConcentrationAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.PositionConcentrationEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.PositionConcentrationEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.PositionConcentrationEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetAccountRealizedPnl(ref Guid accountId, ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> baseCurrency, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterGetAccountRealizedPnlDefaultImplementation(IGetAccountRealizedPnlApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetAccountRealizedPnl(ref suppressDefaultLog, apiResponseLocalVar, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterGetAccountRealizedPnl(ref bool suppressDefaultLog, IGetAccountRealizedPnlApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorGetAccountRealizedPnlDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetAccountRealizedPnl(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorGetAccountRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Get Account Realized Pnl One account&#39;s ESTIMATED realized P&amp;L and trade statistics (FIFO).  Computed from the fills Finatic holds (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;), with &#x60;&#x60;coverage&#x60;&#x60; and &#x60;&#x60;unreconciledInstruments&#x60;&#x60; as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
@@ -4547,14 +8123,15 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRealizedPnlApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountRealizedPnlApiResponse?> GetAccountRealizedPnlOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAccountRealizedPnlApiResponse?> GetAccountRealizedPnlOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetAccountRealizedPnlAsync(accountId, startDate, endDate, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetAccountRealizedPnlAsync(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -4569,16 +8146,17 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRealizedPnlApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountRealizedPnlApiResponse> GetAccountRealizedPnlAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAccountRealizedPnlApiResponse> GetAccountRealizedPnlAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetAccountRealizedPnl(ref accountId, ref startDate, ref endDate, ref xFinaticEnvironment);
+                FormatGetAccountRealizedPnl(ref accountId, ref startDate, ref endDate, ref baseCurrency, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -4597,6 +8175,9 @@ namespace Finatic.Server.Api
 
                     if (endDate.IsSet)
                         parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
+
+                    if (baseCurrency.IsSet)
+                        parseQueryStringLocalVar["baseCurrency"] = ClientUtils.ParameterToString(baseCurrency.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -4643,7 +8224,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetAccountRealizedPnlDefaultImplementation(apiResponseLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+                        AfterGetAccountRealizedPnlDefaultImplementation(apiResponseLocalVar, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
 
                         Events.ExecuteOnGetAccountRealizedPnl(apiResponseLocalVar);
 
@@ -4657,7 +8238,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetAccountRealizedPnlDefaultImplementation(e, "/api/v1/accounts/{accountId}/realized-pnl", uriBuilderLocalVar.Path, accountId, startDate, endDate, xFinaticEnvironment);
+                OnErrorGetAccountRealizedPnlDefaultImplementation(e, "/api/v1/accounts/{accountId}/realized-pnl", uriBuilderLocalVar.Path, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetAccountRealizedPnl(e);
                 throw;
             }
@@ -5098,33 +8679,21 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetAccountResource(ref Guid accountId, ref string resource, ref Option<int> limit, ref Option<int> offset, ref Option<string?> pageToken, ref Option<string?> xFinaticEnvironment);
-
-        /// <summary>
-        /// Validates the request parameters
-        /// </summary>
-        /// <param name="resource"></param>
-        /// <returns></returns>
-        private void ValidateGetAccountResource(string resource)
-        {
-            if (resource == null)
-                throw new ArgumentNullException(nameof(resource));
-        }
+        partial void FormatGetAccountRiskAdjustedAnalytics(ref Guid accountId, ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<decimal?> riskFreeRate, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAccountResourceDefaultImplementation(IGetAccountResourceApiResponse apiResponseLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment)
+        private void AfterGetAccountRiskAdjustedAnalyticsDefaultImplementation(IGetAccountRiskAdjustedAnalyticsApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetAccountResource(ref suppressDefaultLog, apiResponseLocalVar, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
+            AfterGetAccountRiskAdjustedAnalytics(ref suppressDefaultLog, apiResponseLocalVar, accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -5135,12 +8704,11 @@ namespace Finatic.Server.Api
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAccountResource(ref bool suppressDefaultLog, IGetAccountResourceApiResponse apiResponseLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment);
+        partial void AfterGetAccountRiskAdjustedAnalytics(ref bool suppressDefaultLog, IGetAccountRiskAdjustedAnalyticsApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -5149,15 +8717,14 @@ namespace Finatic.Server.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAccountResourceDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetAccountRiskAdjustedAnalyticsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAccountResource(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
+            OnErrorGetAccountRiskAdjustedAnalytics(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -5170,29 +8737,27 @@ namespace Finatic.Server.Api
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
         /// <param name="accountId"></param>
-        /// <param name="resource"></param>
-        /// <param name="limit"></param>
-        /// <param name="offset"></param>
-        /// <param name="pageToken"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAccountResource(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, string resource, Option<int> limit, Option<int> offset, Option<string?> pageToken, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetAccountRiskAdjustedAnalytics(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> xFinaticEnvironment);
 
         /// <summary>
-        /// List Account Resource List account-scoped balances, positions, transactions, or orders.
+        /// Get Account Risk Adjusted Returns 
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountResourceApiResponse?> GetAccountResourceOrDefaultAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRiskAdjustedAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetAccountRiskAdjustedAnalyticsApiResponse?> GetAccountRiskAdjustedAnalyticsOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetAccountResourceAsync(accountId, resource, limit, offset, pageToken, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetAccountRiskAdjustedAnalyticsAsync(accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -5201,26 +8766,23 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// List Account Resource List account-scoped balances, positions, transactions, or orders.
+        /// Get Account Risk Adjusted Returns 
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
-        /// <param name="resource"></param>
-        /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
-        /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountResourceApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountResourceApiResponse> GetAccountResourceAsync(Guid accountId, string resource, Option<int> limit = default, Option<int> offset = default, Option<string?> pageToken = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountRiskAdjustedAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetAccountRiskAdjustedAnalyticsApiResponse> GetAccountRiskAdjustedAnalyticsAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetAccountResource(resource);
-
-                FormatGetAccountResource(ref accountId, ref resource, ref limit, ref offset, ref pageToken, ref xFinaticEnvironment);
+                FormatGetAccountRiskAdjustedAnalytics(ref accountId, ref startDate, ref endDate, ref riskFreeRate, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -5228,21 +8790,20 @@ namespace Finatic.Server.Api
                     uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
                     uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
                     uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
-                        ? "/api/v1/accounts/{accountId}/{resource}"
-                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/{resource}");
+                        ? "/api/v1/accounts/{accountId}/analytics/risk-adjusted"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/analytics/risk-adjusted");
                     uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
-                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bresource%7D", Uri.EscapeDataString(resource.ToString()));
 
                     System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
 
-                    if (limit.IsSet)
-                        parseQueryStringLocalVar["limit"] = ClientUtils.ParameterToString(limit.Value);
+                    if (startDate.IsSet)
+                        parseQueryStringLocalVar["startDate"] = ClientUtils.ParameterToString(startDate.Value);
 
-                    if (offset.IsSet)
-                        parseQueryStringLocalVar["offset"] = ClientUtils.ParameterToString(offset.Value);
+                    if (endDate.IsSet)
+                        parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
 
-                    if (pageToken.IsSet)
-                        parseQueryStringLocalVar["pageToken"] = ClientUtils.ParameterToString(pageToken.Value);
+                    if (riskFreeRate.IsSet)
+                        parseQueryStringLocalVar["riskFreeRate"] = ClientUtils.ParameterToString(riskFreeRate.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -5277,21 +8838,21 @@ namespace Finatic.Server.Api
 
                     using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
                     {
-                        ILogger<GetAccountResourceApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetAccountResourceApiResponse>();
-                        GetAccountResourceApiResponse apiResponseLocalVar;
+                        ILogger<GetAccountRiskAdjustedAnalyticsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetAccountRiskAdjustedAnalyticsApiResponse>();
+                        GetAccountRiskAdjustedAnalyticsApiResponse apiResponseLocalVar;
 
                         switch ((int)httpResponseMessageLocalVar.StatusCode) {
                             default: {
                                 string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/{resource}", requestedAtLocalVar, _jsonSerializerOptions);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/analytics/risk-adjusted", requestedAtLocalVar, _jsonSerializerOptions);
 
                                 break;
                             }
                         }
 
-                        AfterGetAccountResourceDefaultImplementation(apiResponseLocalVar, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
+                        AfterGetAccountRiskAdjustedAnalyticsDefaultImplementation(apiResponseLocalVar, accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment);
 
-                        Events.ExecuteOnGetAccountResource(apiResponseLocalVar);
+                        Events.ExecuteOnGetAccountRiskAdjustedAnalytics(apiResponseLocalVar);
 
                         if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
                             foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
@@ -5303,24 +8864,24 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetAccountResourceDefaultImplementation(e, "/api/v1/accounts/{accountId}/{resource}", uriBuilderLocalVar.Path, accountId, resource, limit, offset, pageToken, xFinaticEnvironment);
-                Events.ExecuteOnErrorGetAccountResource(e);
+                OnErrorGetAccountRiskAdjustedAnalyticsDefaultImplementation(e, "/api/v1/accounts/{accountId}/analytics/risk-adjusted", uriBuilderLocalVar.Path, accountId, startDate, endDate, riskFreeRate, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetAccountRiskAdjustedAnalytics(e);
                 throw;
             }
         }
 
         /// <summary>
-        /// The <see cref="GetAccountResourceApiResponse"/>
+        /// The <see cref="GetAccountRiskAdjustedAnalyticsApiResponse"/>
         /// </summary>
-        public partial class GetAccountResourceApiResponse : Finatic.Server.Client.ApiResponse, IGetAccountResourceApiResponse
+        public partial class GetAccountRiskAdjustedAnalyticsApiResponse : Finatic.Server.Client.ApiResponse, IGetAccountRiskAdjustedAnalyticsApiResponse
         {
             /// <summary>
             /// The logger
             /// </summary>
-            public ILogger<GetAccountResourceApiResponse> Logger { get; }
+            public ILogger<GetAccountRiskAdjustedAnalyticsApiResponse> Logger { get; }
 
             /// <summary>
-            /// The <see cref="GetAccountResourceApiResponse"/>
+            /// The <see cref="GetAccountRiskAdjustedAnalyticsApiResponse"/>
             /// </summary>
             /// <param name="logger"></param>
             /// <param name="httpRequestMessage"></param>
@@ -5329,14 +8890,14 @@ namespace Finatic.Server.Api
             /// <param name="path"></param>
             /// <param name="requestedAt"></param>
             /// <param name="jsonSerializerOptions"></param>
-            public GetAccountResourceApiResponse(ILogger<GetAccountResourceApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            public GetAccountRiskAdjustedAnalyticsApiResponse(ILogger<GetAccountRiskAdjustedAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
             {
                 Logger = logger;
                 OnCreated(httpRequestMessage, httpResponseMessage);
             }
 
             /// <summary>
-            /// The <see cref="GetAccountResourceApiResponse"/>
+            /// The <see cref="GetAccountRiskAdjustedAnalyticsApiResponse"/>
             /// </summary>
             /// <param name="logger"></param>
             /// <param name="httpRequestMessage"></param>
@@ -5345,7 +8906,7 @@ namespace Finatic.Server.Api
             /// <param name="path"></param>
             /// <param name="requestedAt"></param>
             /// <param name="jsonSerializerOptions"></param>
-            public GetAccountResourceApiResponse(ILogger<GetAccountResourceApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            public GetAccountRiskAdjustedAnalyticsApiResponse(ILogger<GetAccountRiskAdjustedAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
             {
                 Logger = logger;
                 OnCreated(httpRequestMessage, httpResponseMessage);
@@ -5363,11 +8924,11 @@ namespace Finatic.Server.Api
             /// Deserializes the response if the response is 200 Ok
             /// </summary>
             /// <returns></returns>
-            public Finatic.Server.Model.ObjectListEnvelope? Ok()
+            public Finatic.Server.Model.RiskAdjustedReturnsEnvelope? Ok()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.ObjectListEnvelope>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.RiskAdjustedReturnsEnvelope>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -5376,7 +8937,7 @@ namespace Finatic.Server.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.ObjectListEnvelope? result)
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.RiskAdjustedReturnsEnvelope? result)
             {
                 result = null;
 
@@ -5744,7 +9305,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetAccountValueHistory(ref Guid accountId, ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetAccountValueHistory(ref Guid accountId, ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> baseCurrency, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -5753,11 +9314,12 @@ namespace Finatic.Server.Api
         /// <param name="accountId"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAccountValueHistoryDefaultImplementation(IGetAccountValueHistoryApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
+        private void AfterGetAccountValueHistoryDefaultImplementation(IGetAccountValueHistoryApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetAccountValueHistory(ref suppressDefaultLog, apiResponseLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+            AfterGetAccountValueHistory(ref suppressDefaultLog, apiResponseLocalVar, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -5770,8 +9332,9 @@ namespace Finatic.Server.Api
         /// <param name="accountId"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAccountValueHistory(ref bool suppressDefaultLog, IGetAccountValueHistoryApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+        partial void AfterGetAccountValueHistory(ref bool suppressDefaultLog, IGetAccountValueHistoryApiResponse apiResponseLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -5782,11 +9345,12 @@ namespace Finatic.Server.Api
         /// <param name="accountId"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAccountValueHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetAccountValueHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAccountValueHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+            OnErrorGetAccountValueHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -5801,8 +9365,9 @@ namespace Finatic.Server.Api
         /// <param name="accountId"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAccountValueHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetAccountValueHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Get Account Value History One account&#39;s value over time with time-weighted returns.  Daily snapshots of synced balances in the account&#39;s reported currency; days without a snapshot are null. Returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals (&#x60;&#x60;netExternalFlows&#x60;&#x60;). Needs the BALANCES data cluster.
@@ -5810,14 +9375,15 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountValueHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountValueHistoryApiResponse?> GetAccountValueHistoryOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAccountValueHistoryApiResponse?> GetAccountValueHistoryOrDefaultAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetAccountValueHistoryAsync(accountId, startDate, endDate, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetAccountValueHistoryAsync(accountId, startDate, endDate, baseCurrency, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -5832,16 +9398,17 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAccountValueHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetAccountValueHistoryApiResponse> GetAccountValueHistoryAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAccountValueHistoryApiResponse> GetAccountValueHistoryAsync(Guid accountId, Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetAccountValueHistory(ref accountId, ref startDate, ref endDate, ref xFinaticEnvironment);
+                FormatGetAccountValueHistory(ref accountId, ref startDate, ref endDate, ref baseCurrency, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -5860,6 +9427,9 @@ namespace Finatic.Server.Api
 
                     if (endDate.IsSet)
                         parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
+
+                    if (baseCurrency.IsSet)
+                        parseQueryStringLocalVar["baseCurrency"] = ClientUtils.ParameterToString(baseCurrency.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -5906,7 +9476,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetAccountValueHistoryDefaultImplementation(apiResponseLocalVar, accountId, startDate, endDate, xFinaticEnvironment);
+                        AfterGetAccountValueHistoryDefaultImplementation(apiResponseLocalVar, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
 
                         Events.ExecuteOnGetAccountValueHistory(apiResponseLocalVar);
 
@@ -5920,7 +9490,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetAccountValueHistoryDefaultImplementation(e, "/api/v1/accounts/{accountId}/history", uriBuilderLocalVar.Path, accountId, startDate, endDate, xFinaticEnvironment);
+                OnErrorGetAccountValueHistoryDefaultImplementation(e, "/api/v1/accounts/{accountId}/history", uriBuilderLocalVar.Path, accountId, startDate, endDate, baseCurrency, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetAccountValueHistory(e);
                 throw;
             }
@@ -6361,7 +9931,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetAllocation(ref Option<DateOnly?> asOf, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetAllocation(ref Option<DateOnly?> asOf, ref Option<string?> accountMode, ref Option<string?> baseCurrency, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -6369,11 +9939,12 @@ namespace Finatic.Server.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="asOf"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetAllocationDefaultImplementation(IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        private void AfterGetAllocationDefaultImplementation(IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetAllocation(ref suppressDefaultLog, apiResponseLocalVar, asOf, accountMode, xFinaticEnvironment);
+            AfterGetAllocation(ref suppressDefaultLog, apiResponseLocalVar, asOf, accountMode, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -6385,8 +9956,9 @@ namespace Finatic.Server.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="asOf"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetAllocation(ref bool suppressDefaultLog, IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+        partial void AfterGetAllocation(ref bool suppressDefaultLog, IGetAllocationApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -6396,11 +9968,12 @@ namespace Finatic.Server.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="asOf"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetAllocationDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetAllocationDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetAllocation(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, asOf, accountMode, xFinaticEnvironment);
+            OnErrorGetAllocation(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, asOf, accountMode, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -6414,22 +9987,24 @@ namespace Finatic.Server.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="asOf"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetAllocation(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetAllocation(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Get Accounts Allocation Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (&#x60;&#x60;totalValueByCurrency&#x60;&#x60;; &#x60;&#x60;totalValue&#x60;&#x60; only when one currency is involved; &#x60;&#x60;cash&#x60;&#x60; is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
         /// </summary>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>&gt;</returns>
-        public async Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAllocationApiResponse?> GetAllocationOrDefaultAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetAllocationAsync(asOf, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetAllocationAsync(asOf, accountMode, baseCurrency, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -6442,17 +10017,18 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetAllocationApiResponse"/>&gt;</returns>
-        public async Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetAllocationApiResponse> GetAllocationAsync(Option<DateOnly?> asOf = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetAllocation(ref asOf, ref accountMode, ref xFinaticEnvironment);
+                FormatGetAllocation(ref asOf, ref accountMode, ref baseCurrency, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -6470,6 +10046,9 @@ namespace Finatic.Server.Api
 
                     if (accountMode.IsSet)
                         parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
+
+                    if (baseCurrency.IsSet)
+                        parseQueryStringLocalVar["baseCurrency"] = ClientUtils.ParameterToString(baseCurrency.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -6516,7 +10095,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetAllocationDefaultImplementation(apiResponseLocalVar, asOf, accountMode, xFinaticEnvironment);
+                        AfterGetAllocationDefaultImplementation(apiResponseLocalVar, asOf, accountMode, baseCurrency, xFinaticEnvironment);
 
                         Events.ExecuteOnGetAllocation(apiResponseLocalVar);
 
@@ -6530,7 +10109,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetAllocationDefaultImplementation(e, "/api/v1/accounts/allocation", uriBuilderLocalVar.Path, asOf, accountMode, xFinaticEnvironment);
+                OnErrorGetAllocationDefaultImplementation(e, "/api/v1/accounts/allocation", uriBuilderLocalVar.Path, asOf, accountMode, baseCurrency, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetAllocation(e);
                 throw;
             }
@@ -6604,6 +10183,1244 @@ namespace Finatic.Server.Api
             /// <param name="result"></param>
             /// <returns></returns>
             public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.AccountAllocationEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetBehaviorAnalytics(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterGetBehaviorAnalyticsDefaultImplementation(IGetBehaviorAnalyticsApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetBehaviorAnalytics(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterGetBehaviorAnalytics(ref bool suppressDefaultLog, IGetBehaviorAnalyticsApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorGetBehaviorAnalyticsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetBehaviorAnalytics(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorGetBehaviorAnalytics(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Accounts Trading Behavior 
+        /// </summary>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBehaviorAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetBehaviorAnalyticsApiResponse?> GetBehaviorAnalyticsOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetBehaviorAnalyticsAsync(startDate, endDate, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Accounts Trading Behavior 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBehaviorAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetBehaviorAnalyticsApiResponse> GetBehaviorAnalyticsAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetBehaviorAnalytics(ref startDate, ref endDate, ref accountMode, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/analytics/behavior"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/analytics/behavior");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (startDate.IsSet)
+                        parseQueryStringLocalVar["startDate"] = ClientUtils.ParameterToString(startDate.Value);
+
+                    if (endDate.IsSet)
+                        parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
+
+                    if (accountMode.IsSet)
+                        parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetBehaviorAnalyticsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetBehaviorAnalyticsApiResponse>();
+                        GetBehaviorAnalyticsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/analytics/behavior", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetBehaviorAnalyticsDefaultImplementation(apiResponseLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
+
+                        Events.ExecuteOnGetBehaviorAnalytics(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetBehaviorAnalyticsDefaultImplementation(e, "/api/v1/accounts/analytics/behavior", uriBuilderLocalVar.Path, startDate, endDate, accountMode, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetBehaviorAnalytics(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetBehaviorAnalyticsApiResponse"/>
+        /// </summary>
+        public partial class GetBehaviorAnalyticsApiResponse : Finatic.Server.Client.ApiResponse, IGetBehaviorAnalyticsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetBehaviorAnalyticsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetBehaviorAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetBehaviorAnalyticsApiResponse(ILogger<GetBehaviorAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetBehaviorAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetBehaviorAnalyticsApiResponse(ILogger<GetBehaviorAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.TradingBehaviorEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.TradingBehaviorEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.TradingBehaviorEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetConcentrationAnalytics(ref Option<DateOnly?> asOf, ref Option<int> top, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterGetConcentrationAnalyticsDefaultImplementation(IGetConcentrationAnalyticsApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<int> top, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetConcentrationAnalytics(ref suppressDefaultLog, apiResponseLocalVar, asOf, top, accountMode, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterGetConcentrationAnalytics(ref bool suppressDefaultLog, IGetConcentrationAnalyticsApiResponse apiResponseLocalVar, Option<DateOnly?> asOf, Option<int> top, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorGetConcentrationAnalyticsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<int> top, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetConcentrationAnalytics(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, asOf, top, accountMode, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="asOf"></param>
+        /// <param name="top"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorGetConcentrationAnalytics(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> asOf, Option<int> top, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Accounts Concentration 
+        /// </summary>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetConcentrationAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetConcentrationAnalyticsApiResponse?> GetConcentrationAnalyticsOrDefaultAsync(Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetConcentrationAnalyticsAsync(asOf, top, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Accounts Concentration 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="asOf">Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)</param>
+        /// <param name="top">How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetConcentrationAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetConcentrationAnalyticsApiResponse> GetConcentrationAnalyticsAsync(Option<DateOnly?> asOf = default, Option<int> top = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetConcentrationAnalytics(ref asOf, ref top, ref accountMode, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/analytics/concentration"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/analytics/concentration");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (asOf.IsSet)
+                        parseQueryStringLocalVar["asOf"] = ClientUtils.ParameterToString(asOf.Value);
+
+                    if (top.IsSet)
+                        parseQueryStringLocalVar["top"] = ClientUtils.ParameterToString(top.Value);
+
+                    if (accountMode.IsSet)
+                        parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetConcentrationAnalyticsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetConcentrationAnalyticsApiResponse>();
+                        GetConcentrationAnalyticsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/analytics/concentration", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetConcentrationAnalyticsDefaultImplementation(apiResponseLocalVar, asOf, top, accountMode, xFinaticEnvironment);
+
+                        Events.ExecuteOnGetConcentrationAnalytics(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetConcentrationAnalyticsDefaultImplementation(e, "/api/v1/accounts/analytics/concentration", uriBuilderLocalVar.Path, asOf, top, accountMode, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetConcentrationAnalytics(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetConcentrationAnalyticsApiResponse"/>
+        /// </summary>
+        public partial class GetConcentrationAnalyticsApiResponse : Finatic.Server.Client.ApiResponse, IGetConcentrationAnalyticsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetConcentrationAnalyticsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetConcentrationAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetConcentrationAnalyticsApiResponse(ILogger<GetConcentrationAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetConcentrationAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetConcentrationAnalyticsApiResponse(ILogger<GetConcentrationAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.PositionConcentrationEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.PositionConcentrationEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.PositionConcentrationEnvelope? result)
             {
                 result = null;
 
@@ -8215,7 +13032,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetRealizedPnl(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetRealizedPnl(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> accountMode, ref Option<string?> baseCurrency, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -8224,11 +13041,12 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetRealizedPnlDefaultImplementation(IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        private void AfterGetRealizedPnlDefaultImplementation(IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetRealizedPnl(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
+            AfterGetRealizedPnl(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -8241,8 +13059,9 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetRealizedPnl(ref bool suppressDefaultLog, IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+        partial void AfterGetRealizedPnl(ref bool suppressDefaultLog, IGetRealizedPnlApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -8253,11 +13072,12 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetRealizedPnlDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetRealizedPnlDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetRealizedPnl(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
+            OnErrorGetRealizedPnl(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -8272,23 +13092,25 @@ namespace Finatic.Server.Api
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetRealizedPnl(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Get Accounts Realized Pnl Realized P&amp;L and trade statistics of every account the session can read.  An ESTIMATE (&#x60;&#x60;basis: estimated_from_fills&#x60;&#x60;): FIFO over each account&#39;s stored fills of equities, crypto and equity options, per currency, never converted. &#x60;&#x60;coverage&#x60;&#x60; says how many fills and instruments are included, the date range covered, whether coverage is &#x60;&#x60;sufficient&#x60;&#x60; for a headline, and lists &#x60;&#x60;unreconciledInstruments&#x60;&#x60; (fills-derived quantity or cost basis does not match the broker&#39;s): they are excluded from the totals and reported separately. &#x60;&#x60;realizedPnl&#x60;&#x60; is set only for a single currency, otherwise read &#x60;&#x60;realizedPnlByCurrency&#x60;&#x60;. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
         /// </summary>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>&gt;</returns>
-        public async Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetRealizedPnlApiResponse?> GetRealizedPnlOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetRealizedPnlAsync(startDate, endDate, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetRealizedPnlAsync(startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -8302,17 +13124,18 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
         /// <param name="endDate">Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetRealizedPnlApiResponse"/>&gt;</returns>
-        public async Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetRealizedPnlApiResponse> GetRealizedPnlAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetRealizedPnl(ref startDate, ref endDate, ref accountMode, ref xFinaticEnvironment);
+                FormatGetRealizedPnl(ref startDate, ref endDate, ref accountMode, ref baseCurrency, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -8333,6 +13156,9 @@ namespace Finatic.Server.Api
 
                     if (accountMode.IsSet)
                         parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
+
+                    if (baseCurrency.IsSet)
+                        parseQueryStringLocalVar["baseCurrency"] = ClientUtils.ParameterToString(baseCurrency.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -8379,7 +13205,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetRealizedPnlDefaultImplementation(apiResponseLocalVar, startDate, endDate, accountMode, xFinaticEnvironment);
+                        AfterGetRealizedPnlDefaultImplementation(apiResponseLocalVar, startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment);
 
                         Events.ExecuteOnGetRealizedPnl(apiResponseLocalVar);
 
@@ -8393,7 +13219,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetRealizedPnlDefaultImplementation(e, "/api/v1/accounts/realized-pnl", uriBuilderLocalVar.Path, startDate, endDate, accountMode, xFinaticEnvironment);
+                OnErrorGetRealizedPnlDefaultImplementation(e, "/api/v1/accounts/realized-pnl", uriBuilderLocalVar.Path, startDate, endDate, accountMode, baseCurrency, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetRealizedPnl(e);
                 throw;
             }
@@ -8467,6 +13293,634 @@ namespace Finatic.Server.Api
             /// <param name="result"></param>
             /// <returns></returns>
             public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.AccountRealizedPnlEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetRiskAdjustedAnalytics(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<decimal?> riskFreeRate, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterGetRiskAdjustedAnalyticsDefaultImplementation(IGetRiskAdjustedAnalyticsApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetRiskAdjustedAnalytics(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterGetRiskAdjustedAnalytics(ref bool suppressDefaultLog, IGetRiskAdjustedAnalyticsApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorGetRiskAdjustedAnalyticsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetRiskAdjustedAnalytics(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="riskFreeRate"></param>
+        /// <param name="accountMode"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorGetRiskAdjustedAnalytics(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<decimal?> riskFreeRate, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Accounts Risk Adjusted Returns 
+        /// </summary>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetRiskAdjustedAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetRiskAdjustedAnalyticsApiResponse?> GetRiskAdjustedAnalyticsOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetRiskAdjustedAnalyticsAsync(startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Accounts Risk Adjusted Returns 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
+        /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
+        /// <param name="riskFreeRate">Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetRiskAdjustedAnalyticsApiResponse"/>&gt;</returns>
+        public async Task<IGetRiskAdjustedAnalyticsApiResponse> GetRiskAdjustedAnalyticsAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<decimal?> riskFreeRate = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetRiskAdjustedAnalytics(ref startDate, ref endDate, ref riskFreeRate, ref accountMode, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/analytics/risk-adjusted"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/analytics/risk-adjusted");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (startDate.IsSet)
+                        parseQueryStringLocalVar["startDate"] = ClientUtils.ParameterToString(startDate.Value);
+
+                    if (endDate.IsSet)
+                        parseQueryStringLocalVar["endDate"] = ClientUtils.ParameterToString(endDate.Value);
+
+                    if (riskFreeRate.IsSet)
+                        parseQueryStringLocalVar["riskFreeRate"] = ClientUtils.ParameterToString(riskFreeRate.Value);
+
+                    if (accountMode.IsSet)
+                        parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetRiskAdjustedAnalyticsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetRiskAdjustedAnalyticsApiResponse>();
+                        GetRiskAdjustedAnalyticsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/analytics/risk-adjusted", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetRiskAdjustedAnalyticsDefaultImplementation(apiResponseLocalVar, startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment);
+
+                        Events.ExecuteOnGetRiskAdjustedAnalytics(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetRiskAdjustedAnalyticsDefaultImplementation(e, "/api/v1/accounts/analytics/risk-adjusted", uriBuilderLocalVar.Path, startDate, endDate, riskFreeRate, accountMode, xFinaticEnvironment);
+                Events.ExecuteOnErrorGetRiskAdjustedAnalytics(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetRiskAdjustedAnalyticsApiResponse"/>
+        /// </summary>
+        public partial class GetRiskAdjustedAnalyticsApiResponse : Finatic.Server.Client.ApiResponse, IGetRiskAdjustedAnalyticsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetRiskAdjustedAnalyticsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetRiskAdjustedAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetRiskAdjustedAnalyticsApiResponse(ILogger<GetRiskAdjustedAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetRiskAdjustedAnalyticsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetRiskAdjustedAnalyticsApiResponse(ILogger<GetRiskAdjustedAnalyticsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.RiskAdjustedReturnsEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.RiskAdjustedReturnsEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.RiskAdjustedReturnsEnvelope? result)
             {
                 result = null;
 
@@ -9429,7 +14883,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetValueHistory(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> groupBy, ref Option<string?> accountMode, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetValueHistory(ref Option<DateOnly?> startDate, ref Option<DateOnly?> endDate, ref Option<string?> groupBy, ref Option<string?> accountMode, ref Option<string?> baseCurrency, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -9439,11 +14893,12 @@ namespace Finatic.Server.Api
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetValueHistoryDefaultImplementation(IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        private void AfterGetValueHistoryDefaultImplementation(IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetValueHistory(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
+            AfterGetValueHistory(ref suppressDefaultLog, apiResponseLocalVar, startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -9457,8 +14912,9 @@ namespace Finatic.Server.Api
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetValueHistory(ref bool suppressDefaultLog, IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+        partial void AfterGetValueHistory(ref bool suppressDefaultLog, IGetValueHistoryApiResponse apiResponseLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -9470,11 +14926,12 @@ namespace Finatic.Server.Api
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetValueHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetValueHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetValueHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
+            OnErrorGetValueHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -9490,24 +14947,26 @@ namespace Finatic.Server.Api
         /// <param name="endDate"></param>
         /// <param name="groupBy"></param>
         /// <param name="accountMode"></param>
+        /// <param name="baseCurrency"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetValueHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetValueHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<DateOnly?> startDate, Option<DateOnly?> endDate, Option<string?> groupBy, Option<string?> accountMode, Option<string?> baseCurrency, Option<string?> xFinaticEnvironment);
 
         /// <summary>
-        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </summary>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetValueHistoryApiResponse?> GetValueHistoryOrDefaultAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetValueHistoryAsync(startDate, endDate, groupBy, accountMode, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetValueHistoryAsync(startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -9516,23 +14975,24 @@ namespace Finatic.Server.Api
         }
 
         /// <summary>
-        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
+        /// Get Accounts Value History Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with &#x60;&#x60;baseCurrency&#x60;&#x60;, which adds &#x60;&#x60;converted&#x60;&#x60;: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: &#x60;&#x60;latestValueByCurrency&#x60;&#x60; has each currency&#39;s latest total, and &#x60;&#x60;latestValue&#x60;&#x60; with &#x60;&#x60;totalCurrency&#x60;&#x60; is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is &#x60;&#x60;partial&#x60;&#x60;: &#x60;&#x60;totalValue&#x60;&#x60; is null, &#x60;&#x60;observedTotalValue&#x60;&#x60; sums the rest and &#x60;&#x60;missingAccountIds&#x60;&#x60; names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at &#x60;&#x60;coverageStart&#x60;&#x60;. Each point has &#x60;&#x60;source&#x60;&#x60; (&#x60;&#x60;observed&#x60;&#x60; &#x3D; real snapshot, &#x60;&#x60;reconstructed&#x60;&#x60; &#x3D; rebuilt before the first snapshot from the broker&#39;s own history and proven to match the broker&#39;s balance to the cent, &#x60;&#x60;mixed&#x60;&#x60;) and &#x60;&#x60;reconstructed&#x60;&#x60;; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account&#39;s grant.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="startDate">First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)</param>
         /// <param name="endDate">Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)</param>
         /// <param name="groupBy">Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)</param>
-        /// <param name="accountMode">Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="accountMode">live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)</param>
+        /// <param name="baseCurrency">Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetValueHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetValueHistoryApiResponse> GetValueHistoryAsync(Option<DateOnly?> startDate = default, Option<DateOnly?> endDate = default, Option<string?> groupBy = default, Option<string?> accountMode = default, Option<string?> baseCurrency = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetValueHistory(ref startDate, ref endDate, ref groupBy, ref accountMode, ref xFinaticEnvironment);
+                FormatGetValueHistory(ref startDate, ref endDate, ref groupBy, ref accountMode, ref baseCurrency, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -9556,6 +15016,9 @@ namespace Finatic.Server.Api
 
                     if (accountMode.IsSet)
                         parseQueryStringLocalVar["accountMode"] = ClientUtils.ParameterToString(accountMode.Value);
+
+                    if (baseCurrency.IsSet)
+                        parseQueryStringLocalVar["baseCurrency"] = ClientUtils.ParameterToString(baseCurrency.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -9602,7 +15065,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetValueHistoryDefaultImplementation(apiResponseLocalVar, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
+                        AfterGetValueHistoryDefaultImplementation(apiResponseLocalVar, startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment);
 
                         Events.ExecuteOnGetValueHistory(apiResponseLocalVar);
 
@@ -9616,7 +15079,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetValueHistoryDefaultImplementation(e, "/api/v1/accounts/history", uriBuilderLocalVar.Path, startDate, endDate, groupBy, accountMode, xFinaticEnvironment);
+                OnErrorGetValueHistoryDefaultImplementation(e, "/api/v1/accounts/history", uriBuilderLocalVar.Path, startDate, endDate, groupBy, accountMode, baseCurrency, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetValueHistory(e);
                 throw;
             }
@@ -9690,6 +15153,1230 @@ namespace Finatic.Server.Api
             /// <param name="result"></param>
             /// <returns></returns>
             public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.AccountValueHistoryEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatListAccountHoldings(ref Guid accountId, ref Option<DateTime?> asOf, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterListAccountHoldingsDefaultImplementation(IListAccountHoldingsApiResponse apiResponseLocalVar, Guid accountId, Option<DateTime?> asOf, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterListAccountHoldings(ref suppressDefaultLog, apiResponseLocalVar, accountId, asOf, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterListAccountHoldings(ref bool suppressDefaultLog, IListAccountHoldingsApiResponse apiResponseLocalVar, Guid accountId, Option<DateTime?> asOf, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorListAccountHoldingsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateTime?> asOf, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorListAccountHoldings(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, asOf, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="asOf"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorListAccountHoldings(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, Option<DateTime?> asOf, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Account Holdings As Of What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+        /// </summary>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsApiResponse"/>&gt;</returns>
+        public async Task<IListAccountHoldingsApiResponse?> ListAccountHoldingsOrDefaultAsync(Guid accountId, Option<DateTime?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ListAccountHoldingsAsync(accountId, asOf, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Account Holdings As Of What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (&#x60;&#x60;validFrom&#x60;&#x60;), whether the broker reported it or it was replayed from fills (&#x60;&#x60;source&#x60;&#x60;) and whether &#x60;&#x60;validFrom&#x60;&#x60; is a fill or transaction time or the sync that first saw it (&#x60;&#x60;changeTimeBasis&#x60;&#x60;). &#x60;&#x60;coverage.complete&#x60;&#x60; is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; &#x60;&#x60;coverage.reason&#x60;&#x60; says which. Needs the POSITIONS data cluster.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="asOf">Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsApiResponse"/>&gt;</returns>
+        public async Task<IListAccountHoldingsApiResponse> ListAccountHoldingsAsync(Guid accountId, Option<DateTime?> asOf = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatListAccountHoldings(ref accountId, ref asOf, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/{accountId}/holdings"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/holdings");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (asOf.IsSet)
+                        parseQueryStringLocalVar["asOf"] = ClientUtils.ParameterToString(asOf.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<ListAccountHoldingsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ListAccountHoldingsApiResponse>();
+                        ListAccountHoldingsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/holdings", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterListAccountHoldingsDefaultImplementation(apiResponseLocalVar, accountId, asOf, xFinaticEnvironment);
+
+                        Events.ExecuteOnListAccountHoldings(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorListAccountHoldingsDefaultImplementation(e, "/api/v1/accounts/{accountId}/holdings", uriBuilderLocalVar.Path, accountId, asOf, xFinaticEnvironment);
+                Events.ExecuteOnErrorListAccountHoldings(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ListAccountHoldingsApiResponse"/>
+        /// </summary>
+        public partial class ListAccountHoldingsApiResponse : Finatic.Server.Client.ApiResponse, IListAccountHoldingsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<ListAccountHoldingsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ListAccountHoldingsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ListAccountHoldingsApiResponse(ILogger<ListAccountHoldingsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ListAccountHoldingsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ListAccountHoldingsApiResponse(ILogger<ListAccountHoldingsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.HoldingsAsOfEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.HoldingsAsOfEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.HoldingsAsOfEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatListAccountHoldingsChanges(ref Guid accountId, ref DateTime from, ref Option<DateTime?> to, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterListAccountHoldingsChangesDefaultImplementation(IListAccountHoldingsChangesApiResponse apiResponseLocalVar, Guid accountId, DateTime from, Option<DateTime?> to, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterListAccountHoldingsChanges(ref suppressDefaultLog, apiResponseLocalVar, accountId, from, to, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterListAccountHoldingsChanges(ref bool suppressDefaultLog, IListAccountHoldingsChangesApiResponse apiResponseLocalVar, Guid accountId, DateTime from, Option<DateTime?> to, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorListAccountHoldingsChangesDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, DateTime from, Option<DateTime?> to, Option<string?> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorListAccountHoldingsChanges(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, accountId, from, to, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="accountId"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorListAccountHoldingsChanges(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Guid accountId, DateTime from, Option<DateTime?> to, Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Get Account Holding Changes Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+        /// </summary>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="from">Start of the span (exclusive).</param>
+        /// <param name="to">End of the span (inclusive); defaults to now. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsChangesApiResponse"/>&gt;</returns>
+        public async Task<IListAccountHoldingsChangesApiResponse?> ListAccountHoldingsChangesOrDefaultAsync(Guid accountId, DateTime from, Option<DateTime?> to = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ListAccountHoldingsChangesAsync(accountId, from, to, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Account Holding Changes Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same &#x60;&#x60;source&#x60;&#x60; / &#x60;&#x60;changeTimeBasis&#x60;&#x60; / &#x60;&#x60;drift&#x60;&#x60; provenance as the as-of read. &#x60;&#x60;coverage&#x60;&#x60; describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
+        /// <param name="from">Start of the span (exclusive).</param>
+        /// <param name="to">End of the span (inclusive); defaults to now. (optional)</param>
+        /// <param name="xFinaticEnvironment"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IListAccountHoldingsChangesApiResponse"/>&gt;</returns>
+        public async Task<IListAccountHoldingsChangesApiResponse> ListAccountHoldingsChangesAsync(Guid accountId, DateTime from, Option<DateTime?> to = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatListAccountHoldingsChanges(ref accountId, ref from, ref to, ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/accounts/{accountId}/holdings/changes"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/accounts/{accountId}/holdings/changes");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7BaccountId%7D", Uri.EscapeDataString(accountId.ToString()));
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    parseQueryStringLocalVar["from"] = ClientUtils.ParameterToString(from);
+
+                    if (to.IsSet)
+                        parseQueryStringLocalVar["to"] = ClientUtils.ParameterToString(to.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-session-id", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<ListAccountHoldingsChangesApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ListAccountHoldingsChangesApiResponse>();
+                        ListAccountHoldingsChangesApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/accounts/{accountId}/holdings/changes", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterListAccountHoldingsChangesDefaultImplementation(apiResponseLocalVar, accountId, from, to, xFinaticEnvironment);
+
+                        Events.ExecuteOnListAccountHoldingsChanges(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorListAccountHoldingsChangesDefaultImplementation(e, "/api/v1/accounts/{accountId}/holdings/changes", uriBuilderLocalVar.Path, accountId, from, to, xFinaticEnvironment);
+                Events.ExecuteOnErrorListAccountHoldingsChanges(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ListAccountHoldingsChangesApiResponse"/>
+        /// </summary>
+        public partial class ListAccountHoldingsChangesApiResponse : Finatic.Server.Client.ApiResponse, IListAccountHoldingsChangesApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<ListAccountHoldingsChangesApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ListAccountHoldingsChangesApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ListAccountHoldingsChangesApiResponse(ILogger<ListAccountHoldingsChangesApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ListAccountHoldingsChangesApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ListAccountHoldingsChangesApiResponse(ILogger<ListAccountHoldingsChangesApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.HoldingChangesEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.HoldingChangesEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.HoldingChangesEnvelope? result)
             {
                 result = null;
 
@@ -10714,7 +17401,7 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -10737,7 +17424,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -12602,7 +19289,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>&gt;</returns>
@@ -12625,7 +19312,7 @@ namespace Finatic.Server.Api
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="orderId"></param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IListOrderFillsApiResponse"/>&gt;</returns>
@@ -13239,9 +19926,9 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -13265,9 +19952,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="clientOrderId">Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
@@ -13880,7 +20567,7 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -13903,7 +20590,7 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -14514,9 +21201,9 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -14539,9 +21226,9 @@ namespace Finatic.Server.Api
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="accountId">Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.</param>
         /// <param name="limit"> (optional, default to 100)</param>
-        /// <param name="offset"> (optional, default to 0)</param>
+        /// <param name="offset">Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)</param>
         /// <param name="syncBatchId"> (optional)</param>
-        /// <param name="cursor"> (optional)</param>
+        /// <param name="cursor">Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)</param>
         /// <param name="pageToken">Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>

@@ -36,6 +36,29 @@ namespace Finatic.Server.Api
         SessionsApiEvents Events { get; }
 
         /// <summary>
+        /// Create Connect Link
+        /// </summary>
+        /// <remarks>
+        /// Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateConnectLinkApiResponse"/>&gt;</returns>
+        Task<ICreateConnectLinkApiResponse> CreateConnectLinkAsync(Option<FinaticEnvironment> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Create Connect Link
+        /// </summary>
+        /// <remarks>
+        /// Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+        /// </remarks>
+        /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateConnectLinkApiResponse"/>?&gt;</returns>
+        Task<ICreateConnectLinkApiResponse?> CreateConnectLinkOrDefaultAsync(Option<FinaticEnvironment> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Create Portal Link
         /// </summary>
         /// <remarks>
@@ -159,6 +182,72 @@ namespace Finatic.Server.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetSessionUserForCompanyApiResponse"/>?&gt;</returns>
         Task<IGetSessionUserForCompanyApiResponse?> GetSessionUserForCompanyOrDefaultAsync(string sessionId, Option<FinaticEnvironment> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+    }
+
+    /// <summary>
+    /// The <see cref="ICreateConnectLinkApiResponse"/>
+    /// </summary>
+    public interface ICreateConnectLinkApiResponse : Finatic.Server.Client.IApiResponse, IOk<Finatic.Server.Model.ConnectLinkResponseDataEnvelope?>, IBadRequest<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnauthorized<Finatic.Server.Model.FinaticAPIErrorResponse?>, IForbidden<Finatic.Server.Model.FinaticAPIErrorResponse?>, INotFound<Finatic.Server.Model.FinaticAPIErrorResponse?>, IConflict<Finatic.Server.Model.FinaticAPIErrorResponse?>, IUnprocessableContent<Finatic.Server.Model.FinaticAPIErrorResponse?>, ITooManyRequests<Finatic.Server.Model.FinaticAPIErrorResponse?>, IInternalServerError<Finatic.Server.Model.FinaticAPIErrorResponse?>, IBadGateway<Finatic.Server.Model.FinaticAPIErrorResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 400 BadRequest
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadRequest { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 502 BadGateway
+        /// </summary>
+        /// <returns></returns>
+        bool IsBadGateway { get; }
     }
 
     /// <summary>
@@ -499,6 +588,26 @@ namespace Finatic.Server.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnCreateConnectLink;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorCreateConnectLink;
+
+        internal void ExecuteOnCreateConnectLink(SessionsApi.CreateConnectLinkApiResponse apiResponse)
+        {
+            OnCreateConnectLink?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorCreateConnectLink(Exception exception)
+        {
+            OnErrorCreateConnectLink?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnCreatePortalLink;
 
         /// <summary>
@@ -649,6 +758,588 @@ namespace Finatic.Server.Api
             Events = sessionsApiEvents;
             ApiKeyProvider = apiKeyProvider;
             BearerTokenProvider = bearerTokenProvider;
+        }
+
+        partial void FormatCreateConnectLink(ref Option<FinaticEnvironment> xFinaticEnvironment);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void AfterCreateConnectLinkDefaultImplementation(ICreateConnectLinkApiResponse apiResponseLocalVar, Option<FinaticEnvironment> xFinaticEnvironment)
+        {
+            bool suppressDefaultLog = false;
+            AfterCreateConnectLink(ref suppressDefaultLog, apiResponseLocalVar, xFinaticEnvironment);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void AfterCreateConnectLink(ref bool suppressDefaultLog, ICreateConnectLinkApiResponse apiResponseLocalVar, Option<FinaticEnvironment> xFinaticEnvironment);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        private void OnErrorCreateConnectLinkDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<FinaticEnvironment> xFinaticEnvironment)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorCreateConnectLink(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, xFinaticEnvironment);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="xFinaticEnvironment"></param>
+        partial void OnErrorCreateConnectLink(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<FinaticEnvironment> xFinaticEnvironment);
+
+        /// <summary>
+        /// Create Connect Link Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+        /// </summary>
+        /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateConnectLinkApiResponse"/>&gt;</returns>
+        public async Task<ICreateConnectLinkApiResponse?> CreateConnectLinkOrDefaultAsync(Option<FinaticEnvironment> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await CreateConnectLinkAsync(xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Create Connect Link Personal API key: get a Connect link for the key&#39;s own owner.  The link opens the owner&#39;s personal Connect on finatic.dev (single use, 15 minutes, audited). The key never handles broker logins and the link shares accounts with the owner&#39;s own workspace only, on the owner&#39;s own consent choices (whether the key may trade is the key&#39;s setting): it cannot grant anything to a company. Poll &#x60;&#x60;GET /sessions/{sessionId}/sync-status&#x60;&#x60; with the key for the result. Needs the &#x60;&#x60;connect.links&#x60;&#x60; ability.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="xFinaticEnvironment">Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="ICreateConnectLinkApiResponse"/>&gt;</returns>
+        public async Task<ICreateConnectLinkApiResponse> CreateConnectLinkAsync(Option<FinaticEnvironment> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatCreateConnectLink(ref xFinaticEnvironment);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/api/v1/sessions/connect-links"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/sessions/connect-links");
+
+                    if (xFinaticEnvironment.IsSet)
+                        httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("x-api-key", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<CreateConnectLinkApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<CreateConnectLinkApiResponse>();
+                        CreateConnectLinkApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/api/v1/sessions/connect-links", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterCreateConnectLinkDefaultImplementation(apiResponseLocalVar, xFinaticEnvironment);
+
+                        Events.ExecuteOnCreateConnectLink(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorCreateConnectLinkDefaultImplementation(e, "/api/v1/sessions/connect-links", uriBuilderLocalVar.Path, xFinaticEnvironment);
+                Events.ExecuteOnErrorCreateConnectLink(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="CreateConnectLinkApiResponse"/>
+        /// </summary>
+        public partial class CreateConnectLinkApiResponse : Finatic.Server.Client.ApiResponse, ICreateConnectLinkApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<CreateConnectLinkApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="CreateConnectLinkApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public CreateConnectLinkApiResponse(ILogger<CreateConnectLinkApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="CreateConnectLinkApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public CreateConnectLinkApiResponse(ILogger<CreateConnectLinkApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.ConnectLinkResponseDataEnvelope? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.ConnectLinkResponseDataEnvelope>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out Finatic.Server.Model.ConnectLinkResponseDataEnvelope? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadRequest => 400 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 400 BadRequest
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadRequest()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadRequest
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 400 BadRequest and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadRequest([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadRequest();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)400);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Unauthorized()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Forbidden()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? NotFound()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? Conflict()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? TooManyRequests()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? InternalServerError()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public bool IsBadGateway => 502 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 502 BadGateway
+            /// </summary>
+            /// <returns></returns>
+            public Finatic.Server.Model.FinaticAPIErrorResponse? BadGateway()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsBadGateway
+                    ? System.Text.Json.JsonSerializer.Deserialize<Finatic.Server.Model.FinaticAPIErrorResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 502 BadGateway and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryBadGateway([NotNullWhen(true)]out Finatic.Server.Model.FinaticAPIErrorResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = BadGateway();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)502);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
         partial void FormatCreatePortalLink(ref string sessionId, ref Option<FinaticEnvironment> xFinaticEnvironment);

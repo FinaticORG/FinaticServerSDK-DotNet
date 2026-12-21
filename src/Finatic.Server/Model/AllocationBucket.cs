@@ -39,9 +39,10 @@ namespace Finatic.Server.Model
         /// <param name="assetClass">assetClass</param>
         /// <param name="broker">broker</param>
         /// <param name="instrumentId">instrumentId</param>
+        /// <param name="valueSource">valueSource</param>
         /// <param name="weight">weight</param>
         [JsonConstructor]
-        public AllocationBucket(string key, int positions, decimal value, Option<string?> assetClass = default, Option<string?> broker = default, Option<string?> instrumentId = default, decimal? weight = default)
+        public AllocationBucket(string key, int positions, decimal value, Option<string?> assetClass = default, Option<string?> broker = default, Option<string?> instrumentId = default, Option<ValueSourceEnum?> valueSource = default, decimal? weight = default)
         {
             Key = key;
             Positions = positions;
@@ -49,11 +50,94 @@ namespace Finatic.Server.Model
             AssetClassOption = assetClass;
             BrokerOption = broker;
             InstrumentIdOption = instrumentId;
+            ValueSourceOption = valueSource;
             Weight = weight;
             OnCreated();
         }
 
         partial void OnCreated();
+
+        /// <summary>
+        /// Defines ValueSource
+        /// </summary>
+        public enum ValueSourceEnum
+        {
+            /// <summary>
+            /// Enum Broker for value: broker
+            /// </summary>
+            Broker = 1,
+
+            /// <summary>
+            /// Enum Calculated for value: calculated
+            /// </summary>
+            Calculated = 2
+        }
+
+        /// <summary>
+        /// Returns a <see cref="ValueSourceEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static ValueSourceEnum ValueSourceEnumFromString(string value)
+        {
+            if (value.Equals("broker"))
+                return ValueSourceEnum.Broker;
+
+            if (value.Equals("calculated"))
+                return ValueSourceEnum.Calculated;
+
+            throw new NotImplementedException($"Could not convert value to type ValueSourceEnum: '{value}'");
+        }
+
+        /// <summary>
+        /// Returns a <see cref="ValueSourceEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static ValueSourceEnum? ValueSourceEnumFromStringOrDefault(string value)
+        {
+            if (value.Equals("broker"))
+                return ValueSourceEnum.Broker;
+
+            if (value.Equals("calculated"))
+                return ValueSourceEnum.Calculated;
+
+            return null;
+        }
+
+        /// <summary>
+        /// Converts the <see cref="ValueSourceEnum"/> to the json value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static string? ValueSourceEnumToJsonValue(ValueSourceEnum? value)
+        {
+            if (value == null)
+                return null;
+
+            if (value == ValueSourceEnum.Broker)
+                return "broker";
+
+            if (value == ValueSourceEnum.Calculated)
+                return "calculated";
+
+            throw new NotImplementedException($"Value could not be handled: '{value}'");
+        }
+
+        /// <summary>
+        /// Used to track the state of ValueSource
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<ValueSourceEnum?> ValueSourceOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets ValueSource
+        /// </summary>
+        [JsonPropertyName("valueSource")]
+        public ValueSourceEnum? ValueSource { get { return this.ValueSourceOption; } set { this.ValueSourceOption = new(value); } }
 
         /// <summary>
         /// Asset class, broker id, account id, symbol or user id, by breakdown. &#39;cash&#39; and &#39;unattributed&#39; are their own slices.
@@ -141,6 +225,7 @@ namespace Finatic.Server.Model
             sb.Append("  AssetClass: ").Append(AssetClass).Append("\n");
             sb.Append("  Broker: ").Append(Broker).Append("\n");
             sb.Append("  InstrumentId: ").Append(InstrumentId).Append("\n");
+            sb.Append("  ValueSource: ").Append(ValueSource).Append("\n");
             sb.Append("  Weight: ").Append(Weight).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
@@ -186,6 +271,7 @@ namespace Finatic.Server.Model
             Option<string?> assetClass = default;
             Option<string?> broker = default;
             Option<string?> instrumentId = default;
+            Option<AllocationBucket.ValueSourceEnum?> valueSource = default;
             Option<decimal?> weight = default;
 
             while (utf8JsonReader.Read())
@@ -210,7 +296,7 @@ namespace Finatic.Server.Model
                             positions = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "value":
-                            value = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            value = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "assetClass":
                             assetClass = new Option<string?>(utf8JsonReader.GetString());
@@ -221,8 +307,13 @@ namespace Finatic.Server.Model
                         case "instrumentId":
                             instrumentId = new Option<string?>(utf8JsonReader.GetString());
                             break;
+                        case "valueSource":
+                            string? valueSourceRawValue = utf8JsonReader.GetString();
+                            if (valueSourceRawValue != null)
+                                valueSource = new Option<AllocationBucket.ValueSourceEnum?>(AllocationBucket.ValueSourceEnumFromStringOrDefault(valueSourceRawValue));
+                            break;
                         case "weight":
-                            weight = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            weight = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;
@@ -251,7 +342,7 @@ namespace Finatic.Server.Model
             if (value.IsSet && value.Value == null)
                 throw new ArgumentNullException(nameof(value), "Property is not nullable for class AllocationBucket.");
 
-            return new AllocationBucket(key.Value!, positions.Value!.Value!, value.Value!.Value!, assetClass, broker, instrumentId, weight.Value!);
+            return new AllocationBucket(key.Value!, positions.Value!.Value!, value.Value!.Value!, assetClass, broker, instrumentId, valueSource, weight.Value!);
         }
 
         /// <summary>
@@ -304,6 +395,12 @@ namespace Finatic.Server.Model
                     writer.WriteString("instrumentId", allocationBucket.InstrumentId);
                 else
                     writer.WriteNull("instrumentId");
+
+            var valueSourceRawValue = AllocationBucket.ValueSourceEnumToJsonValue(allocationBucket.ValueSourceOption.Value!.Value);
+            if (valueSourceRawValue != null)
+                writer.WriteString("valueSource", valueSourceRawValue);
+            else
+                writer.WriteNull("valueSource");
 
             if (allocationBucket.Weight != null)
                 writer.WriteNumber("weight", allocationBucket.Weight.Value);

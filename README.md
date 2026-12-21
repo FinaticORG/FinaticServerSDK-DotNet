@@ -83,7 +83,7 @@ sent as given, including provider-specific ones:
 var result = await client.PlaceOrderAsync(accountId, new Dictionary<string, object?>
 {
     ["symbol"] = "AAPL", ["assetType"] = "equity", ["orderType"] = "market",
-    ["action"] = "buy", ["orderQty"] = 1, ["timeInForce"] = "day",
+    ["action"] = "buy", ["orderQty"] = 1m, ["limitPrice"] = 187.25m, ["timeInForce"] = "day",
 }, idempotencyKey: orderKey); // orderKey = FinaticServerClient.NewIdempotencyKey(), stored with your order intent
 Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
 ```
@@ -93,7 +93,7 @@ Console.WriteLine($"{result.Accepted} {result.Order.OrderId}");
 idempotency key is required (an empty one throws before any request) and is sent
 as `Idempotency-Key`; it is also what lets the retry layer resend the write.
 `FinaticServerClient.NewIdempotencyKey()` makes a fresh one: store it with your
-order intent and reuse it when you retry. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
+order intent and reuse it when you retry. Prices and quantities are `decimal` (`187.25m`) or a decimal string; a `double`/`float` is still accepted and sent as its shortest round-trip digits (`0.1` is sent as `0.1`), but build sums with `decimal` (`0.1 + 0.2` as doubles is `0.30000000000000004`). Read untyped money (webhook `Data`, realtime `Event`) with `FinaticDecimal.Get(element)`, never `GetDouble()`. The SDK wraps the fields as `{"order": {...}}` on the wire. To call
 the generated `client.Accounts.PlaceOrderAsync` directly, build the body with
 `AccountOrderPayload.FromFields(fields)`. Fields the generated models do not
 declare are kept in `AdditionalProperties` on both requests and responses
@@ -110,12 +110,15 @@ active session) before account-scoped reads.
 
 ## Verify a webhook
 
-Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
-`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
-your endpoint's signing secret as given (its UTF-8 bytes; do not hex-decode
-it). `FinaticWebhooks.Verify` checks it in constant time
-(`CryptographicOperations.FixedTimeEquals`), checks the signed `createdAt`
-against a replay window (`toleranceSeconds`, default 300), and returns the decoded event:
+Every delivery carries a v2 signature: `Finatic-Signature-Timestamp` (Unix
+seconds of the send attempt) and `Finatic-Signature-V2: v2=<hex>`, an
+HMAC-SHA256 over `<timestamp>.<raw body>` keyed with your endpoint's signing
+secret as given (its UTF-8 bytes; do not hex-decode it). The v1 header
+`Finatic-Signature: sha256=<hex>` (HMAC over the raw body) is still sent, and
+every header is mirrored as `X-Finatic-*`. `FinaticWebhooks.Verify` checks the
+signature in constant time (`CryptographicOperations.FixedTimeEquals`), checks the
+signed send time against a replay window (`toleranceSeconds`, default 300), and
+returns the decoded event:
 
 ```csharp
 using var buffer = new MemoryStream();
@@ -139,23 +142,25 @@ catch (WebhookVerificationException e)
   matched case-insensitively; a `Dictionary<string, string>` overload exists.
 - **Deduplicate on `EventId`.** Delivery is at-least-once: retries and
   redeliveries send the same `eventId` and `createdAt`.
-- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
-  window is measured from the signed body's `createdAt`. Pass
-  `toleranceSeconds: null` (or `0`) for a manual redelivery of an old event and rely
-  on `EventId` deduplication.
+- **Replay window.** Measured on the signed send time (`Finatic-Signature-Timestamp`),
+  never on the event's `createdAt`, so a late or backlog delivery after your outage
+  still verifies. Pass `toleranceSeconds: null` (or `0`) to skip it (manual redelivery)
+  and rely on `EventId` deduplication. A delivery with only the v1 header is verified
+  without a freshness check. The `Finatic-Timestamp` header is the event time and is
+  unsigned.
+- **Secret rotation.** Pass a list of secrets (`FinaticWebhooks.Verify(body, headers, new[] { newSecret, oldSecret })`);
+  a delivery signed by any of them is accepted.
 - Failure reasons (`WebhookVerificationException.Reason`) are stable:
   `missing_signature`, `invalid_signature_format`, `signature_mismatch`,
-  `invalid_payload`, `missing_timestamp`, `timestamp_outside_tolerance`.
+  `invalid_payload`, `timestamp_outside_tolerance`.
 - An `eventType` newer than this SDK is accepted (`ev.IsKnownEventType` is
-  then false); unknown top-level fields are kept in `AdditionalProperties`.
-  Grouped-sync events (`account.orders.updated`,
-  `account.transactions.updated`) carry the decoded `FDXSyncSummaryData` in
-  `ev.SyncSummary`; `FinaticWebhooks.DecodeGroupedSync` decodes an
-  already-parsed payload.
+  then false); unknown top-level fields are kept in `AdditionalProperties`,
+  and `ev.Data` is the body data whatever its shape.
+  There are no summary events: one webhook per order (`order.*`), and the first sync sends `account.sync.succeeded`.
 
 The tests verify deliveries signed by the Finatic webhook sender
-(`tests/fixtures/webhook-signature-fixtures.json`, shared with the Python and
-Node SDKs).
+(`tests/fixtures/webhook-signature-fixtures.json`, shared byte-for-byte with all
+server SDKs).
 
 ## Errors and retries
 
@@ -184,8 +189,8 @@ await foreach (var order in client.IterateOrdersAsync(accountId))
 }
 ```
 
-`IterateOrdersAsync`, `IteratePositionsAsync`, `IterateBalancesAsync`,
-`IterateTransactionsAsync` and `IterateAccountResourceAsync` follow
+`IterateOrdersAsync`, `IteratePositionsAsync`, `IterateBalancesAsync` and
+`IterateTransactionsAsync` follow
 `meta.next_page_token`; `IterateOrderFillsAsync` follows `meta.next_offset`.
 Iteration stops on a repeated token or a non-advancing offset, and an API
 error throws `FinaticApiException`.
@@ -200,7 +205,7 @@ await foreach (var order in FinaticPagination.PaginateAsync<FDXBrokerOrder>(asyn
 {
     var r = await client.Accounts.ListOrdersAsync(accountId, pageToken: req.PageToken is { } t ? new(t) : default, cancellationToken: ct);
     return FinaticServerClient.ToPage<FDXBrokerOrderListEnvelope, FDXBrokerOrder>(
-        "list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+        "list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => FinaticServerClient.MetaOf(e.Success?.Meta));
 }))
 {
     Console.WriteLine(order.OrderId);
@@ -242,7 +247,17 @@ tell which SDK versions are in use. It carries no user data.
 | `src/Finatic.Server/Helpers/` | Hand-written client, retry handler, iterators, webhook verification (`*.g.cs` there are generated from the spec by scripts) |
 | `src/Finatic.Server/{Api,Client,Model,Extensions}/` | Generated from the FinaticAPI OpenAPI contract (openapi-generator 7.18.0, `generichost`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated server spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
+
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `src/Finatic.Server/Helpers/*.cs` except `*.g.cs`: `FinaticServerClient`, `FinaticRetryHandler`, `FinaticPagination`, `FinaticOrders`, `FinaticRealtime`, `FinaticRealtimeSocket`, `FinaticWebhooks`, `FinaticApiException`, `FinaticDecimal`, `FinaticJson`, `AdditionalPropertiesConverter`, `PrimitiveUnionConverter`, `SdkInfo`, `AccountOrderPayload.Fields.cs` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `src/Finatic.Server/{Api,Client,Model,Extensions}/**`, `Helpers/*.g.cs` (generated by `scripts/`) |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
 
 ## Common commands
 
@@ -250,7 +265,7 @@ tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `dotnet test tests/Finatic.Server.Tests` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh server && dotnet run --project examples/Smoke` |
 
 ## Documentation

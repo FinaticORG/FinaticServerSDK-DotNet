@@ -11,10 +11,16 @@ public class RealtimeTests
         public Action<int>? OnClose { get; set; }
         public Uri? Url;
         public List<JsonElement> Sent { get; } = new();
+        public List<JsonElement> Auth { get; } = new();
         public int? ClosedWith;
         public bool FailConnect;
         public Task ConnectAsync(Uri url, CancellationToken ct) { Url = url; return FailConnect ? Task.FromException(new IOException("down")) : Task.CompletedTask; }
-        public Task SendAsync(string text) { lock (Sent) Sent.Add(JsonDocument.Parse(text).RootElement.Clone()); return Task.CompletedTask; }
+        public Task SendAsync(string text)
+        {
+            var frame = JsonDocument.Parse(text).RootElement.Clone();
+            lock (Sent) { if (frame.GetProperty("type").GetString() == "auth") Auth.Add(frame); else Sent.Add(frame); }
+            return Task.CompletedTask;
+        }
         public void Close(int code) => ClosedWith = code;
         public void Dispose() { }
         public Task Emit(object frame) => OnMessage!(JsonSerializer.Serialize(frame));
@@ -34,10 +40,11 @@ public class RealtimeTests
         public List<RealtimeError> Errors { get; } = new();
         public List<RealtimeResumeGap> Gaps { get; } = new();
 
-        public Harness()
+        public Harness(TimeSpan? readyTimeout = null)
         {
             Client = new RealtimeClient(new RealtimeClientOptions
             {
+                ReadyTimeout = readyTimeout,
                 GetTicket = _ =>
                 {
                     Tickets++;
@@ -64,10 +71,10 @@ public class RealtimeTests
         public void Fire() { TaskCompletionSource t; lock (Pending) { t = Pending.First(p => !p.Task.IsCompleted); } t.SetResult(); }
     }
 
-    private static void Eventually(Func<bool> condition)
+    private static void Eventually(Func<bool> condition, Func<string>? what = null)
     {
         for (var i = 0; i < 400; i++) { if (condition()) return; Thread.Sleep(5); }
-        Assert.True(condition(), "condition not reached");
+        Assert.True(condition(), "condition not reached " + what?.Invoke());
     }
 
     private static object Ready(long latest = 5, int heartbeat = 30) => new { type = "ready", latestSequence = latest, heartbeatSeconds = heartbeat };
@@ -80,7 +87,9 @@ public class RealtimeTests
         var got = new List<RealtimeMessage>();
         h.Client.Subscribe(new[] { "order.created" }, new[] { "acc1" }, m => got.Add(m));
         var socket = h.Socket();
-        Assert.Equal("wss://rt.test/ws?ticket=tk1", socket.Url!.ToString());
+        Assert.Equal("wss://rt.test/ws", socket.Url!.ToString());
+        Eventually(() => socket.Auth.Count == 1);
+        Assert.Equal("tk1", socket.Auth[0].GetProperty("ticket").GetString());
         await socket.Emit(Ready());
         Assert.Equal(new[] { "subscribe" }, socket.Types());
         var sub = socket.Sent[0];
@@ -98,6 +107,84 @@ public class RealtimeTests
     }
 
     [Fact]
+    public async Task EventsWithoutEventIdAreNotDeduped()
+    {
+        var h = new Harness();
+        var got = new List<long>();
+        h.Client.Subscribe(null, null, m => got.Add(m.Sequence));
+        var socket = h.Socket();
+        await socket.Emit(Ready());
+        await socket.Emit(new { type = "event", sequence = 6, subscriptionId = "s1", @event = new { eventType = "order.created" } });
+        await socket.Emit(new { type = "event", sequence = 7, subscriptionId = "s1", @event = new { eventType = "order.created" } });
+        await socket.Emit(new { type = "event", sequence = 8, subscriptionId = "s1", @event = new { eventId = "", eventType = "order.created" } });
+        await socket.Emit(new { type = "event", sequence = 9, subscriptionId = "s1", @event = new { eventId = "", eventType = "order.created" } });
+        Assert.Equal(new long[] { 6, 7, 8, 9 }, got);
+    }
+
+    [Fact]
+    public async Task HandlerFailureIsReplayedOnResume()
+    {
+        var h = new Harness();
+        var fail = true;
+        var got = new List<string?>();
+        h.Client.Subscribe(null, null, m =>
+        {
+            if (m.EventId == "boom" && fail) { fail = false; throw new InvalidOperationException("handler failed"); }
+            got.Add(m.EventId);
+        });
+        var first = h.Socket();
+        await first.Emit(Ready(5));
+        await first.Emit(Event("s1", "e1", 6));
+        await first.Emit(Event("s1", "boom", 7));
+        Assert.Equal("handler_error", Assert.Single(h.Errors).Code);
+        first.OnClose!(1006);
+        Eventually(() => { lock (h.Pending) return h.Pending.Any(p => !p.Task.IsCompleted); });
+        h.Fire();
+        var second = h.Socket(1);
+        await second.Emit(Ready(20));
+        Assert.Equal(6, second.Sent[1].GetProperty("fromSequence").GetInt64()); // not 7: the failed event is not the resume position
+        await second.Emit(Event("s1", "boom", 7));
+        Assert.Equal(new[] { "e1", "boom" }, got); // and it is not marked as seen
+    }
+
+    [Fact]
+    public void NoReadyFrameReconnects()
+    {
+        var h = new Harness(TimeSpan.FromMilliseconds(50));
+        h.Client.Subscribe(null, null, _ => { });
+        var first = h.Socket();
+        Eventually(() => first.ClosedWith == 1000, () => "first socket not closed");
+        Assert.Equal(RealtimeStatus.Reconnecting, h.Client.Status);
+        Eventually(() => { lock (h.Pending) return h.Pending.Any(p => !p.Task.IsCompleted); });
+        h.Fire();
+        var second = h.Socket(1);
+        Assert.Equal(2, h.Tickets);
+        Assert.NotSame(first, second);
+    }
+
+    [Fact]
+    public async Task StatusListenerRunsOutsideTheLock()
+    {
+        var h = new Harness();
+        Exception? fromOtherThread = null;
+        var reentered = false;
+        h.Client.OnStatusChange += (status, _) =>
+        {
+            if (status != RealtimeStatus.Open || reentered) return;
+            reentered = true;
+            // A listener that waits on another thread using the client used to deadlock (the lock was held).
+            var other = Task.Run(() => h.Client.Subscribe(null, null, _ => { }));
+            if (!other.Wait(TimeSpan.FromSeconds(5))) fromOtherThread = new TimeoutException("deadlock");
+            else if (other.Exception != null) fromOtherThread = other.Exception;
+        };
+        h.Client.Subscribe(null, null, _ => { });
+        var socket = h.Socket();
+        await socket.Emit(Ready());
+        Eventually(() => reentered);
+        Assert.Null(fromOtherThread);
+    }
+
+    [Fact]
     public async Task ReconnectResumesFromLastSequenceWithNewTicket()
     {
         var h = new Harness();
@@ -111,7 +198,9 @@ public class RealtimeTests
         Assert.Equal(TimeSpan.FromMilliseconds(250), h.Delays.Single(d => d != TimeSpan.FromSeconds(30))); // full jitter: 0.5 * 500ms
         h.Fire();
         var second = h.Socket(1);
-        Assert.Equal("wss://rt.test/ws?ticket=tk2", second.Url!.ToString());
+        Assert.Equal("wss://rt.test/ws", second.Url!.ToString());
+        Eventually(() => second.Auth.Count == 1);
+        Assert.Equal("tk2", second.Auth[0].GetProperty("ticket").GetString());
         await second.Emit(Ready(20));
         Assert.Equal(new[] { "subscribe", "resume" }, second.Types());
         Assert.Equal(9, second.Sent[1].GetProperty("fromSequence").GetInt64());
@@ -244,5 +333,42 @@ public class RealtimeTests
     {
         using var client = ClientTests.Client(new FakeHttp(new()));
         Assert.Throws<InvalidOperationException>(() => client.Realtime());
+    }
+
+    [Fact]
+    public async Task ResumeGapWithNothingBufferedHasNullEarliestAndMalformedFramesAreIgnored()
+    {
+        var h = new Harness();
+        h.Client.Subscribe(null, null, _ => { });
+        var socket = h.Socket();
+        await socket.Emit(Ready(5));
+        await socket.Emit(new { type = "resume_gap", fromSequence = 1, earliestSequence = (long?)null, latestSequence = 9 });
+        await socket.Emit(new { type = "resume_gap", fromSequence = "a", earliestSequence = 1, latestSequence = 50 });
+        await socket.Emit(new { type = "resume_gap", fromSequence = 1 });
+        await socket.Emit(new { type = "event", sequence = 99, subscriptionId = "s1" }); // no event object: ignored whole
+        var gap = Assert.Single(h.Gaps);
+        Assert.Null(gap.EarliestSequence);
+        Assert.Equal(9, gap.LatestSequence);
+        socket.OnClose!(1006);
+        Eventually(() => { lock (h.Pending) return h.Pending.Any(p => !p.Task.IsCompleted); });
+        h.Fire();
+        var next = h.Socket(1);
+        await next.Emit(Ready(20));
+        Assert.Equal(9, next.Sent.Last().GetProperty("fromSequence").GetInt64());
+    }
+
+    [Fact]
+    public async Task FractionalHeartbeatAndSendPacing()
+    {
+        var h = new Harness();
+        for (var i = 0; i < 12; i++) h.Client.Subscribe(null, null, _ => { });
+        var socket = h.Socket();
+        await socket.Emit(new { type = "ready", latestSequence = 5, heartbeatSeconds = 0.25, limits = new { maxMessagesPerSecond = 10 } });
+        Eventually(() => { lock (h.Pending) return h.Delays.Count > 0; });
+        Assert.Contains(TimeSpan.FromSeconds(0.25), h.Delays);
+        Assert.Equal(10, socket.Types().Count()); // the window is full: two subscribes wait
+        for (var i = 0; i < 300 && socket.Types().Count() < 12; i++) await Task.Delay(10);
+        Assert.Equal(12, socket.Types().Count());
+        Assert.All(socket.Types(), t => Assert.Equal("subscribe", t));
     }
 }

@@ -160,14 +160,30 @@ namespace Finatic.Server.Client
                 return AccountValueHistory.ScopeEnumToJsonValue(accountValueHistoryScopeEnum);
             if (obj is AccountValueHistory.GroupByEnum accountValueHistoryGroupByEnum)
                 return AccountValueHistory.GroupByEnumToJsonValue(accountValueHistoryGroupByEnum);
+            if (obj is AllocationBucket.ValueSourceEnum allocationBucketValueSourceEnum)
+                return AllocationBucket.ValueSourceEnumToJsonValue(allocationBucketValueSourceEnum);
             if (obj is AuthenticationType authenticationType)
                 return AuthenticationTypeValueConverter.ToJsonValue(authenticationType);
             if (obj is BrokerConnectionOffboardingResult.ActionEnum brokerConnectionOffboardingResultActionEnum)
                 return BrokerConnectionOffboardingResult.ActionEnumToJsonValue(brokerConnectionOffboardingResultActionEnum);
             if (obj is BrokerConnectionOffboardingResult.StateEnum brokerConnectionOffboardingResultStateEnum)
                 return BrokerConnectionOffboardingResult.StateEnumToJsonValue(brokerConnectionOffboardingResultStateEnum);
+            if (obj is BrokerRealizedCheck.StatusEnum brokerRealizedCheckStatusEnum)
+                return BrokerRealizedCheck.StatusEnumToJsonValue(brokerRealizedCheckStatusEnum);
+            if (obj is BrokerRealizedCheck.WindowEnum brokerRealizedCheckWindowEnum)
+                return BrokerRealizedCheck.WindowEnumToJsonValue(brokerRealizedCheckWindowEnum);
             if (obj is CatalogEnvironment catalogEnvironment)
                 return CatalogEnvironmentValueConverter.ToJsonValue(catalogEnvironment);
+            if (obj is ConvertedLine.StatusEnum convertedLineStatusEnum)
+                return ConvertedLine.StatusEnumToJsonValue(convertedLineStatusEnum);
+            if (obj is ConvertedTotal.RateTypeEnum convertedTotalRateTypeEnum)
+                return ConvertedTotal.RateTypeEnumToJsonValue(convertedTotalRateTypeEnum);
+            if (obj is CoverageExclusion.ReasonEnum coverageExclusionReasonEnum)
+                return CoverageExclusion.ReasonEnumToJsonValue(coverageExclusionReasonEnum);
+            if (obj is CurrencyRiskAdjusted.ReasonEnum currencyRiskAdjustedReasonEnum)
+                return CurrencyRiskAdjusted.ReasonEnumToJsonValue(currencyRiskAdjustedReasonEnum);
+            if (obj is DailyValue.BasisEnum dailyValueBasisEnum)
+                return DailyValue.BasisEnumToJsonValue(dailyValueBasisEnum);
             if (obj is DeliveryMode deliveryMode)
                 return DeliveryModeValueConverter.ToJsonValue(deliveryMode);
             if (obj is FDXAccountGrantBatchRevoke.ConfirmationEnum fDXAccountGrantBatchRevokeConfirmationEnum)
@@ -180,14 +196,6 @@ namespace Finatic.Server.Client
                 return FDXBrokerOrderCommandResult.ExecutionStrategyEnumToJsonValue(fDXBrokerOrderCommandResultExecutionStrategyEnum);
             if (obj is FDXFutureInstrumentDetails.IdentityQualityEnum fDXFutureInstrumentDetailsIdentityQualityEnum)
                 return FDXFutureInstrumentDetails.IdentityQualityEnumToJsonValue(fDXFutureInstrumentDetailsIdentityQualityEnum);
-            if (obj is FDXHistoryCoverageReceipt.BoundaryModeEnum fDXHistoryCoverageReceiptBoundaryModeEnum)
-                return FDXHistoryCoverageReceipt.BoundaryModeEnumToJsonValue(fDXHistoryCoverageReceiptBoundaryModeEnum);
-            if (obj is FDXHistoryCoverageReceipt.StatusEnum fDXHistoryCoverageReceiptStatusEnum)
-                return FDXHistoryCoverageReceipt.StatusEnumToJsonValue(fDXHistoryCoverageReceiptStatusEnum);
-            if (obj is FDXHistoryCoverageReceipt.ExhaustionEvidenceEnum fDXHistoryCoverageReceiptExhaustionEvidenceEnum)
-                return FDXHistoryCoverageReceipt.ExhaustionEvidenceEnumToJsonValue(fDXHistoryCoverageReceiptExhaustionEvidenceEnum);
-            if (obj is FDXHistoryCoverageReceipt.VarVersionEnum fDXHistoryCoverageReceiptVarVersionEnum)
-                return FDXHistoryCoverageReceipt.VarVersionEnumToJsonValue(fDXHistoryCoverageReceiptVarVersionEnum).ToString();
             if (obj is FDXInstrumentDescriptor.VarVersionEnum fDXInstrumentDescriptorVarVersionEnum)
                 return FDXInstrumentDescriptor.VarVersionEnumToJsonValue(fDXInstrumentDescriptorVarVersionEnum);
             if (obj is FDXOptionInstrumentDetails.OptionTypeEnum fDXOptionInstrumentDetailsOptionTypeEnum)
@@ -206,20 +214,14 @@ namespace Finatic.Server.Client
                 return FDXOrderTypeValueConverter.ToJsonValue(fDXOrderType);
             if (obj is FDXPartialOptionInstrumentDetails.OptionTypeEnum fDXPartialOptionInstrumentDetailsOptionTypeEnum)
                 return FDXPartialOptionInstrumentDetails.OptionTypeEnumToJsonValue(fDXPartialOptionInstrumentDetailsOptionTypeEnum);
-            if (obj is FDXPersistenceAuditReceipt.StatusEnum fDXPersistenceAuditReceiptStatusEnum)
-                return FDXPersistenceAuditReceipt.StatusEnumToJsonValue(fDXPersistenceAuditReceiptStatusEnum);
-            if (obj is FDXPersistenceAuditReceipt.VarVersionEnum fDXPersistenceAuditReceiptVarVersionEnum)
-                return FDXPersistenceAuditReceipt.VarVersionEnumToJsonValue(fDXPersistenceAuditReceiptVarVersionEnum).ToString();
+            if (obj is FDXPositionActionResult.ActionEnum fDXPositionActionResultActionEnum)
+                return FDXPositionActionResult.ActionEnumToJsonValue(fDXPositionActionResultActionEnum);
             if (obj is FDXPositionSide fDXPositionSide)
                 return FDXPositionSideValueConverter.ToJsonValue(fDXPositionSide);
             if (obj is FDXPositionStatus fDXPositionStatus)
                 return FDXPositionStatusValueConverter.ToJsonValue(fDXPositionStatus);
             if (obj is FDXSecurityIdType fDXSecurityIdType)
                 return FDXSecurityIdTypeValueConverter.ToJsonValue(fDXSecurityIdType);
-            if (obj is FDXSyncSummaryData.OriginEnum fDXSyncSummaryDataOriginEnum)
-                return FDXSyncSummaryData.OriginEnumToJsonValue(fDXSyncSummaryDataOriginEnum);
-            if (obj is FDXSyncSummaryData.ContractVersionEnum fDXSyncSummaryDataContractVersionEnum)
-                return FDXSyncSummaryData.ContractVersionEnumToJsonValue(fDXSyncSummaryDataContractVersionEnum);
             if (obj is FDXTimeInForce fDXTimeInForce)
                 return FDXTimeInForceValueConverter.ToJsonValue(fDXTimeInForce);
             if (obj is FDXWebhookEventDefinition.EnvironmentsEnum fDXWebhookEventDefinitionEnvironmentsEnum)
@@ -230,6 +232,12 @@ namespace Finatic.Server.Client
                 return FDXWebhookPayload.EventTypeEnumToJsonValue(fDXWebhookPayloadEventTypeEnum);
             if (obj is FDXWebhookPayload.SchemaVersionEnum fDXWebhookPayloadSchemaVersionEnum)
                 return FDXWebhookPayload.SchemaVersionEnumToJsonValue(fDXWebhookPayloadSchemaVersionEnum);
+            if (obj is FDXWebhookRedelivery.StatusEnum fDXWebhookRedeliveryStatusEnum)
+                return FDXWebhookRedelivery.StatusEnumToJsonValue(fDXWebhookRedeliveryStatusEnum);
+            if (obj is FDXWebhookRedeliveryCreate.VarEnvironmentEnum fDXWebhookRedeliveryCreateVarEnvironmentEnum)
+                return FDXWebhookRedeliveryCreate.VarEnvironmentEnumToJsonValue(fDXWebhookRedeliveryCreateVarEnvironmentEnum);
+            if (obj is FDXWebhookRedeliveryCreate.EventTypesEnum fDXWebhookRedeliveryCreateEventTypesEnum)
+                return FDXWebhookRedeliveryCreate.EventTypesEnumToJsonValue(fDXWebhookRedeliveryCreateEventTypesEnum);
             if (obj is FDXWebhookSubscription.VarEnvironmentEnum fDXWebhookSubscriptionVarEnvironmentEnum)
                 return FDXWebhookSubscription.VarEnvironmentEnumToJsonValue(fDXWebhookSubscriptionVarEnvironmentEnum);
             if (obj is FDXWebhookSubscription.StatusEnum fDXWebhookSubscriptionStatusEnum)
@@ -250,26 +258,54 @@ namespace Finatic.Server.Client
                 return HealthFreshnessValueConverter.ToJsonValue(healthFreshness);
             if (obj is HealthStatus healthStatus)
                 return HealthStatusValueConverter.ToJsonValue(healthStatus);
+            if (obj is Holding.ChangeTimeBasisEnum holdingChangeTimeBasisEnum)
+                return Holding.ChangeTimeBasisEnumToJsonValue(holdingChangeTimeBasisEnum);
+            if (obj is Holding.KindEnum holdingKindEnum)
+                return Holding.KindEnumToJsonValue(holdingKindEnum);
+            if (obj is Holding.SourceEnum holdingSourceEnum)
+                return Holding.SourceEnumToJsonValue(holdingSourceEnum);
+            if (obj is Holding.ValidToBasisEnum holdingValidToBasisEnum)
+                return Holding.ValidToBasisEnumToJsonValue(holdingValidToBasisEnum);
+            if (obj is HoldingChange.ChangeTimeBasisEnum holdingChangeChangeTimeBasisEnum)
+                return HoldingChange.ChangeTimeBasisEnumToJsonValue(holdingChangeChangeTimeBasisEnum);
+            if (obj is HoldingChange.KindEnum holdingChangeKindEnum)
+                return HoldingChange.KindEnumToJsonValue(holdingChangeKindEnum);
+            if (obj is HoldingChange.SourceEnum holdingChangeSourceEnum)
+                return HoldingChange.SourceEnumToJsonValue(holdingChangeSourceEnum);
+            if (obj is HoldingsCoverage.ReasonEnum holdingsCoverageReasonEnum)
+                return HoldingsCoverage.ReasonEnumToJsonValue(holdingsCoverageReasonEnum);
             if (obj is IntegrationKind integrationKind)
                 return IntegrationKindValueConverter.ToJsonValue(integrationKind);
             if (obj is ModifyStrategy modifyStrategy)
                 return ModifyStrategyValueConverter.ToJsonValue(modifyStrategy);
-            if (obj is MtIngestDnsRecord.TypeEnum mtIngestDnsRecordTypeEnum)
-                return MtIngestDnsRecord.TypeEnumToJsonValue(mtIngestDnsRecordTypeEnum);
-            if (obj is MtIngestHostPending.StatusEnum mtIngestHostPendingStatusEnum)
-                return MtIngestHostPending.StatusEnumToJsonValue(mtIngestHostPendingStatusEnum);
+            if (obj is NotComputed.ReasonCodeEnum notComputedReasonCodeEnum)
+                return NotComputed.ReasonCodeEnumToJsonValue(notComputedReasonCodeEnum);
+            if (obj is OpenPosition.AccountModeEnum openPositionAccountModeEnum)
+                return OpenPosition.AccountModeEnumToJsonValue(openPositionAccountModeEnum);
+            if (obj is OpenPosition.UnrealizedPlSourceEnum openPositionUnrealizedPlSourceEnum)
+                return OpenPosition.UnrealizedPlSourceEnumToJsonValue(openPositionUnrealizedPlSourceEnum);
+            if (obj is OpenPosition.ValueSourceEnum openPositionValueSourceEnum)
+                return OpenPosition.ValueSourceEnumToJsonValue(openPositionValueSourceEnum);
+            if (obj is PositionConcentration.ScopeEnum positionConcentrationScopeEnum)
+                return PositionConcentration.ScopeEnumToJsonValue(positionConcentrationScopeEnum);
             if (obj is RealizedTrade.DirectionEnum realizedTradeDirectionEnum)
                 return RealizedTrade.DirectionEnumToJsonValue(realizedTradeDirectionEnum);
             if (obj is ReleaseStage releaseStage)
                 return ReleaseStageValueConverter.ToJsonValue(releaseStage);
             if (obj is ResourceKind resourceKind)
                 return ResourceKindValueConverter.ToJsonValue(resourceKind);
+            if (obj is RiskAdjustedReturns.ScopeEnum riskAdjustedReturnsScopeEnum)
+                return RiskAdjustedReturns.ScopeEnumToJsonValue(riskAdjustedReturnsScopeEnum);
+            if (obj is RiskFreeRate.SourceEnum riskFreeRateSourceEnum)
+                return RiskFreeRate.SourceEnumToJsonValue(riskFreeRateSourceEnum);
             if (obj is ServiceReason serviceReason)
                 return ServiceReasonValueConverter.ToJsonValue(serviceReason);
             if (obj is SessionStatus sessionStatus)
                 return SessionStatusValueConverter.ToJsonValue(sessionStatus);
             if (obj is SessionSyncAccountStatus.UnavailableResourceReasonEnum sessionSyncAccountStatusUnavailableResourceReasonEnum)
                 return SessionSyncAccountStatus.UnavailableResourceReasonEnumToJsonValue(sessionSyncAccountStatusUnavailableResourceReasonEnum);
+            if (obj is Streak.KindEnum streakKindEnum)
+                return Streak.KindEnumToJsonValue(streakKindEnum);
             if (obj is StreamCapability streamCapability)
                 return StreamCapabilityValueConverter.ToJsonValue(streamCapability);
             if (obj is StreamHealthStatus streamHealthStatus)
@@ -282,6 +318,14 @@ namespace Finatic.Server.Client
                 return TimingTransportValueConverter.ToJsonValue(timingTransport);
             if (obj is TimingUnit timingUnit)
                 return TimingUnitValueConverter.ToJsonValue(timingUnit);
+            if (obj is TradingBehavior.ScopeEnum tradingBehaviorScopeEnum)
+                return TradingBehavior.ScopeEnumToJsonValue(tradingBehaviorScopeEnum);
+            if (obj is TradingBehavior.BasisEnum tradingBehaviorBasisEnum)
+                return TradingBehavior.BasisEnumToJsonValue(tradingBehaviorBasisEnum);
+            if (obj is TradingBehavior.MethodEnum tradingBehaviorMethodEnum)
+                return TradingBehavior.MethodEnumToJsonValue(tradingBehaviorMethodEnum);
+            if (obj is TradingBehavior.TimezoneEnum tradingBehaviorTimezoneEnum)
+                return TradingBehavior.TimezoneEnumToJsonValue(tradingBehaviorTimezoneEnum);
             if (obj is UnreconciledInstrument.ReasonEnum unreconciledInstrumentReasonEnum)
                 return UnreconciledInstrument.ReasonEnumToJsonValue(unreconciledInstrumentReasonEnum);
             if (obj is UserOffboardingConnectionResult.ActionEnum userOffboardingConnectionResultActionEnum)

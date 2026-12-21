@@ -2,6 +2,7 @@ generatorName: csharp
 library: generichost
 inputSpec: /work/spec/curated/server.json
 outputDir: /work
+templateDir: /work/templates
 gitHost: github.com
 gitUserId: FinaticORG
 gitRepoId: FinaticServerSDK-DotNet

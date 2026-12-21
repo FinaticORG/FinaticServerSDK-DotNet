@@ -36,7 +36,7 @@ namespace Finatic.Server.Model
         /// <param name="data">data</param>
         /// <param name="meta">meta</param>
         [JsonConstructor]
-        public SuccessPayloadListDictStrAny2(Option<List<FDXV1Transaction>?> data = default, Option<Dictionary<string, Object>?> meta = default)
+        public SuccessPayloadListDictStrAny2(Option<List<FDXV1Transaction>?> data = default, Option<PageMeta?> meta = default)
         {
             DataOption = data;
             MetaOption = meta;
@@ -63,13 +63,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Dictionary<string, Object>?> MetaOption { get; private set; }
+        public Option<PageMeta?> MetaOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Meta
         /// </summary>
         [JsonPropertyName("meta")]
-        public Dictionary<string, Object>? Meta { get { return this.MetaOption; } set { this.MetaOption = new(value); } }
+        public PageMeta? Meta { get { return this.MetaOption; } set { this.MetaOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -126,7 +126,7 @@ namespace Finatic.Server.Model
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
             Option<List<FDXV1Transaction>?> data = default;
-            Option<Dictionary<string, Object>?> meta = default;
+            Option<PageMeta?> meta = default;
 
             while (utf8JsonReader.Read())
             {
@@ -147,7 +147,7 @@ namespace Finatic.Server.Model
                             data = new Option<List<FDXV1Transaction>?>(JsonSerializer.Deserialize<List<FDXV1Transaction>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "meta":
-                            meta = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
+                            meta = new Option<PageMeta?>(JsonSerializer.Deserialize<PageMeta>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         default:
                             break;

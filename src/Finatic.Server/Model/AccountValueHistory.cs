@@ -35,6 +35,7 @@ namespace Finatic.Server.Model
         /// </summary>
         /// <param name="currencies">One entry per currency; totals are never converted.</param>
         /// <param name="scope">account: one account; accounts: every account the session can read; user/company: dashboard scopes.</param>
+        /// <param name="converted">converted</param>
         /// <param name="coverageStart">coverageStart</param>
         /// <param name="endDate">endDate</param>
         /// <param name="groupBy">groupBy</param>
@@ -43,10 +44,11 @@ namespace Finatic.Server.Model
         /// <param name="startDate">startDate</param>
         /// <param name="totalCurrency">totalCurrency</param>
         [JsonConstructor]
-        public AccountValueHistory(List<CurrencyValueHistory> currencies, ScopeEnum scope, DateOnly? coverageStart = default, DateOnly? endDate = default, Option<GroupByEnum?> groupBy = default, Option<decimal?> latestValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
+        public AccountValueHistory(List<CurrencyValueHistory> currencies, ScopeEnum scope, Option<ConvertedTotal?> converted = default, DateOnly? coverageStart = default, DateOnly? endDate = default, Option<GroupByEnum?> groupBy = default, Option<decimal?> latestValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
         {
             Currencies = currencies;
             Scope = scope;
+            ConvertedOption = converted;
             CoverageStart = coverageStart;
             EndDate = endDate;
             GroupByOption = groupBy;
@@ -251,6 +253,19 @@ namespace Finatic.Server.Model
         public List<CurrencyValueHistory> Currencies { get; set; }
 
         /// <summary>
+        /// Used to track the state of Converted
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<ConvertedTotal?> ConvertedOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Converted
+        /// </summary>
+        [JsonPropertyName("converted")]
+        public ConvertedTotal? Converted { get { return this.ConvertedOption; } set { this.ConvertedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets CoverageStart
         /// </summary>
         [JsonPropertyName("coverageStart")]
@@ -324,6 +339,7 @@ namespace Finatic.Server.Model
             sb.Append("class AccountValueHistory {\n");
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
+            sb.Append("  Converted: ").Append(Converted).Append("\n");
             sb.Append("  CoverageStart: ").Append(CoverageStart).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
             sb.Append("  GroupBy: ").Append(GroupBy).Append("\n");
@@ -386,6 +402,7 @@ namespace Finatic.Server.Model
 
             Option<List<CurrencyValueHistory>?> currencies = default;
             Option<AccountValueHistory.ScopeEnum?> scope = default;
+            Option<ConvertedTotal?> converted = default;
             Option<DateOnly?> coverageStart = default;
             Option<DateOnly?> endDate = default;
             Option<AccountValueHistory.GroupByEnum?> groupBy = default;
@@ -417,6 +434,9 @@ namespace Finatic.Server.Model
                             if (scopeRawValue != null)
                                 scope = new Option<AccountValueHistory.ScopeEnum?>(AccountValueHistory.ScopeEnumFromStringOrDefault(scopeRawValue));
                             break;
+                        case "converted":
+                            converted = new Option<ConvertedTotal?>(JsonSerializer.Deserialize<ConvertedTotal>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         case "coverageStart":
                             coverageStart = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -429,7 +449,7 @@ namespace Finatic.Server.Model
                                 groupBy = new Option<AccountValueHistory.GroupByEnum?>(AccountValueHistory.GroupByEnumFromStringOrDefault(groupByRawValue));
                             break;
                         case "latestValue":
-                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "latestValueByCurrency":
                             latestValueByCurrency = new Option<Dictionary<string, TotalvaluebycurrencyValue>?>(JsonSerializer.Deserialize<Dictionary<string, TotalvaluebycurrencyValue>>(ref utf8JsonReader, jsonSerializerOptions)!);
@@ -470,7 +490,7 @@ namespace Finatic.Server.Model
             if (latestValueByCurrency.IsSet && latestValueByCurrency.Value == null)
                 throw new ArgumentNullException(nameof(latestValueByCurrency), "Property is not nullable for class AccountValueHistory.");
 
-            return new AccountValueHistory(currencies.Value!, scope.Value!.Value!, coverageStart.Value!, endDate.Value!, groupBy, latestValue, latestValueByCurrency, startDate.Value!, totalCurrency);
+            return new AccountValueHistory(currencies.Value!, scope.Value!.Value!, converted, coverageStart.Value!, endDate.Value!, groupBy, latestValue, latestValueByCurrency, startDate.Value!, totalCurrency);
         }
 
         /// <summary>
@@ -507,6 +527,14 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, accountValueHistory.Currencies, jsonSerializerOptions);
             var scopeRawValue = AccountValueHistory.ScopeEnumToJsonValue(accountValueHistory.Scope);
             writer.WriteString("scope", scopeRawValue);
+            if (accountValueHistory.ConvertedOption.IsSet)
+                if (accountValueHistory.ConvertedOption.Value != null)
+                {
+                    writer.WritePropertyName("converted");
+                    JsonSerializer.Serialize(writer, accountValueHistory.Converted, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("converted");
             if (accountValueHistory.CoverageStart != null)
                 writer.WriteString("coverageStart", accountValueHistory.CoverageStart.Value.ToString(CoverageStartFormat));
             else

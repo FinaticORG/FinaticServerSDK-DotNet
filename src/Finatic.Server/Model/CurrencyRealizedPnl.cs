@@ -225,7 +225,7 @@ namespace Finatic.Server.Model
                             bySymbol = new Option<List<SymbolRealizedPnl>?>(JsonSerializer.Deserialize<List<SymbolRealizedPnl>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "partialRealizedPnl":
-                            partialRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            partialRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "stats":
                             stats = new Option<TradeStats?>(JsonSerializer.Deserialize<TradeStats>(ref utf8JsonReader, jsonSerializerOptions)!);
@@ -240,13 +240,13 @@ namespace Finatic.Server.Model
                             currency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "fees":
-                            fees = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            fees = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "grossRealizedPnl":
-                            grossRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            grossRealizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "realizedPnl":
-                            realizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            realizedPnl = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

@@ -38,17 +38,19 @@ namespace Finatic.Server.Model
         /// <param name="modifyOrder">Whether orders can be modified; see notes for qualified behavior.</param>
         /// <param name="orderExecution">orderExecution</param>
         /// <param name="placeOrder">Whether orders can be placed through this integration.</param>
+        /// <param name="positionActions">Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.</param>
         /// <param name="resources">Capabilities keyed by canonical resource.</param>
         /// <param name="streaming">Whether live updates are streamed rather than only polled.</param>
         /// <param name="trading">Trading capabilities keyed by asset class.</param>
         [JsonConstructor]
-        public PublicIntegrationCapabilities(PublicFeatureCapability accountRiskStatus, PublicFeatureCapability cancelOrder, PublicFeatureCapability modifyOrder, PublicOrderExecutionCapability orderExecution, PublicFeatureCapability placeOrder, Dictionary<string, PublicResourceCapability> resources, PublicFeatureCapability streaming, Dictionary<string, PublicTradeCapability> trading)
+        public PublicIntegrationCapabilities(PublicFeatureCapability accountRiskStatus, PublicFeatureCapability cancelOrder, PublicFeatureCapability modifyOrder, PublicOrderExecutionCapability orderExecution, PublicFeatureCapability placeOrder, PublicFeatureCapability positionActions, Dictionary<string, PublicResourceCapability> resources, PublicFeatureCapability streaming, Dictionary<string, PublicTradeCapability> trading)
         {
             AccountRiskStatus = accountRiskStatus;
             CancelOrder = cancelOrder;
             ModifyOrder = modifyOrder;
             OrderExecution = orderExecution;
             PlaceOrder = placeOrder;
+            PositionActions = positionActions;
             Resources = resources;
             Streaming = streaming;
             Trading = trading;
@@ -92,6 +94,13 @@ namespace Finatic.Server.Model
         public PublicFeatureCapability PlaceOrder { get; set; }
 
         /// <summary>
+        /// Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.
+        /// </summary>
+        /// <value>Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.</value>
+        [JsonPropertyName("positionActions")]
+        public PublicFeatureCapability PositionActions { get; set; }
+
+        /// <summary>
         /// Capabilities keyed by canonical resource.
         /// </summary>
         /// <value>Capabilities keyed by canonical resource.</value>
@@ -125,6 +134,7 @@ namespace Finatic.Server.Model
             sb.Append("  ModifyOrder: ").Append(ModifyOrder).Append("\n");
             sb.Append("  OrderExecution: ").Append(OrderExecution).Append("\n");
             sb.Append("  PlaceOrder: ").Append(PlaceOrder).Append("\n");
+            sb.Append("  PositionActions: ").Append(PositionActions).Append("\n");
             sb.Append("  Resources: ").Append(Resources).Append("\n");
             sb.Append("  Streaming: ").Append(Streaming).Append("\n");
             sb.Append("  Trading: ").Append(Trading).Append("\n");
@@ -170,6 +180,7 @@ namespace Finatic.Server.Model
             Option<PublicFeatureCapability?> modifyOrder = default;
             Option<PublicOrderExecutionCapability?> orderExecution = default;
             Option<PublicFeatureCapability?> placeOrder = default;
+            Option<PublicFeatureCapability?> positionActions = default;
             Option<Dictionary<string, PublicResourceCapability>?> resources = default;
             Option<PublicFeatureCapability?> streaming = default;
             Option<Dictionary<string, PublicTradeCapability>?> trading = default;
@@ -204,6 +215,9 @@ namespace Finatic.Server.Model
                         case "placeOrder":
                             placeOrder = new Option<PublicFeatureCapability?>(JsonSerializer.Deserialize<PublicFeatureCapability>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
+                        case "positionActions":
+                            positionActions = new Option<PublicFeatureCapability?>(JsonSerializer.Deserialize<PublicFeatureCapability>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "resources":
                             resources = new Option<Dictionary<string, PublicResourceCapability>?>(JsonSerializer.Deserialize<Dictionary<string, PublicResourceCapability>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
@@ -234,6 +248,9 @@ namespace Finatic.Server.Model
             if (!placeOrder.IsSet)
                 throw new ArgumentException("Property is required for class PublicIntegrationCapabilities.", nameof(placeOrder));
 
+            if (!positionActions.IsSet)
+                throw new ArgumentException("Property is required for class PublicIntegrationCapabilities.", nameof(positionActions));
+
             if (!resources.IsSet)
                 throw new ArgumentException("Property is required for class PublicIntegrationCapabilities.", nameof(resources));
 
@@ -258,6 +275,9 @@ namespace Finatic.Server.Model
             if (placeOrder.IsSet && placeOrder.Value == null)
                 throw new ArgumentNullException(nameof(placeOrder), "Property is not nullable for class PublicIntegrationCapabilities.");
 
+            if (positionActions.IsSet && positionActions.Value == null)
+                throw new ArgumentNullException(nameof(positionActions), "Property is not nullable for class PublicIntegrationCapabilities.");
+
             if (resources.IsSet && resources.Value == null)
                 throw new ArgumentNullException(nameof(resources), "Property is not nullable for class PublicIntegrationCapabilities.");
 
@@ -267,7 +287,7 @@ namespace Finatic.Server.Model
             if (trading.IsSet && trading.Value == null)
                 throw new ArgumentNullException(nameof(trading), "Property is not nullable for class PublicIntegrationCapabilities.");
 
-            return new PublicIntegrationCapabilities(accountRiskStatus.Value!, cancelOrder.Value!, modifyOrder.Value!, orderExecution.Value!, placeOrder.Value!, resources.Value!, streaming.Value!, trading.Value!);
+            return new PublicIntegrationCapabilities(accountRiskStatus.Value!, cancelOrder.Value!, modifyOrder.Value!, orderExecution.Value!, placeOrder.Value!, positionActions.Value!, resources.Value!, streaming.Value!, trading.Value!);
         }
 
         /// <summary>
@@ -309,6 +329,9 @@ namespace Finatic.Server.Model
             if (publicIntegrationCapabilities.PlaceOrder == null)
                 throw new ArgumentNullException(nameof(publicIntegrationCapabilities.PlaceOrder), "Property is required for class PublicIntegrationCapabilities.");
 
+            if (publicIntegrationCapabilities.PositionActions == null)
+                throw new ArgumentNullException(nameof(publicIntegrationCapabilities.PositionActions), "Property is required for class PublicIntegrationCapabilities.");
+
             if (publicIntegrationCapabilities.Resources == null)
                 throw new ArgumentNullException(nameof(publicIntegrationCapabilities.Resources), "Property is required for class PublicIntegrationCapabilities.");
 
@@ -328,6 +351,8 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, publicIntegrationCapabilities.OrderExecution, jsonSerializerOptions);
             writer.WritePropertyName("placeOrder");
             JsonSerializer.Serialize(writer, publicIntegrationCapabilities.PlaceOrder, jsonSerializerOptions);
+            writer.WritePropertyName("positionActions");
+            JsonSerializer.Serialize(writer, publicIntegrationCapabilities.PositionActions, jsonSerializerOptions);
             writer.WritePropertyName("resources");
             JsonSerializer.Serialize(writer, publicIntegrationCapabilities.Resources, jsonSerializerOptions);
             writer.WritePropertyName("streaming");

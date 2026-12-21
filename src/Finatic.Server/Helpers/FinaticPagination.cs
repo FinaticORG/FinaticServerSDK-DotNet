@@ -30,6 +30,19 @@ namespace Finatic.Server
             return new FinaticPage<T>((IReadOnlyList<T>?)data(envelope) ?? Array.Empty<T>(), meta(envelope));
         }
 
+        /// <summary>The typed <c>success.meta</c> of a generated list response as the map a <see cref="FinaticPage{T}"/> carries.</summary>
+        public static Dictionary<string, object>? MetaOf(PageMeta? meta)
+        {
+            if (meta == null) return null;
+            var map = new Dictionary<string, object> { ["has_more"] = meta.HasMore, ["limit"] = meta.Limit };
+            if (meta.NextPageToken is string token) map["next_page_token"] = token;
+            if (meta.NextOffset is int next) map["next_offset"] = next;
+            if (meta.Offset is int offset) map["offset"] = offset;
+            if (meta.Cursor is string cursor) map["cursor"] = cursor;
+            if (meta.SyncBatchId is string batch) map["sync_batch_id"] = batch;
+            return map;
+        }
+
         internal static IAsyncEnumerable<T> TokenPages<T>(Func<string?, CancellationToken, Task<FinaticPage<T>>> fetch, CancellationToken cancellationToken = default) =>
             FinaticPagination.PaginateAsync<T>((request, ct) => fetch(request.PageToken, ct), cancellationToken);
 
@@ -45,7 +58,7 @@ namespace Finatic.Server
             TokenPages<FDXBrokerOrder>(async (token, ct) =>
             {
                 var r = await Accounts.ListOrdersAsync(accountId, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ToPage<FDXBrokerOrderListEnvelope, FDXBrokerOrder>("list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+                return ToPage<FDXBrokerOrderListEnvelope, FDXBrokerOrder>("list orders", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => MetaOf(e.Success?.Meta));
             }, cancellationToken);
 
         /// <summary>Every position of an account (page tokens).</summary>
@@ -53,7 +66,7 @@ namespace Finatic.Server
             TokenPages<FDXBrokerPosition>(async (token, ct) =>
             {
                 var r = await Accounts.ListPositionsAsync(accountId, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ToPage<FDXBrokerPositionListEnvelope, FDXBrokerPosition>("list positions", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+                return ToPage<FDXBrokerPositionListEnvelope, FDXBrokerPosition>("list positions", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => MetaOf(e.Success?.Meta));
             }, cancellationToken);
 
         /// <summary>Every balance row of an account (page tokens).</summary>
@@ -61,7 +74,7 @@ namespace Finatic.Server
             TokenPages<FDXV1Balance>(async (token, ct) =>
             {
                 var r = await Accounts.ListBalancesAsync(accountId, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ToPage<FDXV1BalanceListEnvelope, FDXV1Balance>("list balances", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+                return ToPage<FDXV1BalanceListEnvelope, FDXV1Balance>("list balances", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => MetaOf(e.Success?.Meta));
             }, cancellationToken);
 
         /// <summary>Every transaction of an account (page tokens).</summary>
@@ -69,15 +82,7 @@ namespace Finatic.Server
             TokenPages<FDXV1Transaction>(async (token, ct) =>
             {
                 var r = await Accounts.ListTransactionsAsync(accountId, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ToPage<FDXV1TransactionListEnvelope, FDXV1Transaction>("list transactions", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
-            }, cancellationToken);
-
-        /// <summary>Every row of an account resource (GET /api/v1/accounts/{accountId}/{resource}).</summary>
-        public IAsyncEnumerable<Dictionary<string, object>> IterateAccountResourceAsync(Guid accountId, string resource, int? limit = null, CancellationToken cancellationToken = default) =>
-            TokenPages<Dictionary<string, object>>(async (token, ct) =>
-            {
-                var r = await Accounts.GetAccountResourceAsync(accountId, resource, limit: Limit(limit), pageToken: Token(token), cancellationToken: ct).ConfigureAwait(false);
-                return ObjectPage("list " + resource, r, r.Ok);
+                return ToPage<FDXV1TransactionListEnvelope, FDXV1Transaction>("list transactions", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => MetaOf(e.Success?.Meta));
             }, cancellationToken);
 
         /// <summary>Every fill of an order (offset paging, limit &lt;= 1000).</summary>
@@ -86,11 +91,8 @@ namespace Finatic.Server
             {
                 var r = await Accounts.ListOrderFillsAsync(accountId, orderId, limit: Limit(limit),
                     offset: offset > 0 ? new Option<int>(offset) : default, cancellationToken: ct).ConfigureAwait(false);
-                return ToPage<FDXBrokerOrderFillListEnvelope, FDXBrokerOrderFill>("list fills", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
+                return ToPage<FDXBrokerOrderFillListEnvelope, FDXBrokerOrderFill>("list fills", r, r.Ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => MetaOf(e.Success?.Meta));
             }, cancellationToken);
-
-        private static FinaticPage<Dictionary<string, object>> ObjectPage(string what, IApiResponse response, Func<ObjectListEnvelope?> ok) =>
-            ToPage<ObjectListEnvelope, Dictionary<string, object>>(what, response, ok, e => e.Error, e => e.TraceId, e => e.Success?.Data, e => e.Success?.Meta);
     }
 }
 
@@ -102,6 +104,23 @@ namespace Finatic.Server
     /// <summary>What to fetch next: <see cref="PageToken"/> (null first) in token mode, <see cref="Offset"/> (0 first) in offset mode.</summary>
     public readonly record struct FinaticPageRequest(string? PageToken, int Offset);
 
+    /// <summary>
+    /// The API said more pages exist (<c>has_more</c>) but gave no usable cursor: the next page token
+    /// or offset is missing, empty, already used, or does not advance. Rows already yielded are valid;
+    /// the listing is incomplete.
+    /// </summary>
+    public sealed class FinaticPaginationException : InvalidOperationException
+    {
+        /// <summary>The error code shared by every Finatic SDK for a stalled cursor.</summary>
+        public const string StalledCode = "PAGINATION_STALLED";
+
+        /// <summary>Always <see cref="StalledCode"/> (<c>PAGINATION_STALLED</c>).</summary>
+        public string Code => StalledCode;
+
+        /// <summary>Create the error.</summary>
+        public FinaticPaginationException(string message) : base(message) { }
+    }
+
     /// <summary>Generic auto-pagination over any generated list call.</summary>
     public static class FinaticPagination
     {
@@ -109,14 +128,16 @@ namespace Finatic.Server
         /// Yield every row lazily. <paramref name="fetch"/> fetches one page for the request (send
         /// <c>page_token</c> or <c>offset</c> as your endpoint takes) and returns it via
         /// <see cref="FinaticServerClient.ToPage{TEnv, T}"/>. Follows <c>meta.next_page_token</c> or
-        /// <c>meta.next_offset</c> while <c>meta.has_more</c>; stops on a missing or repeated token or a
-        /// non-advancing offset. A failed page throws <see cref="FinaticApiException"/>.
+        /// <c>meta.next_offset</c> while <c>meta.has_more</c>. A failed page throws <see cref="FinaticApiException"/>;
+        /// <c>has_more</c> with a missing, empty or already used token and no advancing offset throws
+        /// <see cref="FinaticPaginationException"/> after the rows already fetched, instead of ending silently.
         /// </summary>
         public static async IAsyncEnumerable<T> PaginateAsync<T>(Func<FinaticPageRequest, CancellationToken, Task<FinaticPage<T>>> fetch,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             string? token = null;
             var offset = 0;
+            var usedTokens = new HashSet<string>(StringComparer.Ordinal);
             while (true)
             {
                 var page = await fetch(new FinaticPageRequest(token, offset), cancellationToken).ConfigureAwait(false);
@@ -125,12 +146,13 @@ namespace Finatic.Server
                 var nextToken = MetaString(page.Meta, "next_page_token");
                 if (!string.IsNullOrEmpty(nextToken))
                 {
-                    if (nextToken == token) yield break;
+                    if (!usedTokens.Add(nextToken))
+                        throw new FinaticPaginationException("finatic: the API reported more rows (has_more) but next_page_token was already used; the listing is incomplete");
                     token = nextToken;
                     continue;
                 }
                 if (MetaInt(page.Meta, "next_offset") is int next && next > offset) offset = next;
-                else yield break;
+                else throw new FinaticPaginationException("finatic: the API reported more rows (has_more) but gave no usable next_page_token or advancing next_offset; the listing is incomplete");
             }
         }
 

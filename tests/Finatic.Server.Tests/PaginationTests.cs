@@ -33,8 +33,8 @@ public class PaginationTests
                 tokens.Add(token);
                 return token switch
                 {
-                    "" => (200, FakeHttp.Envelope(new[] { Order("o1"), Order("o2") }, new { has_more = true, next_page_token = "p2" })),
-                    "p2" => (200, FakeHttp.Envelope(new[] { Order("o3") }, new { has_more = false })),
+                    "" => (200, FakeHttp.Envelope(new[] { Order("o1"), Order("o2") }, new { limit = 2, has_more = true, next_page_token = "p2" })),
+                    "p2" => (200, FakeHttp.Envelope(new[] { Order("o3") }, new { limit = 2, has_more = false })),
                     _ => (500, "{}"),
                 };
             },
@@ -46,7 +46,7 @@ public class PaginationTests
     }
 
     [Fact]
-    public async Task StopsOnRepeatedToken()
+    public async Task ThrowsOnRepeatedToken()
     {
         var calls = 0;
         using var client = Client(new()
@@ -54,11 +54,14 @@ public class PaginationTests
             [$"GET {Base}/transactions"] = (_, _) =>
             {
                 calls++;
-                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", id = "t", status = "POSTED", transactionAmount = 1.5, transactionDate = "2026-12-01T00:00:00Z", transactionType = "BUY", unitCode = "USD" } }, new { has_more = true, next_page_token = "same" }));
+                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", id = "t", status = "POSTED", transactionAmount = 1.5, transactionDate = "2026-12-01T00:00:00Z", transactionType = "BUY", unitCode = "USD" } }, new { limit = 2, has_more = true, next_page_token = "same" }));
             },
         });
         var n = 0;
-        await foreach (var _ in client.IterateTransactionsAsync(ClientTests.Account)) n++;
+        await Assert.ThrowsAsync<FinaticPaginationException>(async () =>
+        {
+            await foreach (var _ in client.IterateTransactionsAsync(ClientTests.Account)) n++;
+        });
         Assert.Equal(2, calls);
         Assert.Equal(2, n);
     }
@@ -74,8 +77,8 @@ public class PaginationTests
                 var offset = FakeHttp.Query(r).GetValueOrDefault("offset", "");
                 offsets.Add(offset);
                 return offset is "" or "0"
-                    ? (200, FakeHttp.Envelope(new[] { Fill("f1"), Fill("f2") }, new { has_more = true, next_offset = 2 }))
-                    : (200, FakeHttp.Envelope(new[] { Fill("f3") }, new { has_more = false }));
+                    ? (200, FakeHttp.Envelope(new[] { Fill("f1"), Fill("f2") }, new { limit = 2, has_more = true, next_offset = 2 }))
+                    : (200, FakeHttp.Envelope(new[] { Fill("f3") }, new { limit = 2, has_more = false }));
             },
         });
         var n = 0;
@@ -95,9 +98,8 @@ public class PaginationTests
             [$"GET {Base}/balances"] = (_, _) =>
             {
                 balanceCalls++;
-                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", balanceId = "1", balanceType = "CASH" }, new { accountId = "a", balanceId = "2", balanceType = "CASH" } }, new { has_more = true, next_page_token = "n" }));
+                return (200, FakeHttp.Envelope(new[] { new { accountId = "a", balanceId = "1", balanceType = "CASH" }, new { accountId = "a", balanceId = "2", balanceType = "CASH" } }, new { limit = 2, has_more = true, next_page_token = "n" }));
             },
-            [$"GET {Base}/lots"] = (_, _) => (200, FakeHttp.Envelope(new[] { new { a = "1" } }, new { has_more = false })),
         });
         var e = await Assert.ThrowsAsync<FinaticApiException>(async () =>
         {
@@ -106,9 +108,6 @@ public class PaginationTests
         Assert.Equal("forbidden", e.Code);
         await foreach (var _ in client.IterateBalancesAsync(ClientTests.Account)) break;
         Assert.Equal(1, balanceCalls);
-        var lots = 0;
-        await foreach (var _ in client.IterateAccountResourceAsync(ClientTests.Account, "lots")) lots++;
-        Assert.Equal(1, lots);
     }
 }
 
@@ -124,13 +123,13 @@ public class PrimitiveUnionTests
         };
         using var client = ClientTests.Client(new FakeHttp(new()
         {
-            [$"GET /api/v1/accounts/{ClientTests.Account}/positions"] = (_, _) => (200, FakeHttp.Envelope(new[] { position }, new { has_more = false })),
+            [$"GET /api/v1/accounts/{ClientTests.Account}/positions"] = (_, _) => (200, FakeHttp.Envelope(new[] { position }, new { limit = 2, has_more = false })),
         }));
         client.SetSession("sess_1");
         Finatic.Server.Model.FDXBrokerPosition? got = null;
         await foreach (var p in client.IteratePositionsAsync(ClientTests.Account)) got = p;
         Assert.NotNull(got);
-        Assert.Equal(10.5m, got!.Quantity.Decimal);
+        Assert.Equal(10.5m, got!.Quantity);
         Assert.Equal("ticker", got.SecurityIdType.String);
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
         new Finatic.Server.Client.HostConfiguration(services).ConfigureJsonOptions(PrimitiveUnionConverterFactory.Install);
@@ -163,26 +162,40 @@ public class PrimitiveUnionTests
     {
         var offsets = new List<int>();
         var rows = new List<int>();
-        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        await Assert.ThrowsAsync<FinaticPaginationException>(async () =>
         {
-            offsets.Add(req.Offset);
-            return Task.FromResult(req.Offset == 0 ? P(new[] { 1 }, new { has_more = true, next_offset = 1 }) : P(new[] { 2 }, new { has_more = true, next_offset = 1 }));
-        })) rows.Add(n);
+            await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+            {
+                offsets.Add(req.Offset);
+                return Task.FromResult(req.Offset == 0 ? P(new[] { 1 }, new { has_more = true, next_offset = 1 }) : P(new[] { 2 }, new { has_more = true, next_offset = 1 }));
+            })) rows.Add(n);
+        });
         Assert.Equal(new[] { 1, 2 }, rows);
         Assert.Equal(new[] { 0, 1 }, offsets);
     }
 
     [Fact]
-    public async Task GenericHelperStopsOnRepeatedTokenAndPropagatesErrors()
+    public async Task GenericHelperThrowsOnRepeatedMissingOrLoopingTokenAndPropagatesErrors()
     {
-        var calls = 0;
-        var rows = new List<int>();
-        await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+        async Task<List<int>> RowsUntilError(Func<FinaticPageRequest, int, object> meta)
         {
-            calls++;
-            return Task.FromResult(P(new[] { calls }, new { has_more = true, next_page_token = "same" }));
-        })) rows.Add(n);
-        Assert.Equal(new[] { 1, 2 }, rows);
+            var calls = 0;
+            var rows = new List<int>();
+            await Assert.ThrowsAsync<FinaticPaginationException>(async () =>
+            {
+                await foreach (var n in FinaticPagination.PaginateAsync<int>((req, _) =>
+                {
+                    calls++;
+                    return Task.FromResult(P(new[] { calls }, meta(req, calls)));
+                })) rows.Add(n);
+            });
+            return rows;
+        }
+        Assert.Equal(new[] { 1, 2 }, await RowsUntilError((_, _) => new { has_more = true, next_page_token = "same" }));
+        var loop = new[] { "a", "b", "a" };
+        Assert.Equal(new[] { 1, 2, 3 }, await RowsUntilError((_, c) => new { has_more = true, next_page_token = loop[c - 1] }));
+        Assert.Equal(new[] { 1 }, await RowsUntilError((_, _) => new { has_more = true }));
+        Assert.Equal(new[] { 1 }, await RowsUntilError((_, _) => new { has_more = true, next_page_token = "" }));
 
         await Assert.ThrowsAsync<FinaticApiException>(async () =>
         {

@@ -197,7 +197,7 @@ namespace Finatic.Server.Model
                             metrics = new Option<ValueHistoryMetrics?>(JsonSerializer.Deserialize<ValueHistoryMetrics>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "latestValue":
-                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
+                            latestValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;

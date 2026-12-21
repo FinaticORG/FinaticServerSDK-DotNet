@@ -30,7 +30,8 @@ namespace Finatic.Server
     }
 
     /// <summary>The server could not replay everything since the last processed sequence: reload state through REST.</summary>
-    public sealed record RealtimeResumeGap(string Action, long FromSequence, long EarliestSequence, long LatestSequence);
+    /// <remarks><c>EarliestSequence</c> is null when the server has nothing buffered.</remarks>
+    public sealed record RealtimeResumeGap(string Action, long FromSequence, long? EarliestSequence, long LatestSequence);
 
     /// <summary>Failure reported by the realtime client (fatal close, server error frame, handler exception).</summary>
     public sealed class RealtimeError : Exception
@@ -70,6 +71,11 @@ namespace Finatic.Server
         public Func<TimeSpan, CancellationToken, Task>? Delay { get; set; }
         /// <summary>Random in [0,1) for backoff jitter. Inject in tests.</summary>
         public Func<double>? Random { get; set; }
+        /// <summary>
+        /// How long to wait for the socket to connect and the server's <c>ready</c> frame before
+        /// reconnecting. Default: two heartbeats (60 seconds).
+        /// </summary>
+        public TimeSpan? ReadyTimeout { get; set; }
     }
 
     /// <summary>
@@ -77,7 +83,10 @@ namespace Finatic.Server
     /// subscription and closed with the last. Beta: realtime is rolling out and may not be enabled
     /// on every environment yet. Use it for live screens; keep webhooks for your backend and REST for
     /// the first load and for recovery after <see cref="OnResumeGap"/>. Listeners and handlers should
-    /// return quickly.
+    /// return quickly. Status listeners and handlers run outside the client's lock, so they may call
+    /// back into the client. An event counts as handled only when its handler completes: if it throws,
+    /// the error goes to <see cref="OnError"/> and the event is neither marked as seen nor used as the
+    /// resume position, so a resume replays it (unless a later event on the stream is handled first).
     /// </summary>
     public sealed class RealtimeClient : IDisposable
     {
@@ -90,6 +99,9 @@ namespace Finatic.Server
         /// <summary>Reconnect backoff cap.</summary>
         public static readonly TimeSpan BackoffMax = TimeSpan.FromSeconds(30);
         private const int DedupeCapacity = 1000;
+        // The server drops frames past ready.limits.maxMessagesPerSecond (10 when absent): queue sends to stay under it.
+        private const int DefaultMessagesPerSecond = 10;
+        private static readonly long PacingWindowTicks = (long)((1.0 + 0.05) * System.Diagnostics.Stopwatch.Frequency);
         private static readonly int[] FatalTicketStatuses = { 400, 401, 403, 404, 422 };
 
         private sealed record Active(string Id, IReadOnlyList<string>? Events, IReadOnlyList<string>? Accounts, Func<RealtimeMessage, Task> Handler);
@@ -110,7 +122,16 @@ namespace Finatic.Server
         private int _nextId = 1;
         private long? _lastSequence;
         private int _pendingPings;
+        private readonly Queue<string> _outbox = new();
+        private readonly List<long> _sentAt = new();
+        private int _rateLimit = DefaultMessagesPerSecond;
+        private bool _draining;
         private CancellationTokenSource _cts = new();
+        private CancellationTokenSource? _readyCts;
+        private int _closes;
+        // Status changes are queued under the lock and delivered by FlushStatus outside it, in order.
+        private readonly Queue<(RealtimeStatus Status, RealtimeError? Error)> _statusQueue = new();
+        private bool _notifying;
 
         /// <summary>Connection state changes (with the error behind <see cref="RealtimeStatus.Error"/>).</summary>
         public event Action<RealtimeStatus, RealtimeError?>? OnStatusChange;
@@ -148,9 +169,15 @@ namespace Finatic.Server
                 sub = new Active("s" + _nextId++, events?.ToList(), accounts?.ToList(), handler);
                 _subscriptions[sub.Id] = sub;
                 if (_ready) send = true;
-                else if (_status is RealtimeStatus.Idle or RealtimeStatus.Closed or RealtimeStatus.Error) connect = true;
+                else if (_status is RealtimeStatus.Idle or RealtimeStatus.Closed or RealtimeStatus.Error)
+                {
+                    // Claim the connect now: a second Subscribe before the task runs must not open a second socket.
+                    connect = true;
+                    SetStatus(RealtimeStatus.Connecting, null);
+                }
             }
-            if (send) _ = SendSubscribe(sub);
+            FlushStatus();
+            if (send) SendSubscribe(sub);
             else if (connect) _ = Task.Run(Connect);
             return new RealtimeSubscription(sub.Id, () => Unsubscribe(sub.Id));
         }
@@ -167,6 +194,7 @@ namespace Finatic.Server
                 _subscriptions.Clear();
                 CloseLocked();
             }
+            FlushStatus();
         }
 
         /// <inheritdoc />
@@ -178,13 +206,15 @@ namespace Finatic.Server
             {
                 if (!_subscriptions.Remove(id)) return;
                 if (_subscriptions.Count == 0) CloseLocked();
-                else if (_ready) _ = Send(new Dictionary<string, object?> { ["type"] = "unsubscribe", ["subscriptionId"] = id });
+                else if (_ready) Send(new Dictionary<string, object?> { ["type"] = "unsubscribe", ["subscriptionId"] = id });
             }
+            FlushStatus();
         }
 
         private void CloseLocked()
         {
             Teardown();
+            _closes++;
             _attempt = 0;
             _lastSequence = null;
             _seen.Clear();
@@ -196,6 +226,12 @@ namespace Finatic.Server
         {
             _generation++;
             _ready = false;
+            _outbox.Clear();
+            _sentAt.Clear();
+            _rateLimit = DefaultMessagesPerSecond;
+            _draining = false;
+            _readyCts?.Cancel();
+            _readyCts = null;
             _cts.Cancel();
             _cts = new CancellationTokenSource();
             var socket = _socket;
@@ -211,10 +247,37 @@ namespace Finatic.Server
             _lastError = error;
             if (status == _status && error == null) return;
             _status = status;
-            try { OnStatusChange?.Invoke(status, error); } catch (Exception) { /* listener bug */ }
+            _statusQueue.Enqueue((status, error));
+        }
+
+        /// <summary>Deliver queued status changes outside the lock; one thread at a time, in order.</summary>
+        private void FlushStatus()
+        {
+            if (Monitor.IsEntered(_gate)) return; // the outermost caller delivers them
+            lock (_gate)
+            {
+                if (_notifying) return; // the thread already delivering picks these up
+                _notifying = true;
+            }
+            while (true)
+            {
+                (RealtimeStatus Status, RealtimeError? Error) next;
+                lock (_gate)
+                {
+                    if (_statusQueue.Count == 0) { _notifying = false; return; }
+                    next = _statusQueue.Dequeue();
+                }
+                try { OnStatusChange?.Invoke(next.Status, next.Error); } catch (Exception) { /* listener bug */ }
+            }
         }
 
         private async Task Connect()
+        {
+            try { await ConnectCore().ConfigureAwait(false); }
+            finally { FlushStatus(); }
+        }
+
+        private async Task ConnectCore()
         {
             int generation;
             CancellationToken token;
@@ -238,7 +301,8 @@ namespace Finatic.Server
                 }
                 return;
             }
-            var url = new Uri(ticket.Url + (ticket.Url.Contains('?') ? "&" : "?") + "ticket=" + Uri.EscapeDataString(ticket.Ticket));
+            // The ticket goes in the first message, never in the URL (proxy and access logs).
+            var url = new Uri(ticket.Url);
             IRealtimeSocket socket;
             lock (_gate)
             {
@@ -262,11 +326,14 @@ namespace Finatic.Server
                         _socket = null;
                         HandleClose(code);
                     }
+                    FlushStatus();
                 };
+                StartReadyTimeout(socket);
             }
             try
             {
                 await socket.ConnectAsync(url, token).ConfigureAwait(false);
+                await socket.SendAsync(JsonSerializer.Serialize(new Dictionary<string, object?> { ["type"] = "auth", ["ticket"] = ticket.Ticket })).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -277,6 +344,25 @@ namespace Finatic.Server
                     HandleClose(1006);
                 }
             }
+        }
+
+        /// <summary>A server that accepts the socket but never connects or sends <c>ready</c> gets a fresh connection.</summary>
+        private void StartReadyTimeout(IRealtimeSocket socket)
+        {
+            var cts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+            _readyCts = cts;
+            var timeout = _options.ReadyTimeout ?? PingInterval + PingInterval;
+            _ = Task.Run(async () =>
+            {
+                try { await Task.Delay(timeout, cts.Token).ConfigureAwait(false); }
+                catch (OperationCanceledException) { return; }
+                lock (_gate)
+                {
+                    if (!ReferenceEquals(_socket, socket) || _ready) return;
+                    ScheduleReconnect(false);
+                }
+                FlushStatus();
+            });
         }
 
         private void HandleTicketFailure(Exception error)
@@ -354,8 +440,10 @@ namespace Finatic.Server
                 Active? deliver = null;
                 RealtimeMessage? message = null;
                 List<Action> notify = new();
+                int closes;
                 lock (_gate)
                 {
+                    closes = _closes;
                     if (!ReferenceEquals(_socket, socket)) return;
                     switch (type)
                     {
@@ -366,6 +454,7 @@ namespace Finatic.Server
                         case "error": ServerErrorLocked(frame, notify); break;
                     }
                 }
+                FlushStatus();
                 if (send != null) await send().ConfigureAwait(false);
                 foreach (var action in notify) { try { action(); } catch (Exception) { /* listener bug */ } }
                 if (deliver != null && message != null)
@@ -376,7 +465,15 @@ namespace Finatic.Server
                     }
                     catch (Exception e)
                     {
+                        // Not handled: the resume position and dedupe set stay as they were, so a resume can replay it.
                         EmitError(new RealtimeError(e.Message, "handler_error", deliver.Id, e));
+                        return;
+                    }
+                    lock (_gate)
+                    {
+                        if (closes != _closes) return; // Close() reset the stream state meanwhile
+                        MarkSeen(deliver.Id, message.EventId);
+                        _lastSequence = Math.Max(_lastSequence ?? 0, message.Sequence);
                     }
                 }
             }
@@ -386,44 +483,64 @@ namespace Finatic.Server
         {
             _ready = true;
             _attempt = 0;
+            _readyCts?.Cancel();
+            _readyCts = null;
             var subs = _subscriptions.Values.ToList();
             var resumeFrom = _lastSequence;
             if (resumeFrom == null) _lastSequence = Num(frame, "latestSequence") ?? 0;
-            var interval = Num(frame, "heartbeatSeconds") is long hb && hb > 0 ? TimeSpan.FromSeconds(hb) : PingInterval;
+            _rateLimit = frame.TryGetProperty("limits", out var limits) && limits.ValueKind == JsonValueKind.Object && Num(limits, "maxMessagesPerSecond") is long per && per > 0 && per <= int.MaxValue
+                ? (int)per : DefaultMessagesPerSecond;
+            var interval = Real(frame, "heartbeatSeconds") is double hb && hb > 0 ? TimeSpan.FromSeconds(hb) : PingInterval;
             StartPing(interval);
-            SetStatus(RealtimeStatus.Open, null);
-            return async () =>
+            var generation = _generation;
+            return () =>
             {
-                foreach (var sub in subs) await SendSubscribe(sub).ConfigureAwait(false);
-                if (resumeFrom is long from) await Send(new Dictionary<string, object?> { ["type"] = "resume", ["fromSequence"] = from }).ConfigureAwait(false);
+                foreach (var sub in subs) SendSubscribe(sub);
+                if (resumeFrom is long from) Send(new Dictionary<string, object?> { ["type"] = "resume", ["fromSequence"] = from });
+                // Spec section 4: the status is `open` only after the subscribes and the resume are queued.
+                lock (_gate)
+                {
+                    if (generation == _generation && _ready) SetStatus(RealtimeStatus.Open, null);
+                }
+                FlushStatus();
+                return Task.CompletedTask;
             };
         }
 
         private (Active?, RealtimeMessage?) EventLocked(JsonElement frame)
         {
-            var sequence = Num(frame, "sequence") ?? 0;
-            _lastSequence = Math.Max(_lastSequence ?? 0, sequence);
-            if (!frame.TryGetProperty("event", out var ev) || Str(frame, "subscriptionId") is not string subId
-                || !_subscriptions.TryGetValue(subId, out var sub)) return (null, null);
-            var message = new RealtimeMessage(sequence, subId, ev.Clone());
-            if (IsDuplicate(subId, message.EventId)) return (null, null);
+            // A malformed frame is ignored whole: it never moves the resume position.
+            if (Num(frame, "sequence") is not long sequence || sequence < 0 || Str(frame, "subscriptionId") is not string subId
+                || !frame.TryGetProperty("event", out var ev) || ev.ValueKind != JsonValueKind.Object) return (null, null);
+            var message = _subscriptions.TryGetValue(subId, out var sub) ? new RealtimeMessage(sequence, subId, ev.Clone()) : null;
+            if (sub == null || message == null || IsDuplicate(subId, message.EventId))
+            {
+                // Nothing to hand to a handler: the position moves on now.
+                _lastSequence = Math.Max(_lastSequence ?? 0, sequence);
+                return (null, null);
+            }
             return (sub, message);
         }
 
-        /// <summary>At-least-once delivery: skip an event already handled for this subscription.</summary>
-        private bool IsDuplicate(string subscriptionId, string? eventId)
+        /// <summary>At-least-once delivery: an event already handled for this subscription. Events with no eventId are never deduped.</summary>
+        private bool IsDuplicate(string subscriptionId, string? eventId) =>
+            !string.IsNullOrEmpty(eventId) && _seen.Contains(subscriptionId + ":" + eventId);
+
+        private void MarkSeen(string subscriptionId, string? eventId)
         {
-            if (eventId == null) return false;
+            if (string.IsNullOrEmpty(eventId)) return;
             var key = subscriptionId + ":" + eventId;
-            if (!_seen.Add(key)) return true;
+            if (!_seen.Add(key)) return;
             _seenOrder.Enqueue(key);
             if (_seenOrder.Count > DedupeCapacity) _seen.Remove(_seenOrder.Dequeue());
-            return false;
         }
 
         private void ResumeGapLocked(JsonElement frame, List<Action> notify)
         {
-            var gap = new RealtimeResumeGap("refresh_via_rest", Num(frame, "fromSequence") ?? 0, Num(frame, "earliestSequence") ?? 0, Num(frame, "latestSequence") ?? 0);
+            var earliest = frame.TryGetProperty("earliestSequence", out var e) ? e : default;
+            if (Num(frame, "fromSequence") is not long from || Num(frame, "latestSequence") is not long latest
+                || (earliest.ValueKind != JsonValueKind.Null && Num(frame, "earliestSequence") == null)) return;
+            var gap = new RealtimeResumeGap("refresh_via_rest", from, earliest.ValueKind == JsonValueKind.Null ? null : Num(frame, "earliestSequence"), latest);
             // The app reloads state now; later resumes start from the live position.
             _lastSequence = Math.Max(_lastSequence ?? 0, gap.LatestSequence);
             notify.Add(() => OnResumeGap?.Invoke(gap));
@@ -445,21 +562,53 @@ namespace Finatic.Server
             try { OnError?.Invoke(error); } catch (Exception) { /* listener bug */ }
         }
 
-        private Task SendSubscribe(Active sub)
+        private void SendSubscribe(Active sub)
         {
             var frame = new Dictionary<string, object?> { ["type"] = "subscribe", ["requestId"] = sub.Id, ["subscriptionId"] = sub.Id };
             if (sub.Events != null) frame["eventTypes"] = sub.Events;
             if (sub.Accounts != null) frame["accountIds"] = sub.Accounts;
-            return Send(frame);
+            Send(frame);
         }
 
-        private async Task Send(Dictionary<string, object?> frame)
+        /// <summary>Queue a frame behind the per-second send window; frames go out in order.</summary>
+        private void Send(Dictionary<string, object?> frame)
         {
-            IRealtimeSocket? socket;
-            lock (_gate) socket = _socket;
-            if (socket == null) return;
-            try { await socket.SendAsync(JsonSerializer.Serialize(frame)).ConfigureAwait(false); }
-            catch (Exception) { /* a dead socket reports its close */ }
+            IRealtimeSocket socket;
+            lock (_gate)
+            {
+                if (_socket == null) return;
+                socket = _socket;
+                _outbox.Enqueue(JsonSerializer.Serialize(frame));
+                if (_draining) return;
+                _draining = true;
+            }
+            _ = Drain(socket);
+        }
+
+        private async Task Drain(IRealtimeSocket socket)
+        {
+            while (true)
+            {
+                string? text = null;
+                var wait = TimeSpan.Zero;
+                lock (_gate)
+                {
+                    if (!ReferenceEquals(_socket, socket)) return; // Teardown reset the queue and the flag
+                    if (_outbox.Count == 0) { _draining = false; return; }
+                    var now = System.Diagnostics.Stopwatch.GetTimestamp();
+                    if (_sentAt.Count >= _rateLimit && _sentAt[^_rateLimit] + PacingWindowTicks > now)
+                        wait = TimeSpan.FromSeconds((double)(_sentAt[^_rateLimit] + PacingWindowTicks - now) / System.Diagnostics.Stopwatch.Frequency);
+                    else
+                    {
+                        text = _outbox.Dequeue();
+                        _sentAt.Add(now);
+                        if (_sentAt.Count > _rateLimit) _sentAt.RemoveRange(0, _sentAt.Count - _rateLimit);
+                    }
+                }
+                if (text == null) { await Task.Delay(wait).ConfigureAwait(false); continue; }
+                try { await socket.SendAsync(text).ConfigureAwait(false); }
+                catch (Exception) { /* a dead socket reports its close */ }
+            }
         }
 
         private void StartPing(TimeSpan interval)
@@ -477,10 +626,12 @@ namespace Finatic.Server
                         lock (_gate)
                         {
                             if (generation != _generation) return;
-                            if (_pendingPings >= MaxMissedPongs) { ScheduleReconnect(false); return; }
-                            _pendingPings++;
+                            if (_pendingPings >= MaxMissedPongs) { ScheduleReconnect(false); }
+                            else _pendingPings++;
                         }
-                        await Send(new Dictionary<string, object?> { ["type"] = "ping" }).ConfigureAwait(false);
+                        FlushStatus();
+                        if (generation != _generation) return;
+                        Send(new Dictionary<string, object?> { ["type"] = "ping" });
                     }
                 }
                 catch (OperationCanceledException) { /* connection ended */ }
@@ -489,6 +640,9 @@ namespace Finatic.Server
 
         private static string? Str(JsonElement obj, string name) =>
             obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+        private static double? Real(JsonElement obj, string name) =>
+            obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDouble(out var n) ? n : null;
 
         private static long? Num(JsonElement obj, string name) =>
             obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var n) ? n : null;

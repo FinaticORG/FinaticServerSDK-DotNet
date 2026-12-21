@@ -37,8 +37,8 @@ namespace Finatic.Server.Model
         /// <param name="executedAt">Broker execution timestamp</param>
         /// <param name="fillId">Finatic fill ID</param>
         /// <param name="orderId">Parent order identifier</param>
-        /// <param name="price">price</param>
-        /// <param name="quantity">quantity</param>
+        /// <param name="price">Execution price</param>
+        /// <param name="quantity">Filled quantity</param>
         /// <param name="securityId">Security identifier</param>
         /// <param name="securityIdType">securityIdType</param>
         /// <param name="side">side</param>
@@ -54,7 +54,7 @@ namespace Finatic.Server.Model
         /// <param name="tradeId">tradeId</param>
         /// <param name="venue">venue</param>
         [JsonConstructor]
-        public FDXBrokerOrderFill(Assettype assetType, DateTime executedAt, string fillId, string orderId, Price price, Quantity quantity, string securityId, Securityidtype securityIdType, Side side, Option<Commission1?> commission = default, Option<Contractmultiplier?> contractMultiplier = default, Option<string?> executionId = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> legId = default, Option<Dictionary<string, Object>?> metadata = default, Option<string?> quoteCurrency = default, Option<Ticksize?> tickSize = default, Option<Tickvalue?> tickValue = default, Option<string?> tradeId = default, Option<string?> venue = default)
+        public FDXBrokerOrderFill(Assettype assetType, DateTime executedAt, string fillId, string orderId, decimal price, decimal quantity, string securityId, Securityidtype securityIdType, Side side, Option<decimal?> commission = default, Option<decimal?> contractMultiplier = default, Option<string?> executionId = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> legId = default, Option<Dictionary<string, Object>?> metadata = default, Option<string?> quoteCurrency = default, Option<decimal?> tickSize = default, Option<decimal?> tickValue = default, Option<string?> tradeId = default, Option<string?> venue = default)
         {
             AssetType = assetType;
             ExecutedAt = executedAt;
@@ -109,16 +109,18 @@ namespace Finatic.Server.Model
         public string OrderId { get; set; }
 
         /// <summary>
-        /// Gets or Sets Price
+        /// Execution price
         /// </summary>
+        /// <value>Execution price</value>
         [JsonPropertyName("price")]
-        public Price Price { get; set; }
+        public decimal Price { get; set; }
 
         /// <summary>
-        /// Gets or Sets Quantity
+        /// Filled quantity
         /// </summary>
+        /// <value>Filled quantity</value>
         [JsonPropertyName("quantity")]
-        public Quantity Quantity { get; set; }
+        public decimal Quantity { get; set; }
 
         /// <summary>
         /// Security identifier
@@ -144,26 +146,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Commission1?> CommissionOption { get; private set; }
+        public Option<decimal?> CommissionOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Commission
         /// </summary>
         [JsonPropertyName("commission")]
-        public Commission1? Commission { get { return this.CommissionOption; } set { this.CommissionOption = new(value); } }
+        public decimal? Commission { get { return this.CommissionOption; } set { this.CommissionOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of ContractMultiplier
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Contractmultiplier?> ContractMultiplierOption { get; private set; }
+        public Option<decimal?> ContractMultiplierOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets ContractMultiplier
         /// </summary>
         [JsonPropertyName("contractMultiplier")]
-        public Contractmultiplier? ContractMultiplier { get { return this.ContractMultiplierOption; } set { this.ContractMultiplierOption = new(value); } }
+        public decimal? ContractMultiplier { get { return this.ContractMultiplierOption; } set { this.ContractMultiplierOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of ExecutionId
@@ -235,26 +237,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Ticksize?> TickSizeOption { get; private set; }
+        public Option<decimal?> TickSizeOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TickSize
         /// </summary>
         [JsonPropertyName("tickSize")]
-        public Ticksize? TickSize { get { return this.TickSizeOption; } set { this.TickSizeOption = new(value); } }
+        public decimal? TickSize { get { return this.TickSizeOption; } set { this.TickSizeOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TickValue
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Tickvalue?> TickValueOption { get; private set; }
+        public Option<decimal?> TickValueOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets TickValue
         /// </summary>
         [JsonPropertyName("tickValue")]
-        public Tickvalue? TickValue { get { return this.TickValueOption; } set { this.TickValueOption = new(value); } }
+        public decimal? TickValue { get { return this.TickValueOption; } set { this.TickValueOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of TradeId
@@ -363,20 +365,20 @@ namespace Finatic.Server.Model
             Option<DateTime?> executedAt = default;
             Option<string?> fillId = default;
             Option<string?> orderId = default;
-            Option<Price?> price = default;
-            Option<Quantity?> quantity = default;
+            Option<decimal?> price = default;
+            Option<decimal?> quantity = default;
             Option<string?> securityId = default;
             Option<Securityidtype?> securityIdType = default;
             Option<Side?> side = default;
-            Option<Commission1?> commission = default;
-            Option<Contractmultiplier?> contractMultiplier = default;
+            Option<decimal?> commission = default;
+            Option<decimal?> contractMultiplier = default;
             Option<string?> executionId = default;
             Option<FDXInstrumentDescriptor?> instrument = default;
             Option<string?> legId = default;
             Option<Dictionary<string, Object>?> metadata = default;
             Option<string?> quoteCurrency = default;
-            Option<Ticksize?> tickSize = default;
-            Option<Tickvalue?> tickValue = default;
+            Option<decimal?> tickSize = default;
+            Option<decimal?> tickValue = default;
             Option<string?> tradeId = default;
             Option<string?> venue = default;
 
@@ -408,10 +410,10 @@ namespace Finatic.Server.Model
                             orderId = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "price":
-                            price = new Option<Price?>(JsonSerializer.Deserialize<Price>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            price = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "quantity":
-                            quantity = new Option<Quantity?>(JsonSerializer.Deserialize<Quantity>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "securityId":
                             securityId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -423,10 +425,10 @@ namespace Finatic.Server.Model
                             side = new Option<Side?>(JsonSerializer.Deserialize<Side>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "commission":
-                            commission = new Option<Commission1?>(JsonSerializer.Deserialize<Commission1>(ref utf8JsonReader, jsonSerializerOptions));
+                            commission = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "contractMultiplier":
-                            contractMultiplier = new Option<Contractmultiplier?>(JsonSerializer.Deserialize<Contractmultiplier>(ref utf8JsonReader, jsonSerializerOptions));
+                            contractMultiplier = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "executionId":
                             executionId = new Option<string?>(utf8JsonReader.GetString());
@@ -444,10 +446,10 @@ namespace Finatic.Server.Model
                             quoteCurrency = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "tickSize":
-                            tickSize = new Option<Ticksize?>(JsonSerializer.Deserialize<Ticksize>(ref utf8JsonReader, jsonSerializerOptions));
+                            tickSize = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "tickValue":
-                            tickValue = new Option<Tickvalue?>(JsonSerializer.Deserialize<Tickvalue>(ref utf8JsonReader, jsonSerializerOptions));
+                            tickValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "tradeId":
                             tradeId = new Option<string?>(utf8JsonReader.GetString());
@@ -515,7 +517,7 @@ namespace Finatic.Server.Model
             if (side.IsSet && side.Value == null)
                 throw new ArgumentNullException(nameof(side), "Property is not nullable for class FDXBrokerOrderFill.");
 
-            return new FDXBrokerOrderFill(assetType.Value!, executedAt.Value!.Value!, fillId.Value!, orderId.Value!, price.Value!, quantity.Value!, securityId.Value!, securityIdType.Value!, side.Value!, commission, contractMultiplier, executionId, instrument, legId, metadata, quoteCurrency, tickSize, tickValue, tradeId, venue);
+            return new FDXBrokerOrderFill(assetType.Value!, executedAt.Value!.Value!, fillId.Value!, orderId.Value!, price.Value!.Value!, quantity.Value!.Value!, securityId.Value!, securityIdType.Value!, side.Value!, commission, contractMultiplier, executionId, instrument, legId, metadata, quoteCurrency, tickSize, tickValue, tradeId, venue);
         }
 
         /// <summary>
@@ -551,12 +553,6 @@ namespace Finatic.Server.Model
             if (fDXBrokerOrderFill.OrderId == null)
                 throw new ArgumentNullException(nameof(fDXBrokerOrderFill.OrderId), "Property is required for class FDXBrokerOrderFill.");
 
-            if (fDXBrokerOrderFill.Price == null)
-                throw new ArgumentNullException(nameof(fDXBrokerOrderFill.Price), "Property is required for class FDXBrokerOrderFill.");
-
-            if (fDXBrokerOrderFill.Quantity == null)
-                throw new ArgumentNullException(nameof(fDXBrokerOrderFill.Quantity), "Property is required for class FDXBrokerOrderFill.");
-
             if (fDXBrokerOrderFill.SecurityId == null)
                 throw new ArgumentNullException(nameof(fDXBrokerOrderFill.SecurityId), "Property is required for class FDXBrokerOrderFill.");
 
@@ -574,10 +570,10 @@ namespace Finatic.Server.Model
 
             writer.WriteString("orderId", fDXBrokerOrderFill.OrderId);
 
-            writer.WritePropertyName("price");
-            JsonSerializer.Serialize(writer, fDXBrokerOrderFill.Price, jsonSerializerOptions);
-            writer.WritePropertyName("quantity");
-            JsonSerializer.Serialize(writer, fDXBrokerOrderFill.Quantity, jsonSerializerOptions);
+            writer.WriteNumber("price", fDXBrokerOrderFill.Price);
+
+            writer.WriteNumber("quantity", fDXBrokerOrderFill.Quantity);
+
             writer.WriteString("securityId", fDXBrokerOrderFill.SecurityId);
 
             writer.WritePropertyName("securityIdType");
@@ -586,20 +582,16 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, fDXBrokerOrderFill.Side, jsonSerializerOptions);
             if (fDXBrokerOrderFill.CommissionOption.IsSet)
                 if (fDXBrokerOrderFill.CommissionOption.Value != null)
-                {
-                    writer.WritePropertyName("commission");
-                    JsonSerializer.Serialize(writer, fDXBrokerOrderFill.Commission, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("commission", fDXBrokerOrderFill.CommissionOption.Value!.Value);
                 else
                     writer.WriteNull("commission");
+
             if (fDXBrokerOrderFill.ContractMultiplierOption.IsSet)
                 if (fDXBrokerOrderFill.ContractMultiplierOption.Value != null)
-                {
-                    writer.WritePropertyName("contractMultiplier");
-                    JsonSerializer.Serialize(writer, fDXBrokerOrderFill.ContractMultiplier, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("contractMultiplier", fDXBrokerOrderFill.ContractMultiplierOption.Value!.Value);
                 else
                     writer.WriteNull("contractMultiplier");
+
             if (fDXBrokerOrderFill.ExecutionIdOption.IsSet)
                 if (fDXBrokerOrderFill.ExecutionIdOption.Value != null)
                     writer.WriteString("executionId", fDXBrokerOrderFill.ExecutionId);
@@ -636,20 +628,16 @@ namespace Finatic.Server.Model
 
             if (fDXBrokerOrderFill.TickSizeOption.IsSet)
                 if (fDXBrokerOrderFill.TickSizeOption.Value != null)
-                {
-                    writer.WritePropertyName("tickSize");
-                    JsonSerializer.Serialize(writer, fDXBrokerOrderFill.TickSize, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("tickSize", fDXBrokerOrderFill.TickSizeOption.Value!.Value);
                 else
                     writer.WriteNull("tickSize");
+
             if (fDXBrokerOrderFill.TickValueOption.IsSet)
                 if (fDXBrokerOrderFill.TickValueOption.Value != null)
-                {
-                    writer.WritePropertyName("tickValue");
-                    JsonSerializer.Serialize(writer, fDXBrokerOrderFill.TickValue, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("tickValue", fDXBrokerOrderFill.TickValueOption.Value!.Value);
                 else
                     writer.WriteNull("tickValue");
+
             if (fDXBrokerOrderFill.TradeIdOption.IsSet)
                 if (fDXBrokerOrderFill.TradeIdOption.Value != null)
                     writer.WriteString("tradeId", fDXBrokerOrderFill.TradeId);

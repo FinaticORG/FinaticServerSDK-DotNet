@@ -36,7 +36,7 @@ namespace Finatic.Server.Model
         /// <param name="accountId">Broker account identifier</param>
         /// <param name="assetType">assetType</param>
         /// <param name="connectionId">User-broker connection identifier</param>
-        /// <param name="quantity">quantity</param>
+        /// <param name="quantity">Current position quantity (can be negative for short)</param>
         /// <param name="securityId">Symbol or instrument</param>
         /// <param name="securityIdType">securityIdType</param>
         /// <param name="averageBuyPrice">averageBuyPrice</param>
@@ -66,7 +66,7 @@ namespace Finatic.Server.Model
         /// <param name="unrealizedProfitLoss">unrealizedProfitLoss</param>
         /// <param name="unrealizedProfitLossPercent">unrealizedProfitLossPercent</param>
         [JsonConstructor]
-        public FDXBrokerPosition(string accountId, Assettype assetType, string connectionId, Quantity1 quantity, string securityId, Securityidtype securityIdType, Option<Averagebuyprice?> averageBuyPrice = default, Option<Averagesellprice?> averageSellPrice = default, Option<string?> brokerPositionId = default, Option<Costbasis?> costBasis = default, Option<Costbasiswithcommission?> costBasisWithCommission = default, Option<Currentprice?> currentPrice = default, Option<string?> id = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> instrumentKey = default, Option<string?> internalAccountId = default, Option<Marketvalue?> marketValue = default, Option<Dictionary<string, Object>?> metadata = default, Option<DateTime?> positionClosedAt = default, Option<DateTime?> positionCreatedAt = default, Option<string?> positionGroupId = default, Option<DateTime?> positionUpdatedAt = default, Option<string?> priceSource = default, Option<Realizedprofitloss?> realizedProfitLoss = default, Option<Realizedprofitlosspercent?> realizedProfitLossPercent = default, Option<Realizedprofitlosswithcommission?> realizedProfitLossWithCommission = default, Option<Side1?> side = default, Option<DateOnly?> snapshotDate = default, Option<Status1?> status = default, Option<Units?> units = default, Option<Unrealizedprofitloss?> unrealizedProfitLoss = default, Option<Unrealizedprofitlosspercent?> unrealizedProfitLossPercent = default)
+        public FDXBrokerPosition(string accountId, Assettype assetType, string connectionId, decimal quantity, string securityId, Securityidtype securityIdType, Option<decimal?> averageBuyPrice = default, Option<decimal?> averageSellPrice = default, Option<string?> brokerPositionId = default, Option<decimal?> costBasis = default, Option<decimal?> costBasisWithCommission = default, Option<decimal?> currentPrice = default, Option<string?> id = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<string?> instrumentKey = default, Option<string?> internalAccountId = default, Option<decimal?> marketValue = default, Option<Dictionary<string, Object>?> metadata = default, Option<DateTime?> positionClosedAt = default, Option<DateTime?> positionCreatedAt = default, Option<string?> positionGroupId = default, Option<DateTime?> positionUpdatedAt = default, Option<string?> priceSource = default, Option<decimal?> realizedProfitLoss = default, Option<decimal?> realizedProfitLossPercent = default, Option<decimal?> realizedProfitLossWithCommission = default, Option<Side1?> side = default, Option<DateOnly?> snapshotDate = default, Option<Status1?> status = default, Option<decimal?> units = default, Option<decimal?> unrealizedProfitLoss = default, Option<decimal?> unrealizedProfitLossPercent = default)
         {
             AccountId = accountId;
             AssetType = assetType;
@@ -126,10 +126,11 @@ namespace Finatic.Server.Model
         public string ConnectionId { get; set; }
 
         /// <summary>
-        /// Gets or Sets Quantity
+        /// Current position quantity (can be negative for short)
         /// </summary>
+        /// <value>Current position quantity (can be negative for short)</value>
         [JsonPropertyName("quantity")]
-        public Quantity1 Quantity { get; set; }
+        public decimal Quantity { get; set; }
 
         /// <summary>
         /// Symbol or instrument
@@ -149,26 +150,26 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Averagebuyprice?> AverageBuyPriceOption { get; private set; }
+        public Option<decimal?> AverageBuyPriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets AverageBuyPrice
         /// </summary>
         [JsonPropertyName("averageBuyPrice")]
-        public Averagebuyprice? AverageBuyPrice { get { return this.AverageBuyPriceOption; } set { this.AverageBuyPriceOption = new(value); } }
+        public decimal? AverageBuyPrice { get { return this.AverageBuyPriceOption; } set { this.AverageBuyPriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of AverageSellPrice
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Averagesellprice?> AverageSellPriceOption { get; private set; }
+        public Option<decimal?> AverageSellPriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets AverageSellPrice
         /// </summary>
         [JsonPropertyName("averageSellPrice")]
-        public Averagesellprice? AverageSellPrice { get { return this.AverageSellPriceOption; } set { this.AverageSellPriceOption = new(value); } }
+        public decimal? AverageSellPrice { get { return this.AverageSellPriceOption; } set { this.AverageSellPriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of BrokerPositionId
@@ -188,39 +189,39 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Costbasis?> CostBasisOption { get; private set; }
+        public Option<decimal?> CostBasisOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets CostBasis
         /// </summary>
         [JsonPropertyName("costBasis")]
-        public Costbasis? CostBasis { get { return this.CostBasisOption; } set { this.CostBasisOption = new(value); } }
+        public decimal? CostBasis { get { return this.CostBasisOption; } set { this.CostBasisOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of CostBasisWithCommission
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Costbasiswithcommission?> CostBasisWithCommissionOption { get; private set; }
+        public Option<decimal?> CostBasisWithCommissionOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets CostBasisWithCommission
         /// </summary>
         [JsonPropertyName("costBasisWithCommission")]
-        public Costbasiswithcommission? CostBasisWithCommission { get { return this.CostBasisWithCommissionOption; } set { this.CostBasisWithCommissionOption = new(value); } }
+        public decimal? CostBasisWithCommission { get { return this.CostBasisWithCommissionOption; } set { this.CostBasisWithCommissionOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of CurrentPrice
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Currentprice?> CurrentPriceOption { get; private set; }
+        public Option<decimal?> CurrentPriceOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets CurrentPrice
         /// </summary>
         [JsonPropertyName("currentPrice")]
-        public Currentprice? CurrentPrice { get { return this.CurrentPriceOption; } set { this.CurrentPriceOption = new(value); } }
+        public decimal? CurrentPrice { get { return this.CurrentPriceOption; } set { this.CurrentPriceOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Id
@@ -280,13 +281,13 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Marketvalue?> MarketValueOption { get; private set; }
+        public Option<decimal?> MarketValueOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets MarketValue
         /// </summary>
         [JsonPropertyName("marketValue")]
-        public Marketvalue? MarketValue { get { return this.MarketValueOption; } set { this.MarketValueOption = new(value); } }
+        public decimal? MarketValue { get { return this.MarketValueOption; } set { this.MarketValueOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Metadata
@@ -371,39 +372,39 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Realizedprofitloss?> RealizedProfitLossOption { get; private set; }
+        public Option<decimal?> RealizedProfitLossOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets RealizedProfitLoss
         /// </summary>
         [JsonPropertyName("realizedProfitLoss")]
-        public Realizedprofitloss? RealizedProfitLoss { get { return this.RealizedProfitLossOption; } set { this.RealizedProfitLossOption = new(value); } }
+        public decimal? RealizedProfitLoss { get { return this.RealizedProfitLossOption; } set { this.RealizedProfitLossOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of RealizedProfitLossPercent
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Realizedprofitlosspercent?> RealizedProfitLossPercentOption { get; private set; }
+        public Option<decimal?> RealizedProfitLossPercentOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets RealizedProfitLossPercent
         /// </summary>
         [JsonPropertyName("realizedProfitLossPercent")]
-        public Realizedprofitlosspercent? RealizedProfitLossPercent { get { return this.RealizedProfitLossPercentOption; } set { this.RealizedProfitLossPercentOption = new(value); } }
+        public decimal? RealizedProfitLossPercent { get { return this.RealizedProfitLossPercentOption; } set { this.RealizedProfitLossPercentOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of RealizedProfitLossWithCommission
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Realizedprofitlosswithcommission?> RealizedProfitLossWithCommissionOption { get; private set; }
+        public Option<decimal?> RealizedProfitLossWithCommissionOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets RealizedProfitLossWithCommission
         /// </summary>
         [JsonPropertyName("realizedProfitLossWithCommission")]
-        public Realizedprofitlosswithcommission? RealizedProfitLossWithCommission { get { return this.RealizedProfitLossWithCommissionOption; } set { this.RealizedProfitLossWithCommissionOption = new(value); } }
+        public decimal? RealizedProfitLossWithCommission { get { return this.RealizedProfitLossWithCommissionOption; } set { this.RealizedProfitLossWithCommissionOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Side
@@ -449,39 +450,39 @@ namespace Finatic.Server.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Units?> UnitsOption { get; private set; }
+        public Option<decimal?> UnitsOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Units
         /// </summary>
         [JsonPropertyName("units")]
-        public Units? Units { get { return this.UnitsOption; } set { this.UnitsOption = new(value); } }
+        public decimal? Units { get { return this.UnitsOption; } set { this.UnitsOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of UnrealizedProfitLoss
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Unrealizedprofitloss?> UnrealizedProfitLossOption { get; private set; }
+        public Option<decimal?> UnrealizedProfitLossOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets UnrealizedProfitLoss
         /// </summary>
         [JsonPropertyName("unrealizedProfitLoss")]
-        public Unrealizedprofitloss? UnrealizedProfitLoss { get { return this.UnrealizedProfitLossOption; } set { this.UnrealizedProfitLossOption = new(value); } }
+        public decimal? UnrealizedProfitLoss { get { return this.UnrealizedProfitLossOption; } set { this.UnrealizedProfitLossOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of UnrealizedProfitLossPercent
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<Unrealizedprofitlosspercent?> UnrealizedProfitLossPercentOption { get; private set; }
+        public Option<decimal?> UnrealizedProfitLossPercentOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets UnrealizedProfitLossPercent
         /// </summary>
         [JsonPropertyName("unrealizedProfitLossPercent")]
-        public Unrealizedprofitlosspercent? UnrealizedProfitLossPercent { get { return this.UnrealizedProfitLossPercentOption; } set { this.UnrealizedProfitLossPercentOption = new(value); } }
+        public decimal? UnrealizedProfitLossPercent { get { return this.UnrealizedProfitLossPercentOption; } set { this.UnrealizedProfitLossPercentOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -590,35 +591,35 @@ namespace Finatic.Server.Model
             Option<string?> accountId = default;
             Option<Assettype?> assetType = default;
             Option<string?> connectionId = default;
-            Option<Quantity1?> quantity = default;
+            Option<decimal?> quantity = default;
             Option<string?> securityId = default;
             Option<Securityidtype?> securityIdType = default;
-            Option<Averagebuyprice?> averageBuyPrice = default;
-            Option<Averagesellprice?> averageSellPrice = default;
+            Option<decimal?> averageBuyPrice = default;
+            Option<decimal?> averageSellPrice = default;
             Option<string?> brokerPositionId = default;
-            Option<Costbasis?> costBasis = default;
-            Option<Costbasiswithcommission?> costBasisWithCommission = default;
-            Option<Currentprice?> currentPrice = default;
+            Option<decimal?> costBasis = default;
+            Option<decimal?> costBasisWithCommission = default;
+            Option<decimal?> currentPrice = default;
             Option<string?> id = default;
             Option<FDXInstrumentDescriptor?> instrument = default;
             Option<string?> instrumentKey = default;
             Option<string?> internalAccountId = default;
-            Option<Marketvalue?> marketValue = default;
+            Option<decimal?> marketValue = default;
             Option<Dictionary<string, Object>?> metadata = default;
             Option<DateTime?> positionClosedAt = default;
             Option<DateTime?> positionCreatedAt = default;
             Option<string?> positionGroupId = default;
             Option<DateTime?> positionUpdatedAt = default;
             Option<string?> priceSource = default;
-            Option<Realizedprofitloss?> realizedProfitLoss = default;
-            Option<Realizedprofitlosspercent?> realizedProfitLossPercent = default;
-            Option<Realizedprofitlosswithcommission?> realizedProfitLossWithCommission = default;
+            Option<decimal?> realizedProfitLoss = default;
+            Option<decimal?> realizedProfitLossPercent = default;
+            Option<decimal?> realizedProfitLossWithCommission = default;
             Option<Side1?> side = default;
             Option<DateOnly?> snapshotDate = default;
             Option<Status1?> status = default;
-            Option<Units?> units = default;
-            Option<Unrealizedprofitloss?> unrealizedProfitLoss = default;
-            Option<Unrealizedprofitlosspercent?> unrealizedProfitLossPercent = default;
+            Option<decimal?> units = default;
+            Option<decimal?> unrealizedProfitLoss = default;
+            Option<decimal?> unrealizedProfitLossPercent = default;
 
             while (utf8JsonReader.Read())
             {
@@ -645,7 +646,7 @@ namespace Finatic.Server.Model
                             connectionId = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "quantity":
-                            quantity = new Option<Quantity1?>(JsonSerializer.Deserialize<Quantity1>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "securityId":
                             securityId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -654,22 +655,22 @@ namespace Finatic.Server.Model
                             securityIdType = new Option<Securityidtype?>(JsonSerializer.Deserialize<Securityidtype>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
                         case "averageBuyPrice":
-                            averageBuyPrice = new Option<Averagebuyprice?>(JsonSerializer.Deserialize<Averagebuyprice>(ref utf8JsonReader, jsonSerializerOptions));
+                            averageBuyPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "averageSellPrice":
-                            averageSellPrice = new Option<Averagesellprice?>(JsonSerializer.Deserialize<Averagesellprice>(ref utf8JsonReader, jsonSerializerOptions));
+                            averageSellPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "brokerPositionId":
                             brokerPositionId = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "costBasis":
-                            costBasis = new Option<Costbasis?>(JsonSerializer.Deserialize<Costbasis>(ref utf8JsonReader, jsonSerializerOptions));
+                            costBasis = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "costBasisWithCommission":
-                            costBasisWithCommission = new Option<Costbasiswithcommission?>(JsonSerializer.Deserialize<Costbasiswithcommission>(ref utf8JsonReader, jsonSerializerOptions));
+                            costBasisWithCommission = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "currentPrice":
-                            currentPrice = new Option<Currentprice?>(JsonSerializer.Deserialize<Currentprice>(ref utf8JsonReader, jsonSerializerOptions));
+                            currentPrice = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "id":
                             id = new Option<string?>(utf8JsonReader.GetString()!);
@@ -684,7 +685,7 @@ namespace Finatic.Server.Model
                             internalAccountId = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "marketValue":
-                            marketValue = new Option<Marketvalue?>(JsonSerializer.Deserialize<Marketvalue>(ref utf8JsonReader, jsonSerializerOptions));
+                            marketValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "metadata":
                             metadata = new Option<Dictionary<string, Object>?>(JsonSerializer.Deserialize<Dictionary<string, Object>>(ref utf8JsonReader, jsonSerializerOptions));
@@ -705,13 +706,13 @@ namespace Finatic.Server.Model
                             priceSource = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "realizedProfitLoss":
-                            realizedProfitLoss = new Option<Realizedprofitloss?>(JsonSerializer.Deserialize<Realizedprofitloss>(ref utf8JsonReader, jsonSerializerOptions));
+                            realizedProfitLoss = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "realizedProfitLossPercent":
-                            realizedProfitLossPercent = new Option<Realizedprofitlosspercent?>(JsonSerializer.Deserialize<Realizedprofitlosspercent>(ref utf8JsonReader, jsonSerializerOptions));
+                            realizedProfitLossPercent = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "realizedProfitLossWithCommission":
-                            realizedProfitLossWithCommission = new Option<Realizedprofitlosswithcommission?>(JsonSerializer.Deserialize<Realizedprofitlosswithcommission>(ref utf8JsonReader, jsonSerializerOptions));
+                            realizedProfitLossWithCommission = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "side":
                             side = new Option<Side1?>(JsonSerializer.Deserialize<Side1>(ref utf8JsonReader, jsonSerializerOptions));
@@ -723,13 +724,13 @@ namespace Finatic.Server.Model
                             status = new Option<Status1?>(JsonSerializer.Deserialize<Status1>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "units":
-                            units = new Option<Units?>(JsonSerializer.Deserialize<Units>(ref utf8JsonReader, jsonSerializerOptions));
+                            units = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "unrealizedProfitLoss":
-                            unrealizedProfitLoss = new Option<Unrealizedprofitloss?>(JsonSerializer.Deserialize<Unrealizedprofitloss>(ref utf8JsonReader, jsonSerializerOptions));
+                            unrealizedProfitLoss = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "unrealizedProfitLossPercent":
-                            unrealizedProfitLossPercent = new Option<Unrealizedprofitlosspercent?>(JsonSerializer.Deserialize<Unrealizedprofitlosspercent>(ref utf8JsonReader, jsonSerializerOptions));
+                            unrealizedProfitLossPercent = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         default:
                             break;
@@ -776,7 +777,7 @@ namespace Finatic.Server.Model
             if (id.IsSet && id.Value == null)
                 throw new ArgumentNullException(nameof(id), "Property is not nullable for class FDXBrokerPosition.");
 
-            return new FDXBrokerPosition(accountId.Value!, assetType.Value!, connectionId.Value!, quantity.Value!, securityId.Value!, securityIdType.Value!, averageBuyPrice, averageSellPrice, brokerPositionId, costBasis, costBasisWithCommission, currentPrice, id, instrument, instrumentKey, internalAccountId, marketValue, metadata, positionClosedAt, positionCreatedAt, positionGroupId, positionUpdatedAt, priceSource, realizedProfitLoss, realizedProfitLossPercent, realizedProfitLossWithCommission, side, snapshotDate, status, units, unrealizedProfitLoss, unrealizedProfitLossPercent);
+            return new FDXBrokerPosition(accountId.Value!, assetType.Value!, connectionId.Value!, quantity.Value!.Value!, securityId.Value!, securityIdType.Value!, averageBuyPrice, averageSellPrice, brokerPositionId, costBasis, costBasisWithCommission, currentPrice, id, instrument, instrumentKey, internalAccountId, marketValue, metadata, positionClosedAt, positionCreatedAt, positionGroupId, positionUpdatedAt, priceSource, realizedProfitLoss, realizedProfitLossPercent, realizedProfitLossWithCommission, side, snapshotDate, status, units, unrealizedProfitLoss, unrealizedProfitLossPercent);
         }
 
         /// <summary>
@@ -812,9 +813,6 @@ namespace Finatic.Server.Model
             if (fDXBrokerPosition.ConnectionId == null)
                 throw new ArgumentNullException(nameof(fDXBrokerPosition.ConnectionId), "Property is required for class FDXBrokerPosition.");
 
-            if (fDXBrokerPosition.Quantity == null)
-                throw new ArgumentNullException(nameof(fDXBrokerPosition.Quantity), "Property is required for class FDXBrokerPosition.");
-
             if (fDXBrokerPosition.SecurityId == null)
                 throw new ArgumentNullException(nameof(fDXBrokerPosition.SecurityId), "Property is required for class FDXBrokerPosition.");
 
@@ -830,28 +828,24 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, fDXBrokerPosition.AssetType, jsonSerializerOptions);
             writer.WriteString("connectionId", fDXBrokerPosition.ConnectionId);
 
-            writer.WritePropertyName("quantity");
-            JsonSerializer.Serialize(writer, fDXBrokerPosition.Quantity, jsonSerializerOptions);
+            writer.WriteNumber("quantity", fDXBrokerPosition.Quantity);
+
             writer.WriteString("securityId", fDXBrokerPosition.SecurityId);
 
             writer.WritePropertyName("securityIdType");
             JsonSerializer.Serialize(writer, fDXBrokerPosition.SecurityIdType, jsonSerializerOptions);
             if (fDXBrokerPosition.AverageBuyPriceOption.IsSet)
                 if (fDXBrokerPosition.AverageBuyPriceOption.Value != null)
-                {
-                    writer.WritePropertyName("averageBuyPrice");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.AverageBuyPrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("averageBuyPrice", fDXBrokerPosition.AverageBuyPriceOption.Value!.Value);
                 else
                     writer.WriteNull("averageBuyPrice");
+
             if (fDXBrokerPosition.AverageSellPriceOption.IsSet)
                 if (fDXBrokerPosition.AverageSellPriceOption.Value != null)
-                {
-                    writer.WritePropertyName("averageSellPrice");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.AverageSellPrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("averageSellPrice", fDXBrokerPosition.AverageSellPriceOption.Value!.Value);
                 else
                     writer.WriteNull("averageSellPrice");
+
             if (fDXBrokerPosition.BrokerPositionIdOption.IsSet)
                 if (fDXBrokerPosition.BrokerPositionIdOption.Value != null)
                     writer.WriteString("brokerPositionId", fDXBrokerPosition.BrokerPositionId);
@@ -860,28 +854,22 @@ namespace Finatic.Server.Model
 
             if (fDXBrokerPosition.CostBasisOption.IsSet)
                 if (fDXBrokerPosition.CostBasisOption.Value != null)
-                {
-                    writer.WritePropertyName("costBasis");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.CostBasis, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("costBasis", fDXBrokerPosition.CostBasisOption.Value!.Value);
                 else
                     writer.WriteNull("costBasis");
+
             if (fDXBrokerPosition.CostBasisWithCommissionOption.IsSet)
                 if (fDXBrokerPosition.CostBasisWithCommissionOption.Value != null)
-                {
-                    writer.WritePropertyName("costBasisWithCommission");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.CostBasisWithCommission, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("costBasisWithCommission", fDXBrokerPosition.CostBasisWithCommissionOption.Value!.Value);
                 else
                     writer.WriteNull("costBasisWithCommission");
+
             if (fDXBrokerPosition.CurrentPriceOption.IsSet)
                 if (fDXBrokerPosition.CurrentPriceOption.Value != null)
-                {
-                    writer.WritePropertyName("currentPrice");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.CurrentPrice, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("currentPrice", fDXBrokerPosition.CurrentPriceOption.Value!.Value);
                 else
                     writer.WriteNull("currentPrice");
+
             if (fDXBrokerPosition.IdOption.IsSet)
                 writer.WriteString("id", fDXBrokerPosition.Id);
 
@@ -907,12 +895,10 @@ namespace Finatic.Server.Model
 
             if (fDXBrokerPosition.MarketValueOption.IsSet)
                 if (fDXBrokerPosition.MarketValueOption.Value != null)
-                {
-                    writer.WritePropertyName("marketValue");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.MarketValue, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("marketValue", fDXBrokerPosition.MarketValueOption.Value!.Value);
                 else
                     writer.WriteNull("marketValue");
+
             if (fDXBrokerPosition.MetadataOption.IsSet)
                 if (fDXBrokerPosition.MetadataOption.Value != null)
                 {
@@ -953,28 +939,22 @@ namespace Finatic.Server.Model
 
             if (fDXBrokerPosition.RealizedProfitLossOption.IsSet)
                 if (fDXBrokerPosition.RealizedProfitLossOption.Value != null)
-                {
-                    writer.WritePropertyName("realizedProfitLoss");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.RealizedProfitLoss, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("realizedProfitLoss", fDXBrokerPosition.RealizedProfitLossOption.Value!.Value);
                 else
                     writer.WriteNull("realizedProfitLoss");
+
             if (fDXBrokerPosition.RealizedProfitLossPercentOption.IsSet)
                 if (fDXBrokerPosition.RealizedProfitLossPercentOption.Value != null)
-                {
-                    writer.WritePropertyName("realizedProfitLossPercent");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.RealizedProfitLossPercent, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("realizedProfitLossPercent", fDXBrokerPosition.RealizedProfitLossPercentOption.Value!.Value);
                 else
                     writer.WriteNull("realizedProfitLossPercent");
+
             if (fDXBrokerPosition.RealizedProfitLossWithCommissionOption.IsSet)
                 if (fDXBrokerPosition.RealizedProfitLossWithCommissionOption.Value != null)
-                {
-                    writer.WritePropertyName("realizedProfitLossWithCommission");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.RealizedProfitLossWithCommission, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("realizedProfitLossWithCommission", fDXBrokerPosition.RealizedProfitLossWithCommissionOption.Value!.Value);
                 else
                     writer.WriteNull("realizedProfitLossWithCommission");
+
             if (fDXBrokerPosition.SideOption.IsSet)
                 if (fDXBrokerPosition.SideOption.Value != null)
                 {
@@ -999,26 +979,19 @@ namespace Finatic.Server.Model
                     writer.WriteNull("status");
             if (fDXBrokerPosition.UnitsOption.IsSet)
                 if (fDXBrokerPosition.UnitsOption.Value != null)
-                {
-                    writer.WritePropertyName("units");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.Units, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("units", fDXBrokerPosition.UnitsOption.Value!.Value);
                 else
                     writer.WriteNull("units");
+
             if (fDXBrokerPosition.UnrealizedProfitLossOption.IsSet)
                 if (fDXBrokerPosition.UnrealizedProfitLossOption.Value != null)
-                {
-                    writer.WritePropertyName("unrealizedProfitLoss");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.UnrealizedProfitLoss, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("unrealizedProfitLoss", fDXBrokerPosition.UnrealizedProfitLossOption.Value!.Value);
                 else
                     writer.WriteNull("unrealizedProfitLoss");
+
             if (fDXBrokerPosition.UnrealizedProfitLossPercentOption.IsSet)
                 if (fDXBrokerPosition.UnrealizedProfitLossPercentOption.Value != null)
-                {
-                    writer.WritePropertyName("unrealizedProfitLossPercent");
-                    JsonSerializer.Serialize(writer, fDXBrokerPosition.UnrealizedProfitLossPercent, jsonSerializerOptions);
-                }
+                    writer.WriteNumber("unrealizedProfitLossPercent", fDXBrokerPosition.UnrealizedProfitLossPercentOption.Value!.Value);
                 else
                     writer.WriteNull("unrealizedProfitLossPercent");
         }
