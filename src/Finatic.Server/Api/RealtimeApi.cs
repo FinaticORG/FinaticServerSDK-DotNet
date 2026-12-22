@@ -42,10 +42,11 @@ namespace Finatic.Server.Api
         /// Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="purpose">&#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateRealtimeTicketApiResponse"/>&gt;</returns>
-        Task<ICreateRealtimeTicketApiResponse> CreateRealtimeTicketAsync(Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<ICreateRealtimeTicketApiResponse> CreateRealtimeTicketAsync(Option<string> purpose = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create Realtime Ticket
@@ -53,10 +54,11 @@ namespace Finatic.Server.Api
         /// <remarks>
         /// Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
         /// </remarks>
+        /// <param name="purpose">&#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateRealtimeTicketApiResponse"/>?&gt;</returns>
-        Task<ICreateRealtimeTicketApiResponse?> CreateRealtimeTicketOrDefaultAsync(Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<ICreateRealtimeTicketApiResponse?> CreateRealtimeTicketOrDefaultAsync(Option<string> purpose = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -205,17 +207,29 @@ namespace Finatic.Server.Api
             BearerTokenProvider = bearerTokenProvider;
         }
 
-        partial void FormatCreateRealtimeTicket(ref Option<string?> xFinaticEnvironment);
+        partial void FormatCreateRealtimeTicket(ref Option<string> purpose, ref Option<string?> xFinaticEnvironment);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="purpose"></param>
+        /// <returns></returns>
+        private void ValidateCreateRealtimeTicket(Option<string> purpose)
+        {
+            if (purpose.IsSet && purpose.Value == null)
+                throw new ArgumentNullException(nameof(purpose));
+        }
 
         /// <summary>
         /// Processes the server response
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
+        /// <param name="purpose"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterCreateRealtimeTicketDefaultImplementation(ICreateRealtimeTicketApiResponse apiResponseLocalVar, Option<string?> xFinaticEnvironment)
+        private void AfterCreateRealtimeTicketDefaultImplementation(ICreateRealtimeTicketApiResponse apiResponseLocalVar, Option<string> purpose, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterCreateRealtimeTicket(ref suppressDefaultLog, apiResponseLocalVar, xFinaticEnvironment);
+            AfterCreateRealtimeTicket(ref suppressDefaultLog, apiResponseLocalVar, purpose, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -225,8 +239,9 @@ namespace Finatic.Server.Api
         /// </summary>
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
+        /// <param name="purpose"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterCreateRealtimeTicket(ref bool suppressDefaultLog, ICreateRealtimeTicketApiResponse apiResponseLocalVar, Option<string?> xFinaticEnvironment);
+        partial void AfterCreateRealtimeTicket(ref bool suppressDefaultLog, ICreateRealtimeTicketApiResponse apiResponseLocalVar, Option<string> purpose, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -234,11 +249,12 @@ namespace Finatic.Server.Api
         /// <param name="exceptionLocalVar"></param>
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
+        /// <param name="purpose"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorCreateRealtimeTicketDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> xFinaticEnvironment)
+        private void OnErrorCreateRealtimeTicketDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> purpose, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorCreateRealtimeTicket(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, xFinaticEnvironment);
+            OnErrorCreateRealtimeTicket(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, purpose, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -250,20 +266,22 @@ namespace Finatic.Server.Api
         /// <param name="exceptionLocalVar"></param>
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
+        /// <param name="purpose"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorCreateRealtimeTicket(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> xFinaticEnvironment);
+        partial void OnErrorCreateRealtimeTicket(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> purpose, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Create Realtime Ticket Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
         /// </summary>
+        /// <param name="purpose">&#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateRealtimeTicketApiResponse"/>&gt;</returns>
-        public async Task<ICreateRealtimeTicketApiResponse?> CreateRealtimeTicketOrDefaultAsync(Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<ICreateRealtimeTicketApiResponse?> CreateRealtimeTicketOrDefaultAsync(Option<string> purpose = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await CreateRealtimeTicketAsync(xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await CreateRealtimeTicketAsync(purpose, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -275,16 +293,19 @@ namespace Finatic.Server.Api
         /// Create Realtime Ticket Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session&#39;s end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 &#x60;REALTIME_CONNECTION_LIMIT&#x60; when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="purpose">&#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to connect)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateRealtimeTicketApiResponse"/>&gt;</returns>
-        public async Task<ICreateRealtimeTicketApiResponse> CreateRealtimeTicketAsync(Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<ICreateRealtimeTicketApiResponse> CreateRealtimeTicketAsync(Option<string> purpose = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatCreateRealtimeTicket(ref xFinaticEnvironment);
+                ValidateCreateRealtimeTicket(purpose);
+
+                FormatCreateRealtimeTicket(ref purpose, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -294,6 +315,13 @@ namespace Finatic.Server.Api
                     uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
                         ? "/api/v1/realtime/ticket"
                         : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/api/v1/realtime/ticket");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (purpose.IsSet)
+                        parseQueryStringLocalVar["purpose"] = ClientUtils.ParameterToString(purpose.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
                     if (xFinaticEnvironment.IsSet)
                         httpRequestMessageLocalVar.Headers.Add("X-Finatic-Environment", ClientUtils.ParameterToString(xFinaticEnvironment.Value));
@@ -338,7 +366,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterCreateRealtimeTicketDefaultImplementation(apiResponseLocalVar, xFinaticEnvironment);
+                        AfterCreateRealtimeTicketDefaultImplementation(apiResponseLocalVar, purpose, xFinaticEnvironment);
 
                         Events.ExecuteOnCreateRealtimeTicket(apiResponseLocalVar);
 
@@ -352,7 +380,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorCreateRealtimeTicketDefaultImplementation(e, "/api/v1/realtime/ticket", uriBuilderLocalVar.Path, xFinaticEnvironment);
+                OnErrorCreateRealtimeTicketDefaultImplementation(e, "/api/v1/realtime/ticket", uriBuilderLocalVar.Path, purpose, xFinaticEnvironment);
                 Events.ExecuteOnErrorCreateRealtimeTicket(e);
                 throw;
             }
