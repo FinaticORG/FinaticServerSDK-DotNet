@@ -39,6 +39,7 @@ namespace Finatic.Server.Model
         /// <param name="reconciledInstruments">reconciledInstruments</param>
         /// <param name="scope">scope</param>
         /// <param name="unreconciledInstruments">unreconciledInstruments</param>
+        /// <param name="accountCap">accountCap</param>
         /// <param name="basis">Realized P&amp;L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures. (default to BasisEnum.EstimatedFromFills)</param>
         /// <param name="basisNotice">basisNotice (default to &quot;Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker&#39;s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.&quot;)</param>
         /// <param name="converted">converted</param>
@@ -50,8 +51,9 @@ namespace Finatic.Server.Model
         /// <param name="realizedPnlByCurrency">Estimated net realized P&amp;L per currency (the key &#39;unknown&#39; for no currency). Amounts are never converted or added across currencies.</param>
         /// <param name="startDate">startDate</param>
         /// <param name="totalCurrency">totalCurrency</param>
+        /// <param name="truncated">True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. (default to false)</param>
         [JsonConstructor]
-        public AccountRealizedPnl(bool complete, List<CurrencyRealizedPnl> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, Option<ConvertedTotal?> converted = default, Option<RealizedPnlCoverage?> coverage = default, DateOnly? endDate = default, DateOnly? fillsCoverageStart = default, Option<MethodEnum?> method = default, Option<decimal?> realizedPnl = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
+        public AccountRealizedPnl(bool complete, List<CurrencyRealizedPnl> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<int?> accountCap = default, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, Option<ConvertedTotal?> converted = default, Option<RealizedPnlCoverage?> coverage = default, DateOnly? endDate = default, DateOnly? fillsCoverageStart = default, Option<MethodEnum?> method = default, Option<decimal?> realizedPnl = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default, Option<bool?> truncated = default)
         {
             Complete = complete;
             Currencies = currencies;
@@ -59,6 +61,7 @@ namespace Finatic.Server.Model
             ReconciledInstruments = reconciledInstruments;
             Scope = scope;
             UnreconciledInstruments = unreconciledInstruments;
+            AccountCapOption = accountCap;
             BasisOption = basis;
             BasisNoticeOption = basisNotice;
             ConvertedOption = converted;
@@ -70,6 +73,7 @@ namespace Finatic.Server.Model
             RealizedPnlByCurrencyOption = realizedPnlByCurrency;
             StartDate = startDate;
             TotalCurrencyOption = totalCurrency;
+            TruncatedOption = truncated;
             OnCreated();
         }
 
@@ -339,6 +343,19 @@ namespace Finatic.Server.Model
         public int UnreconciledInstruments { get; set; }
 
         /// <summary>
+        /// Used to track the state of AccountCap
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> AccountCapOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AccountCap
+        /// </summary>
+        [JsonPropertyName("accountCap")]
+        public int? AccountCap { get { return this.AccountCapOption; } set { this.AccountCapOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of BasisNotice
         /// </summary>
         [JsonIgnore]
@@ -436,6 +453,20 @@ namespace Finatic.Server.Model
         public string? TotalCurrency { get { return this.TotalCurrencyOption; } set { this.TotalCurrencyOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Truncated
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> TruncatedOption { get; private set; }
+
+        /// <summary>
+        /// True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+        /// </summary>
+        /// <value>True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.</value>
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get { return this.TruncatedOption; } set { this.TruncatedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -455,6 +486,7 @@ namespace Finatic.Server.Model
             sb.Append("  ReconciledInstruments: ").Append(ReconciledInstruments).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
             sb.Append("  UnreconciledInstruments: ").Append(UnreconciledInstruments).Append("\n");
+            sb.Append("  AccountCap: ").Append(AccountCap).Append("\n");
             sb.Append("  Basis: ").Append(Basis).Append("\n");
             sb.Append("  BasisNotice: ").Append(BasisNotice).Append("\n");
             sb.Append("  Converted: ").Append(Converted).Append("\n");
@@ -466,6 +498,7 @@ namespace Finatic.Server.Model
             sb.Append("  RealizedPnlByCurrency: ").Append(RealizedPnlByCurrency).Append("\n");
             sb.Append("  StartDate: ").Append(StartDate).Append("\n");
             sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
+            sb.Append("  Truncated: ").Append(Truncated).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -525,6 +558,7 @@ namespace Finatic.Server.Model
             Option<int?> reconciledInstruments = default;
             Option<AccountRealizedPnl.ScopeEnum?> scope = default;
             Option<int?> unreconciledInstruments = default;
+            Option<int?> accountCap = default;
             Option<AccountRealizedPnl.BasisEnum?> basis = default;
             Option<string?> basisNotice = default;
             Option<ConvertedTotal?> converted = default;
@@ -536,6 +570,7 @@ namespace Finatic.Server.Model
             Option<Dictionary<string, TotalvaluebycurrencyValue>?> realizedPnlByCurrency = default;
             Option<DateOnly?> startDate = default;
             Option<string?> totalCurrency = default;
+            Option<bool?> truncated = default;
 
             while (utf8JsonReader.Read())
             {
@@ -571,6 +606,9 @@ namespace Finatic.Server.Model
                             break;
                         case "unreconciledInstruments":
                             unreconciledInstruments = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "accountCap":
+                            accountCap = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "basis":
                             string? basisRawValue = utf8JsonReader.GetString();
@@ -608,6 +646,9 @@ namespace Finatic.Server.Model
                             break;
                         case "totalCurrency":
                             totalCurrency = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "truncated":
+                            truncated = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         default:
                             break;
@@ -672,7 +713,10 @@ namespace Finatic.Server.Model
             if (realizedPnlByCurrency.IsSet && realizedPnlByCurrency.Value == null)
                 throw new ArgumentNullException(nameof(realizedPnlByCurrency), "Property is not nullable for class AccountRealizedPnl.");
 
-            return new AccountRealizedPnl(complete.Value!.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, basis, basisNotice, converted, coverage, endDate.Value!, fillsCoverageStart.Value!, method, realizedPnl, realizedPnlByCurrency, startDate.Value!, totalCurrency);
+            if (truncated.IsSet && truncated.Value == null)
+                throw new ArgumentNullException(nameof(truncated), "Property is not nullable for class AccountRealizedPnl.");
+
+            return new AccountRealizedPnl(complete.Value!.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, accountCap, basis, basisNotice, converted, coverage, endDate.Value!, fillsCoverageStart.Value!, method, realizedPnl, realizedPnlByCurrency, startDate.Value!, totalCurrency, truncated);
         }
 
         /// <summary>
@@ -722,6 +766,12 @@ namespace Finatic.Server.Model
             var scopeRawValue = AccountRealizedPnl.ScopeEnumToJsonValue(accountRealizedPnl.Scope);
             writer.WriteString("scope", scopeRawValue);
             writer.WriteNumber("unreconciledInstruments", accountRealizedPnl.UnreconciledInstruments);
+
+            if (accountRealizedPnl.AccountCapOption.IsSet)
+                if (accountRealizedPnl.AccountCapOption.Value != null)
+                    writer.WriteNumber("accountCap", accountRealizedPnl.AccountCapOption.Value!.Value);
+                else
+                    writer.WriteNull("accountCap");
 
             var basisRawValue = AccountRealizedPnl.BasisEnumToJsonValue(accountRealizedPnl.BasisOption.Value!.Value);
             writer.WriteString("basis", basisRawValue);
@@ -777,6 +827,9 @@ namespace Finatic.Server.Model
                     writer.WriteString("totalCurrency", accountRealizedPnl.TotalCurrency);
                 else
                     writer.WriteNull("totalCurrency");
+
+            if (accountRealizedPnl.TruncatedOption.IsSet)
+                writer.WriteBoolean("truncated", accountRealizedPnl.TruncatedOption.Value!.Value);
         }
     }
 }

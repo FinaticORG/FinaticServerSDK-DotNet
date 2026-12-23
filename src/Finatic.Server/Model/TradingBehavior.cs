@@ -39,14 +39,16 @@ namespace Finatic.Server.Model
         /// <param name="reconciledInstruments">reconciledInstruments</param>
         /// <param name="scope">scope</param>
         /// <param name="unreconciledInstruments">unreconciledInstruments</param>
+        /// <param name="accountCap">accountCap</param>
         /// <param name="basis">basis (default to BasisEnum.EstimatedFromFills)</param>
         /// <param name="basisNotice">basisNotice (default to &quot;Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker&#39;s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments. Trades are closing fills; hour and weekday are those of the close in America/New_York.&quot;)</param>
         /// <param name="endDate">endDate</param>
         /// <param name="method">method (default to MethodEnum.Fifo)</param>
         /// <param name="startDate">startDate</param>
         /// <param name="timezone">timezone (default to TimezoneEnum.AmericaNewYork)</param>
+        /// <param name="truncated">True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. (default to false)</param>
         [JsonConstructor]
-        public TradingBehavior(RealizedPnlCoverage coverage, List<CurrencyBehavior> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, DateOnly? endDate = default, Option<MethodEnum?> method = default, DateOnly? startDate = default, Option<TimezoneEnum?> timezone = default)
+        public TradingBehavior(RealizedPnlCoverage coverage, List<CurrencyBehavior> currencies, List<NotComputed> notComputed, int reconciledInstruments, ScopeEnum scope, int unreconciledInstruments, Option<int?> accountCap = default, Option<BasisEnum?> basis = default, Option<string?> basisNotice = default, DateOnly? endDate = default, Option<MethodEnum?> method = default, DateOnly? startDate = default, Option<TimezoneEnum?> timezone = default, Option<bool?> truncated = default)
         {
             Coverage = coverage;
             Currencies = currencies;
@@ -54,12 +56,14 @@ namespace Finatic.Server.Model
             ReconciledInstruments = reconciledInstruments;
             Scope = scope;
             UnreconciledInstruments = unreconciledInstruments;
+            AccountCapOption = accountCap;
             BasisOption = basis;
             BasisNoticeOption = basisNotice;
             EndDate = endDate;
             MethodOption = method;
             StartDate = startDate;
             TimezoneOption = timezone;
+            TruncatedOption = truncated;
             OnCreated();
         }
 
@@ -363,6 +367,19 @@ namespace Finatic.Server.Model
         public int UnreconciledInstruments { get; set; }
 
         /// <summary>
+        /// Used to track the state of AccountCap
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> AccountCapOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AccountCap
+        /// </summary>
+        [JsonPropertyName("accountCap")]
+        public int? AccountCap { get { return this.AccountCapOption; } set { this.AccountCapOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of BasisNotice
         /// </summary>
         [JsonIgnore]
@@ -388,6 +405,20 @@ namespace Finatic.Server.Model
         public DateOnly? StartDate { get; set; }
 
         /// <summary>
+        /// Used to track the state of Truncated
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> TruncatedOption { get; private set; }
+
+        /// <summary>
+        /// True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+        /// </summary>
+        /// <value>True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.</value>
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get { return this.TruncatedOption; } set { this.TruncatedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -407,12 +438,14 @@ namespace Finatic.Server.Model
             sb.Append("  ReconciledInstruments: ").Append(ReconciledInstruments).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
             sb.Append("  UnreconciledInstruments: ").Append(UnreconciledInstruments).Append("\n");
+            sb.Append("  AccountCap: ").Append(AccountCap).Append("\n");
             sb.Append("  Basis: ").Append(Basis).Append("\n");
             sb.Append("  BasisNotice: ").Append(BasisNotice).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
             sb.Append("  Method: ").Append(Method).Append("\n");
             sb.Append("  StartDate: ").Append(StartDate).Append("\n");
             sb.Append("  Timezone: ").Append(Timezone).Append("\n");
+            sb.Append("  Truncated: ").Append(Truncated).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -467,12 +500,14 @@ namespace Finatic.Server.Model
             Option<int?> reconciledInstruments = default;
             Option<TradingBehavior.ScopeEnum?> scope = default;
             Option<int?> unreconciledInstruments = default;
+            Option<int?> accountCap = default;
             Option<TradingBehavior.BasisEnum?> basis = default;
             Option<string?> basisNotice = default;
             Option<DateOnly?> endDate = default;
             Option<TradingBehavior.MethodEnum?> method = default;
             Option<DateOnly?> startDate = default;
             Option<TradingBehavior.TimezoneEnum?> timezone = default;
+            Option<bool?> truncated = default;
 
             while (utf8JsonReader.Read())
             {
@@ -509,6 +544,9 @@ namespace Finatic.Server.Model
                         case "unreconciledInstruments":
                             unreconciledInstruments = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
+                        case "accountCap":
+                            accountCap = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
                         case "basis":
                             string? basisRawValue = utf8JsonReader.GetString();
                             if (basisRawValue != null)
@@ -532,6 +570,9 @@ namespace Finatic.Server.Model
                             string? timezoneRawValue = utf8JsonReader.GetString();
                             if (timezoneRawValue != null)
                                 timezone = new Option<TradingBehavior.TimezoneEnum?>(TradingBehavior.TimezoneEnumFromStringOrDefault(timezoneRawValue));
+                            break;
+                        case "truncated":
+                            truncated = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         default:
                             break;
@@ -593,7 +634,10 @@ namespace Finatic.Server.Model
             if (timezone.IsSet && timezone.Value == null)
                 throw new ArgumentNullException(nameof(timezone), "Property is not nullable for class TradingBehavior.");
 
-            return new TradingBehavior(coverage.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, basis, basisNotice, endDate.Value!, method, startDate.Value!, timezone);
+            if (truncated.IsSet && truncated.Value == null)
+                throw new ArgumentNullException(nameof(truncated), "Property is not nullable for class TradingBehavior.");
+
+            return new TradingBehavior(coverage.Value!, currencies.Value!, notComputed.Value!, reconciledInstruments.Value!.Value!, scope.Value!.Value!, unreconciledInstruments.Value!.Value!, accountCap, basis, basisNotice, endDate.Value!, method, startDate.Value!, timezone, truncated);
         }
 
         /// <summary>
@@ -644,6 +688,12 @@ namespace Finatic.Server.Model
             writer.WriteString("scope", scopeRawValue);
             writer.WriteNumber("unreconciledInstruments", tradingBehavior.UnreconciledInstruments);
 
+            if (tradingBehavior.AccountCapOption.IsSet)
+                if (tradingBehavior.AccountCapOption.Value != null)
+                    writer.WriteNumber("accountCap", tradingBehavior.AccountCapOption.Value!.Value);
+                else
+                    writer.WriteNull("accountCap");
+
             var basisRawValue = TradingBehavior.BasisEnumToJsonValue(tradingBehavior.BasisOption.Value!.Value);
             writer.WriteString("basis", basisRawValue);
             if (tradingBehavior.BasisNoticeOption.IsSet)
@@ -663,6 +713,8 @@ namespace Finatic.Server.Model
 
             var timezoneRawValue = TradingBehavior.TimezoneEnumToJsonValue(tradingBehavior.TimezoneOption.Value!.Value);
             writer.WriteString("timezone", timezoneRawValue);
+            if (tradingBehavior.TruncatedOption.IsSet)
+                writer.WriteBoolean("truncated", tradingBehavior.TruncatedOption.Value!.Value);
         }
     }
 }

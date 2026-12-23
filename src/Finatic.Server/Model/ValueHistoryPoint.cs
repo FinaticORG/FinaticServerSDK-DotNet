@@ -91,7 +91,12 @@ namespace Finatic.Server.Model
             /// <summary>
             /// Enum Mixed for value: mixed
             /// </summary>
-            Mixed = 3
+            Mixed = 3,
+
+            /// <summary>
+            /// Enum Synthetic for value: synthetic
+            /// </summary>
+            Synthetic = 4
         }
 
         /// <summary>
@@ -111,6 +116,9 @@ namespace Finatic.Server.Model
             if (value.Equals("mixed"))
                 return SourceEnum.Mixed;
 
+            if (value.Equals("synthetic"))
+                return SourceEnum.Synthetic;
+
             throw new NotImplementedException($"Could not convert value to type SourceEnum: '{value}'");
         }
 
@@ -129,6 +137,9 @@ namespace Finatic.Server.Model
 
             if (value.Equals("mixed"))
                 return SourceEnum.Mixed;
+
+            if (value.Equals("synthetic"))
+                return SourceEnum.Synthetic;
 
             return null;
         }
@@ -152,6 +163,9 @@ namespace Finatic.Server.Model
 
             if (value == SourceEnum.Mixed)
                 return "mixed";
+
+            if (value == SourceEnum.Synthetic)
+                return "synthetic";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
