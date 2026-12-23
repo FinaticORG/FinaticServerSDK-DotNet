@@ -159,74 +159,79 @@ namespace Finatic.Server.Model
             AccountSyncStarted = 4,
 
             /// <summary>
+            /// Enum AccountSyncRecentReady for value: account.sync.recent_ready
+            /// </summary>
+            AccountSyncRecentReady = 5,
+
+            /// <summary>
             /// Enum AccountSyncSucceeded for value: account.sync.succeeded
             /// </summary>
-            AccountSyncSucceeded = 5,
+            AccountSyncSucceeded = 6,
 
             /// <summary>
             /// Enum AccountSyncFailed for value: account.sync.failed
             /// </summary>
-            AccountSyncFailed = 6,
+            AccountSyncFailed = 7,
 
             /// <summary>
             /// Enum AccountBalanceUpdated for value: account.balance.updated
             /// </summary>
-            AccountBalanceUpdated = 7,
+            AccountBalanceUpdated = 8,
 
             /// <summary>
             /// Enum AccountRiskUpdated for value: account.risk.updated
             /// </summary>
-            AccountRiskUpdated = 8,
+            AccountRiskUpdated = 9,
 
             /// <summary>
             /// Enum AccountPositionUpdated for value: account.position.updated
             /// </summary>
-            AccountPositionUpdated = 9,
+            AccountPositionUpdated = 10,
 
             /// <summary>
             /// Enum AccountTransactionCreated for value: account.transaction.created
             /// </summary>
-            AccountTransactionCreated = 10,
+            AccountTransactionCreated = 11,
 
             /// <summary>
             /// Enum OrderCreated for value: order.created
             /// </summary>
-            OrderCreated = 11,
+            OrderCreated = 12,
 
             /// <summary>
             /// Enum OrderUpdated for value: order.updated
             /// </summary>
-            OrderUpdated = 12,
+            OrderUpdated = 13,
 
             /// <summary>
             /// Enum OrderFilled for value: order.filled
             /// </summary>
-            OrderFilled = 13,
+            OrderFilled = 14,
 
             /// <summary>
             /// Enum OrderFillCreated for value: order.fill.created
             /// </summary>
-            OrderFillCreated = 14,
+            OrderFillCreated = 15,
 
             /// <summary>
             /// Enum OrderCancelled for value: order.cancelled
             /// </summary>
-            OrderCancelled = 15,
+            OrderCancelled = 16,
 
             /// <summary>
             /// Enum OrderRejected for value: order.rejected
             /// </summary>
-            OrderRejected = 16,
+            OrderRejected = 17,
 
             /// <summary>
             /// Enum ConnectionReauthRequired for value: connection.reauth.required
             /// </summary>
-            ConnectionReauthRequired = 17,
+            ConnectionReauthRequired = 18,
 
             /// <summary>
             /// Enum UserMerged for value: user.merged
             /// </summary>
-            UserMerged = 18
+            UserMerged = 19
         }
 
         /// <summary>
@@ -248,6 +253,9 @@ namespace Finatic.Server.Model
 
             if (value.Equals("account.sync.started"))
                 return EventTypeEnum.AccountSyncStarted;
+
+            if (value.Equals("account.sync.recent_ready"))
+                return EventTypeEnum.AccountSyncRecentReady;
 
             if (value.Equals("account.sync.succeeded"))
                 return EventTypeEnum.AccountSyncSucceeded;
@@ -313,6 +321,9 @@ namespace Finatic.Server.Model
             if (value.Equals("account.sync.started"))
                 return EventTypeEnum.AccountSyncStarted;
 
+            if (value.Equals("account.sync.recent_ready"))
+                return EventTypeEnum.AccountSyncRecentReady;
+
             if (value.Equals("account.sync.succeeded"))
                 return EventTypeEnum.AccountSyncSucceeded;
 
@@ -377,6 +388,9 @@ namespace Finatic.Server.Model
 
             if (value == EventTypeEnum.AccountSyncStarted)
                 return "account.sync.started";
+
+            if (value == EventTypeEnum.AccountSyncRecentReady)
+                return "account.sync.recent_ready";
 
             if (value == EventTypeEnum.AccountSyncSucceeded)
                 return "account.sync.succeeded";
