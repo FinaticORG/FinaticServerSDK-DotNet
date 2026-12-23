@@ -19,6 +19,7 @@ namespace Finatic.Server
             "account.position.updated",
             "account.risk.updated",
             "account.sync.failed",
+            "account.sync.recent_ready",
             "account.sync.started",
             "account.sync.succeeded",
             "account.transaction.created",
