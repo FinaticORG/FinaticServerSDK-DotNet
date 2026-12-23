@@ -35,6 +35,7 @@ namespace Finatic.Server.Model
         /// </summary>
         /// <param name="currencies">One entry per currency; totals are never converted.</param>
         /// <param name="scope">account: one account; accounts: every account the session can read; user/company: dashboard scopes.</param>
+        /// <param name="accountCap">accountCap</param>
         /// <param name="converted">converted</param>
         /// <param name="coverageStart">coverageStart</param>
         /// <param name="endDate">endDate</param>
@@ -43,11 +44,13 @@ namespace Finatic.Server.Model
         /// <param name="latestValueByCurrency">Total value on the last day of each currency&#39;s series (key &#39;unknown&#39; when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.</param>
         /// <param name="startDate">startDate</param>
         /// <param name="totalCurrency">totalCurrency</param>
+        /// <param name="truncated">True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. (default to false)</param>
         [JsonConstructor]
-        public AccountValueHistory(List<CurrencyValueHistory> currencies, ScopeEnum scope, Option<ConvertedTotal?> converted = default, DateOnly? coverageStart = default, DateOnly? endDate = default, Option<GroupByEnum?> groupBy = default, Option<decimal?> latestValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default)
+        public AccountValueHistory(List<CurrencyValueHistory> currencies, ScopeEnum scope, Option<int?> accountCap = default, Option<ConvertedTotal?> converted = default, DateOnly? coverageStart = default, DateOnly? endDate = default, Option<GroupByEnum?> groupBy = default, Option<decimal?> latestValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default, DateOnly? startDate = default, Option<string?> totalCurrency = default, Option<bool?> truncated = default)
         {
             Currencies = currencies;
             Scope = scope;
+            AccountCapOption = accountCap;
             ConvertedOption = converted;
             CoverageStart = coverageStart;
             EndDate = endDate;
@@ -56,6 +59,7 @@ namespace Finatic.Server.Model
             LatestValueByCurrencyOption = latestValueByCurrency;
             StartDate = startDate;
             TotalCurrencyOption = totalCurrency;
+            TruncatedOption = truncated;
             OnCreated();
         }
 
@@ -253,6 +257,19 @@ namespace Finatic.Server.Model
         public List<CurrencyValueHistory> Currencies { get; set; }
 
         /// <summary>
+        /// Used to track the state of AccountCap
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> AccountCapOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AccountCap
+        /// </summary>
+        [JsonPropertyName("accountCap")]
+        public int? AccountCap { get { return this.AccountCapOption; } set { this.AccountCapOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of Converted
         /// </summary>
         [JsonIgnore]
@@ -324,6 +341,20 @@ namespace Finatic.Server.Model
         public string? TotalCurrency { get { return this.TotalCurrencyOption; } set { this.TotalCurrencyOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Truncated
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> TruncatedOption { get; private set; }
+
+        /// <summary>
+        /// True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+        /// </summary>
+        /// <value>True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.</value>
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get { return this.TruncatedOption; } set { this.TruncatedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -339,6 +370,7 @@ namespace Finatic.Server.Model
             sb.Append("class AccountValueHistory {\n");
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
+            sb.Append("  AccountCap: ").Append(AccountCap).Append("\n");
             sb.Append("  Converted: ").Append(Converted).Append("\n");
             sb.Append("  CoverageStart: ").Append(CoverageStart).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
@@ -347,6 +379,7 @@ namespace Finatic.Server.Model
             sb.Append("  LatestValueByCurrency: ").Append(LatestValueByCurrency).Append("\n");
             sb.Append("  StartDate: ").Append(StartDate).Append("\n");
             sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
+            sb.Append("  Truncated: ").Append(Truncated).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -402,6 +435,7 @@ namespace Finatic.Server.Model
 
             Option<List<CurrencyValueHistory>?> currencies = default;
             Option<AccountValueHistory.ScopeEnum?> scope = default;
+            Option<int?> accountCap = default;
             Option<ConvertedTotal?> converted = default;
             Option<DateOnly?> coverageStart = default;
             Option<DateOnly?> endDate = default;
@@ -410,6 +444,7 @@ namespace Finatic.Server.Model
             Option<Dictionary<string, TotalvaluebycurrencyValue>?> latestValueByCurrency = default;
             Option<DateOnly?> startDate = default;
             Option<string?> totalCurrency = default;
+            Option<bool?> truncated = default;
 
             while (utf8JsonReader.Read())
             {
@@ -433,6 +468,9 @@ namespace Finatic.Server.Model
                             string? scopeRawValue = utf8JsonReader.GetString();
                             if (scopeRawValue != null)
                                 scope = new Option<AccountValueHistory.ScopeEnum?>(AccountValueHistory.ScopeEnumFromStringOrDefault(scopeRawValue));
+                            break;
+                        case "accountCap":
+                            accountCap = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         case "converted":
                             converted = new Option<ConvertedTotal?>(JsonSerializer.Deserialize<ConvertedTotal>(ref utf8JsonReader, jsonSerializerOptions));
@@ -459,6 +497,9 @@ namespace Finatic.Server.Model
                             break;
                         case "totalCurrency":
                             totalCurrency = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "truncated":
+                            truncated = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         default:
                             break;
@@ -490,7 +531,10 @@ namespace Finatic.Server.Model
             if (latestValueByCurrency.IsSet && latestValueByCurrency.Value == null)
                 throw new ArgumentNullException(nameof(latestValueByCurrency), "Property is not nullable for class AccountValueHistory.");
 
-            return new AccountValueHistory(currencies.Value!, scope.Value!.Value!, converted, coverageStart.Value!, endDate.Value!, groupBy, latestValue, latestValueByCurrency, startDate.Value!, totalCurrency);
+            if (truncated.IsSet && truncated.Value == null)
+                throw new ArgumentNullException(nameof(truncated), "Property is not nullable for class AccountValueHistory.");
+
+            return new AccountValueHistory(currencies.Value!, scope.Value!.Value!, accountCap, converted, coverageStart.Value!, endDate.Value!, groupBy, latestValue, latestValueByCurrency, startDate.Value!, totalCurrency, truncated);
         }
 
         /// <summary>
@@ -527,6 +571,12 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, accountValueHistory.Currencies, jsonSerializerOptions);
             var scopeRawValue = AccountValueHistory.ScopeEnumToJsonValue(accountValueHistory.Scope);
             writer.WriteString("scope", scopeRawValue);
+            if (accountValueHistory.AccountCapOption.IsSet)
+                if (accountValueHistory.AccountCapOption.Value != null)
+                    writer.WriteNumber("accountCap", accountValueHistory.AccountCapOption.Value!.Value);
+                else
+                    writer.WriteNull("accountCap");
+
             if (accountValueHistory.ConvertedOption.IsSet)
                 if (accountValueHistory.ConvertedOption.Value != null)
                 {
@@ -572,6 +622,9 @@ namespace Finatic.Server.Model
                     writer.WriteString("totalCurrency", accountValueHistory.TotalCurrency);
                 else
                     writer.WriteNull("totalCurrency");
+
+            if (accountValueHistory.TruncatedOption.IsSet)
+                writer.WriteBoolean("truncated", accountValueHistory.TruncatedOption.Value!.Value);
         }
     }
 }

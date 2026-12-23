@@ -36,18 +36,22 @@ namespace Finatic.Server.Model
         /// <param name="currencies">currencies</param>
         /// <param name="riskFreeRate">riskFreeRate</param>
         /// <param name="scope">scope</param>
+        /// <param name="accountCap">accountCap</param>
         /// <param name="endDate">endDate</param>
         /// <param name="method">method (default to &quot;Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino&#39;s downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow).&quot;)</param>
         /// <param name="startDate">startDate</param>
+        /// <param name="truncated">True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. (default to false)</param>
         [JsonConstructor]
-        public RiskAdjustedReturns(List<CurrencyRiskAdjusted> currencies, RiskFreeRate riskFreeRate, ScopeEnum scope, DateOnly? endDate = default, Option<string?> method = default, DateOnly? startDate = default)
+        public RiskAdjustedReturns(List<CurrencyRiskAdjusted> currencies, RiskFreeRate riskFreeRate, ScopeEnum scope, Option<int?> accountCap = default, DateOnly? endDate = default, Option<string?> method = default, DateOnly? startDate = default, Option<bool?> truncated = default)
         {
             Currencies = currencies;
             RiskFreeRate = riskFreeRate;
             Scope = scope;
+            AccountCapOption = accountCap;
             EndDate = endDate;
             MethodOption = method;
             StartDate = startDate;
+            TruncatedOption = truncated;
             OnCreated();
         }
 
@@ -138,6 +142,19 @@ namespace Finatic.Server.Model
         public RiskFreeRate RiskFreeRate { get; set; }
 
         /// <summary>
+        /// Used to track the state of AccountCap
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> AccountCapOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AccountCap
+        /// </summary>
+        [JsonPropertyName("accountCap")]
+        public int? AccountCap { get { return this.AccountCapOption; } set { this.AccountCapOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets EndDate
         /// </summary>
         [JsonPropertyName("endDate")]
@@ -163,6 +180,20 @@ namespace Finatic.Server.Model
         public DateOnly? StartDate { get; set; }
 
         /// <summary>
+        /// Used to track the state of Truncated
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> TruncatedOption { get; private set; }
+
+        /// <summary>
+        /// True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+        /// </summary>
+        /// <value>True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.</value>
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get { return this.TruncatedOption; } set { this.TruncatedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -179,9 +210,11 @@ namespace Finatic.Server.Model
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  RiskFreeRate: ").Append(RiskFreeRate).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
+            sb.Append("  AccountCap: ").Append(AccountCap).Append("\n");
             sb.Append("  EndDate: ").Append(EndDate).Append("\n");
             sb.Append("  Method: ").Append(Method).Append("\n");
             sb.Append("  StartDate: ").Append(StartDate).Append("\n");
+            sb.Append("  Truncated: ").Append(Truncated).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -233,9 +266,11 @@ namespace Finatic.Server.Model
             Option<List<CurrencyRiskAdjusted>?> currencies = default;
             Option<RiskFreeRate?> riskFreeRate = default;
             Option<RiskAdjustedReturns.ScopeEnum?> scope = default;
+            Option<int?> accountCap = default;
             Option<DateOnly?> endDate = default;
             Option<string?> method = default;
             Option<DateOnly?> startDate = default;
+            Option<bool?> truncated = default;
 
             while (utf8JsonReader.Read())
             {
@@ -263,6 +298,9 @@ namespace Finatic.Server.Model
                             if (scopeRawValue != null)
                                 scope = new Option<RiskAdjustedReturns.ScopeEnum?>(RiskAdjustedReturns.ScopeEnumFromStringOrDefault(scopeRawValue));
                             break;
+                        case "accountCap":
+                            accountCap = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
                         case "endDate":
                             endDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -271,6 +309,9 @@ namespace Finatic.Server.Model
                             break;
                         case "startDate":
                             startDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
+                        case "truncated":
+                            truncated = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         default:
                             break;
@@ -305,7 +346,10 @@ namespace Finatic.Server.Model
             if (method.IsSet && method.Value == null)
                 throw new ArgumentNullException(nameof(method), "Property is not nullable for class RiskAdjustedReturns.");
 
-            return new RiskAdjustedReturns(currencies.Value!, riskFreeRate.Value!, scope.Value!.Value!, endDate.Value!, method, startDate.Value!);
+            if (truncated.IsSet && truncated.Value == null)
+                throw new ArgumentNullException(nameof(truncated), "Property is not nullable for class RiskAdjustedReturns.");
+
+            return new RiskAdjustedReturns(currencies.Value!, riskFreeRate.Value!, scope.Value!.Value!, accountCap, endDate.Value!, method, startDate.Value!, truncated);
         }
 
         /// <summary>
@@ -347,6 +391,12 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, riskAdjustedReturns.RiskFreeRate, jsonSerializerOptions);
             var scopeRawValue = RiskAdjustedReturns.ScopeEnumToJsonValue(riskAdjustedReturns.Scope);
             writer.WriteString("scope", scopeRawValue);
+            if (riskAdjustedReturns.AccountCapOption.IsSet)
+                if (riskAdjustedReturns.AccountCapOption.Value != null)
+                    writer.WriteNumber("accountCap", riskAdjustedReturns.AccountCapOption.Value!.Value);
+                else
+                    writer.WriteNull("accountCap");
+
             if (riskAdjustedReturns.EndDate != null)
                 writer.WriteString("endDate", riskAdjustedReturns.EndDate.Value.ToString(EndDateFormat));
             else
@@ -359,6 +409,9 @@ namespace Finatic.Server.Model
                 writer.WriteString("startDate", riskAdjustedReturns.StartDate.Value.ToString(StartDateFormat));
             else
                 writer.WriteNull("startDate");
+
+            if (riskAdjustedReturns.TruncatedOption.IsSet)
+                writer.WriteBoolean("truncated", riskAdjustedReturns.TruncatedOption.Value!.Value);
         }
     }
 }

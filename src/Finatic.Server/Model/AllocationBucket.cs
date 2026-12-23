@@ -39,10 +39,11 @@ namespace Finatic.Server.Model
         /// <param name="assetClass">assetClass</param>
         /// <param name="broker">broker</param>
         /// <param name="instrumentId">instrumentId</param>
+        /// <param name="label">label</param>
         /// <param name="valueSource">valueSource</param>
         /// <param name="weight">weight</param>
         [JsonConstructor]
-        public AllocationBucket(string key, int positions, decimal value, Option<string?> assetClass = default, Option<string?> broker = default, Option<string?> instrumentId = default, Option<ValueSourceEnum?> valueSource = default, decimal? weight = default)
+        public AllocationBucket(string key, int positions, decimal value, Option<string?> assetClass = default, Option<string?> broker = default, Option<string?> instrumentId = default, Option<string?> label = default, Option<ValueSourceEnum?> valueSource = default, decimal? weight = default)
         {
             Key = key;
             Positions = positions;
@@ -50,6 +51,7 @@ namespace Finatic.Server.Model
             AssetClassOption = assetClass;
             BrokerOption = broker;
             InstrumentIdOption = instrumentId;
+            LabelOption = label;
             ValueSourceOption = valueSource;
             Weight = weight;
             OnCreated();
@@ -200,6 +202,19 @@ namespace Finatic.Server.Model
         public string? InstrumentId { get { return this.InstrumentIdOption; } set { this.InstrumentIdOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Label
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> LabelOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Label
+        /// </summary>
+        [JsonPropertyName("label")]
+        public string? Label { get { return this.LabelOption; } set { this.LabelOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets Weight
         /// </summary>
         [JsonPropertyName("weight")]
@@ -225,6 +240,7 @@ namespace Finatic.Server.Model
             sb.Append("  AssetClass: ").Append(AssetClass).Append("\n");
             sb.Append("  Broker: ").Append(Broker).Append("\n");
             sb.Append("  InstrumentId: ").Append(InstrumentId).Append("\n");
+            sb.Append("  Label: ").Append(Label).Append("\n");
             sb.Append("  ValueSource: ").Append(ValueSource).Append("\n");
             sb.Append("  Weight: ").Append(Weight).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -271,6 +287,7 @@ namespace Finatic.Server.Model
             Option<string?> assetClass = default;
             Option<string?> broker = default;
             Option<string?> instrumentId = default;
+            Option<string?> label = default;
             Option<AllocationBucket.ValueSourceEnum?> valueSource = default;
             Option<decimal?> weight = default;
 
@@ -307,6 +324,9 @@ namespace Finatic.Server.Model
                         case "instrumentId":
                             instrumentId = new Option<string?>(utf8JsonReader.GetString());
                             break;
+                        case "label":
+                            label = new Option<string?>(utf8JsonReader.GetString());
+                            break;
                         case "valueSource":
                             string? valueSourceRawValue = utf8JsonReader.GetString();
                             if (valueSourceRawValue != null)
@@ -342,7 +362,7 @@ namespace Finatic.Server.Model
             if (value.IsSet && value.Value == null)
                 throw new ArgumentNullException(nameof(value), "Property is not nullable for class AllocationBucket.");
 
-            return new AllocationBucket(key.Value!, positions.Value!.Value!, value.Value!.Value!, assetClass, broker, instrumentId, valueSource, weight.Value!);
+            return new AllocationBucket(key.Value!, positions.Value!.Value!, value.Value!.Value!, assetClass, broker, instrumentId, label, valueSource, weight.Value!);
         }
 
         /// <summary>
@@ -395,6 +415,12 @@ namespace Finatic.Server.Model
                     writer.WriteString("instrumentId", allocationBucket.InstrumentId);
                 else
                     writer.WriteNull("instrumentId");
+
+            if (allocationBucket.LabelOption.IsSet)
+                if (allocationBucket.LabelOption.Value != null)
+                    writer.WriteString("label", allocationBucket.Label);
+                else
+                    writer.WriteNull("label");
 
             var valueSourceRawValue = AllocationBucket.ValueSourceEnumToJsonValue(allocationBucket.ValueSourceOption.Value!.Value);
             if (valueSourceRawValue != null)

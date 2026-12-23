@@ -174,12 +174,18 @@ namespace Finatic.Server.Client
                 return BrokerRealizedCheck.WindowEnumToJsonValue(brokerRealizedCheckWindowEnum);
             if (obj is CatalogEnvironment catalogEnvironment)
                 return CatalogEnvironmentValueConverter.ToJsonValue(catalogEnvironment);
+            if (obj is ConnectionHistory.SourceClassEnum connectionHistorySourceClassEnum)
+                return ConnectionHistory.SourceClassEnumToJsonValue(connectionHistorySourceClassEnum);
+            if (obj is ConnectionLiveSource.SourceClassEnum connectionLiveSourceSourceClassEnum)
+                return ConnectionLiveSource.SourceClassEnumToJsonValue(connectionLiveSourceSourceClassEnum);
             if (obj is ConvertedLine.StatusEnum convertedLineStatusEnum)
                 return ConvertedLine.StatusEnumToJsonValue(convertedLineStatusEnum);
             if (obj is ConvertedTotal.RateTypeEnum convertedTotalRateTypeEnum)
                 return ConvertedTotal.RateTypeEnumToJsonValue(convertedTotalRateTypeEnum);
             if (obj is CoverageExclusion.ReasonEnum coverageExclusionReasonEnum)
                 return CoverageExclusion.ReasonEnumToJsonValue(coverageExclusionReasonEnum);
+            if (obj is CoverageRange.StatusEnum coverageRangeStatusEnum)
+                return CoverageRange.StatusEnumToJsonValue(coverageRangeStatusEnum);
             if (obj is CurrencyRiskAdjusted.ReasonEnum currencyRiskAdjustedReasonEnum)
                 return CurrencyRiskAdjusted.ReasonEnumToJsonValue(currencyRiskAdjustedReasonEnum);
             if (obj is DailyValue.BasisEnum dailyValueBasisEnum)
@@ -258,6 +264,8 @@ namespace Finatic.Server.Client
                 return HealthFreshnessValueConverter.ToJsonValue(healthFreshness);
             if (obj is HealthStatus healthStatus)
                 return HealthStatusValueConverter.ToJsonValue(healthStatus);
+            if (obj is HistoryAvailability.SourceClassEnum historyAvailabilitySourceClassEnum)
+                return HistoryAvailability.SourceClassEnumToJsonValue(historyAvailabilitySourceClassEnum);
             if (obj is Holding.ChangeTimeBasisEnum holdingChangeTimeBasisEnum)
                 return Holding.ChangeTimeBasisEnumToJsonValue(holdingChangeTimeBasisEnum);
             if (obj is Holding.KindEnum holdingKindEnum)
@@ -276,6 +284,8 @@ namespace Finatic.Server.Client
                 return HoldingsCoverage.ReasonEnumToJsonValue(holdingsCoverageReasonEnum);
             if (obj is IntegrationKind integrationKind)
                 return IntegrationKindValueConverter.ToJsonValue(integrationKind);
+            if (obj is LiveAvailability.SourceClassEnum liveAvailabilitySourceClassEnum)
+                return LiveAvailability.SourceClassEnumToJsonValue(liveAvailabilitySourceClassEnum);
             if (obj is ModifyStrategy modifyStrategy)
                 return ModifyStrategyValueConverter.ToJsonValue(modifyStrategy);
             if (obj is NotComputed.ReasonCodeEnum notComputedReasonCodeEnum)

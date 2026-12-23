@@ -64,6 +64,14 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new AssettypeJsonConverter());
             _jsonOptions.Converters.Add(new AuthenticationTypeJsonConverter());
             _jsonOptions.Converters.Add(new AuthenticationTypeNullableJsonConverter());
+            _jsonOptions.Converters.Add(new AvailabilityDataJsonConverter());
+            _jsonOptions.Converters.Add(new AvailabilityDataEnvelopeJsonConverter());
+            _jsonOptions.Converters.Add(new AvailabilityDataPayloadJsonConverter());
+            _jsonOptions.Converters.Add(new BarValuesJsonConverter());
+            _jsonOptions.Converters.Add(new BarsDataJsonConverter());
+            _jsonOptions.Converters.Add(new BarsDataEnvelopeJsonConverter());
+            _jsonOptions.Converters.Add(new BarsDataPayloadJsonConverter());
+            _jsonOptions.Converters.Add(new BarsMetaJsonConverter());
             _jsonOptions.Converters.Add(new BehaviorBucketJsonConverter());
             _jsonOptions.Converters.Add(new BrokerConnectionOffboardingRequestJsonConverter());
             _jsonOptions.Converters.Add(new BrokerConnectionOffboardingResultJsonConverter());
@@ -79,11 +87,17 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new ConnectLinkResponseDataJsonConverter());
             _jsonOptions.Converters.Add(new ConnectLinkResponseDataEnvelopeJsonConverter());
             _jsonOptions.Converters.Add(new ConnectLinkResponseDataPayloadJsonConverter());
+            _jsonOptions.Converters.Add(new ConnectionAvailabilityDataJsonConverter());
+            _jsonOptions.Converters.Add(new ConnectionAvailabilityDataEnvelopeJsonConverter());
+            _jsonOptions.Converters.Add(new ConnectionAvailabilityDataPayloadJsonConverter());
+            _jsonOptions.Converters.Add(new ConnectionHistoryJsonConverter());
+            _jsonOptions.Converters.Add(new ConnectionLiveSourceJsonConverter());
             _jsonOptions.Converters.Add(new ConsistencyJsonConverter());
             _jsonOptions.Converters.Add(new ConvertedLineJsonConverter());
             _jsonOptions.Converters.Add(new ConvertedTotalJsonConverter());
             _jsonOptions.Converters.Add(new CoverageDateRangeJsonConverter());
             _jsonOptions.Converters.Add(new CoverageExclusionJsonConverter());
+            _jsonOptions.Converters.Add(new CoverageRangeJsonConverter());
             _jsonOptions.Converters.Add(new CreateSessionRequestJsonConverter());
             _jsonOptions.Converters.Add(new CurrencyAllocationJsonConverter());
             _jsonOptions.Converters.Add(new CurrencyBehaviorJsonConverter());
@@ -197,6 +211,7 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new HealthFreshnessNullableJsonConverter());
             _jsonOptions.Converters.Add(new HealthStatusJsonConverter());
             _jsonOptions.Converters.Add(new HealthStatusNullableJsonConverter());
+            _jsonOptions.Converters.Add(new HistoryAvailabilityJsonConverter());
             _jsonOptions.Converters.Add(new HoldingJsonConverter());
             _jsonOptions.Converters.Add(new HoldingBucketJsonConverter());
             _jsonOptions.Converters.Add(new HoldingChangeJsonConverter());
@@ -212,6 +227,9 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new IntegrationKindJsonConverter());
             _jsonOptions.Converters.Add(new IntegrationKindNullableJsonConverter());
             _jsonOptions.Converters.Add(new LastsyncedatJsonConverter());
+            _jsonOptions.Converters.Add(new LiveAvailabilityJsonConverter());
+            _jsonOptions.Converters.Add(new MarketDataMetaJsonConverter());
+            _jsonOptions.Converters.Add(new MarketDataReasonJsonConverter());
             _jsonOptions.Converters.Add(new ModifyStrategyJsonConverter());
             _jsonOptions.Converters.Add(new ModifyStrategyNullableJsonConverter());
             _jsonOptions.Converters.Add(new NotComputedJsonConverter());
@@ -232,6 +250,7 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new PositionConcentrationEnvelopeJsonConverter());
             _jsonOptions.Converters.Add(new PositionConcentrationPayloadJsonConverter());
             _jsonOptions.Converters.Add(new PositionintentJsonConverter());
+            _jsonOptions.Converters.Add(new PreviousCloseJsonConverter());
             _jsonOptions.Converters.Add(new PreviousstatusJsonConverter());
             _jsonOptions.Converters.Add(new PublicAliasIdentityJsonConverter());
             _jsonOptions.Converters.Add(new PublicFeatureCapabilityJsonConverter());
@@ -251,6 +270,11 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new PublicStreamHealthJsonConverter());
             _jsonOptions.Converters.Add(new PublicTimingMetricJsonConverter());
             _jsonOptions.Converters.Add(new PublicTradeCapabilityJsonConverter());
+            _jsonOptions.Converters.Add(new QuoteItemJsonConverter());
+            _jsonOptions.Converters.Add(new QuoteValuesJsonConverter());
+            _jsonOptions.Converters.Add(new QuotesDataJsonConverter());
+            _jsonOptions.Converters.Add(new QuotesDataEnvelopeJsonConverter());
+            _jsonOptions.Converters.Add(new QuotesDataPayloadJsonConverter());
             _jsonOptions.Converters.Add(new RealizedPnlCoverageJsonConverter());
             _jsonOptions.Converters.Add(new RealizedTradeJsonConverter());
             _jsonOptions.Converters.Add(new RealtimeTicketResponseJsonConverter());
@@ -331,6 +355,7 @@ namespace Finatic.Server.Client
             _services.AddSingleton<AccountGrantsApiEvents>();
             _services.AddSingleton<AccountsApiEvents>();
             _services.AddSingleton<IntegrationsApiEvents>();
+            _services.AddSingleton<MarketDataApiEvents>();
             _services.AddSingleton<RealtimeApiEvents>();
             _services.AddSingleton<SessionApiEvents>();
             _services.AddSingleton<SessionsApiEvents>();
@@ -356,6 +381,7 @@ namespace Finatic.Server.Client
             builders.Add(_services.AddHttpClient<IAccountGrantsApi, AccountGrantsApi>(client));
             builders.Add(_services.AddHttpClient<IAccountsApi, AccountsApi>(client));
             builders.Add(_services.AddHttpClient<IIntegrationsApi, IntegrationsApi>(client));
+            builders.Add(_services.AddHttpClient<IMarketDataApi, MarketDataApi>(client));
             builders.Add(_services.AddHttpClient<IRealtimeApi, RealtimeApi>(client));
             builders.Add(_services.AddHttpClient<ISessionApi, SessionApi>(client));
             builders.Add(_services.AddHttpClient<ISessionsApi, SessionsApi>(client));
