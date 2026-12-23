@@ -37,17 +37,21 @@ namespace Finatic.Server.Model
         /// <param name="currencies">currencies</param>
         /// <param name="scope">scope</param>
         /// <param name="topN">topN</param>
+        /// <param name="accountCap">accountCap</param>
         /// <param name="oldestSnapshotDate">oldestSnapshotDate</param>
         /// <param name="outOfDateAccounts">outOfDateAccounts</param>
+        /// <param name="truncated">True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. (default to false)</param>
         [JsonConstructor]
-        public PositionConcentration(DateOnly asOfDate, List<CurrencyConcentration> currencies, ScopeEnum scope, int topN, DateOnly? oldestSnapshotDate = default, Option<List<OutOfDateAccount>?> outOfDateAccounts = default)
+        public PositionConcentration(DateOnly asOfDate, List<CurrencyConcentration> currencies, ScopeEnum scope, int topN, Option<int?> accountCap = default, DateOnly? oldestSnapshotDate = default, Option<List<OutOfDateAccount>?> outOfDateAccounts = default, Option<bool?> truncated = default)
         {
             AsOfDate = asOfDate;
             Currencies = currencies;
             Scope = scope;
             TopN = topN;
+            AccountCapOption = accountCap;
             OldestSnapshotDate = oldestSnapshotDate;
             OutOfDateAccountsOption = outOfDateAccounts;
+            TruncatedOption = truncated;
             OnCreated();
         }
 
@@ -144,6 +148,19 @@ namespace Finatic.Server.Model
         public int TopN { get; set; }
 
         /// <summary>
+        /// Used to track the state of AccountCap
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> AccountCapOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AccountCap
+        /// </summary>
+        [JsonPropertyName("accountCap")]
+        public int? AccountCap { get { return this.AccountCapOption; } set { this.AccountCapOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets OldestSnapshotDate
         /// </summary>
         [JsonPropertyName("oldestSnapshotDate")]
@@ -163,6 +180,20 @@ namespace Finatic.Server.Model
         public List<OutOfDateAccount>? OutOfDateAccounts { get { return this.OutOfDateAccountsOption; } set { this.OutOfDateAccountsOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Truncated
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> TruncatedOption { get; private set; }
+
+        /// <summary>
+        /// True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+        /// </summary>
+        /// <value>True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.</value>
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get { return this.TruncatedOption; } set { this.TruncatedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -180,8 +211,10 @@ namespace Finatic.Server.Model
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
             sb.Append("  TopN: ").Append(TopN).Append("\n");
+            sb.Append("  AccountCap: ").Append(AccountCap).Append("\n");
             sb.Append("  OldestSnapshotDate: ").Append(OldestSnapshotDate).Append("\n");
             sb.Append("  OutOfDateAccounts: ").Append(OutOfDateAccounts).Append("\n");
+            sb.Append("  Truncated: ").Append(Truncated).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -234,8 +267,10 @@ namespace Finatic.Server.Model
             Option<List<CurrencyConcentration>?> currencies = default;
             Option<PositionConcentration.ScopeEnum?> scope = default;
             Option<int?> topN = default;
+            Option<int?> accountCap = default;
             Option<DateOnly?> oldestSnapshotDate = default;
             Option<List<OutOfDateAccount>?> outOfDateAccounts = default;
+            Option<bool?> truncated = default;
 
             while (utf8JsonReader.Read())
             {
@@ -266,11 +301,17 @@ namespace Finatic.Server.Model
                         case "topN":
                             topN = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
+                        case "accountCap":
+                            accountCap = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
                         case "oldestSnapshotDate":
                             oldestSnapshotDate = new Option<DateOnly?>(JsonSerializer.Deserialize<DateOnly?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "outOfDateAccounts":
                             outOfDateAccounts = new Option<List<OutOfDateAccount>?>(JsonSerializer.Deserialize<List<OutOfDateAccount>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
+                        case "truncated":
+                            truncated = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         default:
                             break;
@@ -308,7 +349,10 @@ namespace Finatic.Server.Model
             if (outOfDateAccounts.IsSet && outOfDateAccounts.Value == null)
                 throw new ArgumentNullException(nameof(outOfDateAccounts), "Property is not nullable for class PositionConcentration.");
 
-            return new PositionConcentration(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, topN.Value!.Value!, oldestSnapshotDate.Value!, outOfDateAccounts);
+            if (truncated.IsSet && truncated.Value == null)
+                throw new ArgumentNullException(nameof(truncated), "Property is not nullable for class PositionConcentration.");
+
+            return new PositionConcentration(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, topN.Value!.Value!, accountCap, oldestSnapshotDate.Value!, outOfDateAccounts, truncated);
         }
 
         /// <summary>
@@ -349,6 +393,12 @@ namespace Finatic.Server.Model
             writer.WriteString("scope", scopeRawValue);
             writer.WriteNumber("topN", positionConcentration.TopN);
 
+            if (positionConcentration.AccountCapOption.IsSet)
+                if (positionConcentration.AccountCapOption.Value != null)
+                    writer.WriteNumber("accountCap", positionConcentration.AccountCapOption.Value!.Value);
+                else
+                    writer.WriteNull("accountCap");
+
             if (positionConcentration.OldestSnapshotDate != null)
                 writer.WriteString("oldestSnapshotDate", positionConcentration.OldestSnapshotDate.Value.ToString(OldestSnapshotDateFormat));
             else
@@ -359,6 +409,8 @@ namespace Finatic.Server.Model
                 writer.WritePropertyName("outOfDateAccounts");
                 JsonSerializer.Serialize(writer, positionConcentration.OutOfDateAccounts, jsonSerializerOptions);
             }
+            if (positionConcentration.TruncatedOption.IsSet)
+                writer.WriteBoolean("truncated", positionConcentration.TruncatedOption.Value!.Value);
         }
     }
 }

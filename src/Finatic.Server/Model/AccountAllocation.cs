@@ -36,24 +36,28 @@ namespace Finatic.Server.Model
         /// <param name="asOfDate">Requested day; each account uses its latest snapshot day.</param>
         /// <param name="currencies">currencies</param>
         /// <param name="scope">scope</param>
+        /// <param name="accountCap">accountCap</param>
         /// <param name="converted">converted</param>
         /// <param name="oldestSnapshotDate">oldestSnapshotDate</param>
         /// <param name="outOfDateAccounts">Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.</param>
         /// <param name="totalCurrency">totalCurrency</param>
         /// <param name="totalValue">totalValue</param>
         /// <param name="totalValueByCurrency">Total value per currency (key &#39;unknown&#39; when the broker gave none); null for a partial currency. Never converted or added across currencies.</param>
+        /// <param name="truncated">True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. (default to false)</param>
         [JsonConstructor]
-        public AccountAllocation(DateOnly asOfDate, List<CurrencyAllocation> currencies, ScopeEnum scope, Option<ConvertedTotal?> converted = default, DateOnly? oldestSnapshotDate = default, Option<List<OutOfDateAccount>?> outOfDateAccounts = default, Option<string?> totalCurrency = default, Option<decimal?> totalValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default)
+        public AccountAllocation(DateOnly asOfDate, List<CurrencyAllocation> currencies, ScopeEnum scope, Option<int?> accountCap = default, Option<ConvertedTotal?> converted = default, DateOnly? oldestSnapshotDate = default, Option<List<OutOfDateAccount>?> outOfDateAccounts = default, Option<string?> totalCurrency = default, Option<decimal?> totalValue = default, Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default, Option<bool?> truncated = default)
         {
             AsOfDate = asOfDate;
             Currencies = currencies;
             Scope = scope;
+            AccountCapOption = accountCap;
             ConvertedOption = converted;
             OldestSnapshotDate = oldestSnapshotDate;
             OutOfDateAccountsOption = outOfDateAccounts;
             TotalCurrencyOption = totalCurrency;
             TotalValueOption = totalValue;
             TotalValueByCurrencyOption = totalValueByCurrency;
+            TruncatedOption = truncated;
             OnCreated();
         }
 
@@ -173,6 +177,19 @@ namespace Finatic.Server.Model
         public List<CurrencyAllocation> Currencies { get; set; }
 
         /// <summary>
+        /// Used to track the state of AccountCap
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> AccountCapOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AccountCap
+        /// </summary>
+        [JsonPropertyName("accountCap")]
+        public int? AccountCap { get { return this.AccountCapOption; } set { this.AccountCapOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of Converted
         /// </summary>
         [JsonIgnore]
@@ -246,6 +263,20 @@ namespace Finatic.Server.Model
         public Dictionary<string, TotalvaluebycurrencyValue>? TotalValueByCurrency { get { return this.TotalValueByCurrencyOption; } set { this.TotalValueByCurrencyOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Truncated
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> TruncatedOption { get; private set; }
+
+        /// <summary>
+        /// True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.
+        /// </summary>
+        /// <value>True when more accounts were in scope than the per-request cap allows, so this response covers only the first &#x60;accountCap&#x60; accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.</value>
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get { return this.TruncatedOption; } set { this.TruncatedOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -262,12 +293,14 @@ namespace Finatic.Server.Model
             sb.Append("  AsOfDate: ").Append(AsOfDate).Append("\n");
             sb.Append("  Currencies: ").Append(Currencies).Append("\n");
             sb.Append("  Scope: ").Append(Scope).Append("\n");
+            sb.Append("  AccountCap: ").Append(AccountCap).Append("\n");
             sb.Append("  Converted: ").Append(Converted).Append("\n");
             sb.Append("  OldestSnapshotDate: ").Append(OldestSnapshotDate).Append("\n");
             sb.Append("  OutOfDateAccounts: ").Append(OutOfDateAccounts).Append("\n");
             sb.Append("  TotalCurrency: ").Append(TotalCurrency).Append("\n");
             sb.Append("  TotalValue: ").Append(TotalValue).Append("\n");
             sb.Append("  TotalValueByCurrency: ").Append(TotalValueByCurrency).Append("\n");
+            sb.Append("  Truncated: ").Append(Truncated).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -319,12 +352,14 @@ namespace Finatic.Server.Model
             Option<DateOnly?> asOfDate = default;
             Option<List<CurrencyAllocation>?> currencies = default;
             Option<AccountAllocation.ScopeEnum?> scope = default;
+            Option<int?> accountCap = default;
             Option<ConvertedTotal?> converted = default;
             Option<DateOnly?> oldestSnapshotDate = default;
             Option<List<OutOfDateAccount>?> outOfDateAccounts = default;
             Option<string?> totalCurrency = default;
             Option<decimal?> totalValue = default;
             Option<Dictionary<string, TotalvaluebycurrencyValue>?> totalValueByCurrency = default;
+            Option<bool?> truncated = default;
 
             while (utf8JsonReader.Read())
             {
@@ -352,6 +387,9 @@ namespace Finatic.Server.Model
                             if (scopeRawValue != null)
                                 scope = new Option<AccountAllocation.ScopeEnum?>(AccountAllocation.ScopeEnumFromStringOrDefault(scopeRawValue));
                             break;
+                        case "accountCap":
+                            accountCap = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
                         case "converted":
                             converted = new Option<ConvertedTotal?>(JsonSerializer.Deserialize<ConvertedTotal>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -369,6 +407,9 @@ namespace Finatic.Server.Model
                             break;
                         case "totalValueByCurrency":
                             totalValueByCurrency = new Option<Dictionary<string, TotalvaluebycurrencyValue>?>(JsonSerializer.Deserialize<Dictionary<string, TotalvaluebycurrencyValue>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
+                        case "truncated":
+                            truncated = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         default:
                             break;
@@ -403,7 +444,10 @@ namespace Finatic.Server.Model
             if (totalValueByCurrency.IsSet && totalValueByCurrency.Value == null)
                 throw new ArgumentNullException(nameof(totalValueByCurrency), "Property is not nullable for class AccountAllocation.");
 
-            return new AccountAllocation(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, converted, oldestSnapshotDate.Value!, outOfDateAccounts, totalCurrency, totalValue, totalValueByCurrency);
+            if (truncated.IsSet && truncated.Value == null)
+                throw new ArgumentNullException(nameof(truncated), "Property is not nullable for class AccountAllocation.");
+
+            return new AccountAllocation(asOfDate.Value!.Value!, currencies.Value!, scope.Value!.Value!, accountCap, converted, oldestSnapshotDate.Value!, outOfDateAccounts, totalCurrency, totalValue, totalValueByCurrency, truncated);
         }
 
         /// <summary>
@@ -445,6 +489,12 @@ namespace Finatic.Server.Model
             JsonSerializer.Serialize(writer, accountAllocation.Currencies, jsonSerializerOptions);
             var scopeRawValue = AccountAllocation.ScopeEnumToJsonValue(accountAllocation.Scope);
             writer.WriteString("scope", scopeRawValue);
+            if (accountAllocation.AccountCapOption.IsSet)
+                if (accountAllocation.AccountCapOption.Value != null)
+                    writer.WriteNumber("accountCap", accountAllocation.AccountCapOption.Value!.Value);
+                else
+                    writer.WriteNull("accountCap");
+
             if (accountAllocation.ConvertedOption.IsSet)
                 if (accountAllocation.ConvertedOption.Value != null)
                 {
@@ -480,6 +530,8 @@ namespace Finatic.Server.Model
                 writer.WritePropertyName("totalValueByCurrency");
                 JsonSerializer.Serialize(writer, accountAllocation.TotalValueByCurrency, jsonSerializerOptions);
             }
+            if (accountAllocation.TruncatedOption.IsSet)
+                writer.WriteBoolean("truncated", accountAllocation.TruncatedOption.Value!.Value);
         }
     }
 }

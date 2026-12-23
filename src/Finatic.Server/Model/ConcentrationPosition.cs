@@ -37,15 +37,17 @@ namespace Finatic.Server.Model
         /// <param name="symbol">symbol</param>
         /// <param name="value">Signed value (shorts negative).</param>
         /// <param name="assetClass">assetClass</param>
+        /// <param name="instrumentId">instrumentId</param>
         /// <param name="shareOfAccountValue">shareOfAccountValue</param>
         /// <param name="shareOfPositions">shareOfPositions</param>
         [JsonConstructor]
-        public ConcentrationPosition(int rank, string symbol, decimal value, string? assetClass = default, decimal? shareOfAccountValue = default, decimal? shareOfPositions = default)
+        public ConcentrationPosition(int rank, string symbol, decimal value, string? assetClass = default, Option<string?> instrumentId = default, decimal? shareOfAccountValue = default, decimal? shareOfPositions = default)
         {
             Rank = rank;
             Symbol = symbol;
             Value = value;
             AssetClass = assetClass;
+            InstrumentIdOption = instrumentId;
             ShareOfAccountValue = shareOfAccountValue;
             ShareOfPositions = shareOfPositions;
             OnCreated();
@@ -79,6 +81,19 @@ namespace Finatic.Server.Model
         public string? AssetClass { get; set; }
 
         /// <summary>
+        /// Used to track the state of InstrumentId
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> InstrumentIdOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets InstrumentId
+        /// </summary>
+        [JsonPropertyName("instrumentId")]
+        public string? InstrumentId { get { return this.InstrumentIdOption; } set { this.InstrumentIdOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets ShareOfAccountValue
         /// </summary>
         [JsonPropertyName("shareOfAccountValue")]
@@ -108,6 +123,7 @@ namespace Finatic.Server.Model
             sb.Append("  Symbol: ").Append(Symbol).Append("\n");
             sb.Append("  Value: ").Append(Value).Append("\n");
             sb.Append("  AssetClass: ").Append(AssetClass).Append("\n");
+            sb.Append("  InstrumentId: ").Append(InstrumentId).Append("\n");
             sb.Append("  ShareOfAccountValue: ").Append(ShareOfAccountValue).Append("\n");
             sb.Append("  ShareOfPositions: ").Append(ShareOfPositions).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -152,6 +168,7 @@ namespace Finatic.Server.Model
             Option<string?> symbol = default;
             Option<decimal?> value = default;
             Option<string?> assetClass = default;
+            Option<string?> instrumentId = default;
             Option<decimal?> shareOfAccountValue = default;
             Option<decimal?> shareOfPositions = default;
 
@@ -181,6 +198,9 @@ namespace Finatic.Server.Model
                             break;
                         case "assetClass":
                             assetClass = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "instrumentId":
+                            instrumentId = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "shareOfAccountValue":
                             shareOfAccountValue = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
@@ -221,7 +241,7 @@ namespace Finatic.Server.Model
             if (value.IsSet && value.Value == null)
                 throw new ArgumentNullException(nameof(value), "Property is not nullable for class ConcentrationPosition.");
 
-            return new ConcentrationPosition(rank.Value!.Value!, symbol.Value!, value.Value!.Value!, assetClass.Value!, shareOfAccountValue.Value!, shareOfPositions.Value!);
+            return new ConcentrationPosition(rank.Value!.Value!, symbol.Value!, value.Value!.Value!, assetClass.Value!, instrumentId, shareOfAccountValue.Value!, shareOfPositions.Value!);
         }
 
         /// <summary>
@@ -261,6 +281,12 @@ namespace Finatic.Server.Model
                 writer.WriteString("assetClass", concentrationPosition.AssetClass);
             else
                 writer.WriteNull("assetClass");
+
+            if (concentrationPosition.InstrumentIdOption.IsSet)
+                if (concentrationPosition.InstrumentIdOption.Value != null)
+                    writer.WriteString("instrumentId", concentrationPosition.InstrumentId);
+                else
+                    writer.WriteNull("instrumentId");
 
             if (concentrationPosition.ShareOfAccountValue != null)
                 writer.WriteNumber("shareOfAccountValue", concentrationPosition.ShareOfAccountValue.Value);
