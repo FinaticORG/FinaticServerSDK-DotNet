@@ -70,10 +70,11 @@ namespace Finatic.Server.Api
         /// <param name="symbol">Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)</param>
         /// <param name="instrumentId">Finatic instrument id. (optional)</param>
         /// <param name="assetType">Asset type of &#x60;symbol&#x60;. (optional)</param>
+        /// <param name="source">Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMarketDataAvailabilityApiResponse"/>&gt;</returns>
-        Task<IGetMarketDataAvailabilityApiResponse> GetMarketDataAvailabilityAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetMarketDataAvailabilityApiResponse> GetMarketDataAvailabilityAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> source = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Market Data Availability
@@ -84,10 +85,11 @@ namespace Finatic.Server.Api
         /// <param name="symbol">Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)</param>
         /// <param name="instrumentId">Finatic instrument id. (optional)</param>
         /// <param name="assetType">Asset type of &#x60;symbol&#x60;. (optional)</param>
+        /// <param name="source">Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMarketDataAvailabilityApiResponse"/>?&gt;</returns>
-        Task<IGetMarketDataAvailabilityApiResponse?> GetMarketDataAvailabilityOrDefaultAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetMarketDataAvailabilityApiResponse?> GetMarketDataAvailabilityOrDefaultAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> source = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Market Data Bars
@@ -1153,7 +1155,7 @@ namespace Finatic.Server.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetMarketDataAvailability(ref Option<string?> symbol, ref Option<string?> instrumentId, ref Option<string?> assetType, ref Option<string?> xFinaticEnvironment);
+        partial void FormatGetMarketDataAvailability(ref Option<string?> symbol, ref Option<string?> instrumentId, ref Option<string?> assetType, ref Option<string?> source, ref Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Processes the server response
@@ -1162,11 +1164,12 @@ namespace Finatic.Server.Api
         /// <param name="symbol"></param>
         /// <param name="instrumentId"></param>
         /// <param name="assetType"></param>
+        /// <param name="source"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void AfterGetMarketDataAvailabilityDefaultImplementation(IGetMarketDataAvailabilityApiResponse apiResponseLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> xFinaticEnvironment)
+        private void AfterGetMarketDataAvailabilityDefaultImplementation(IGetMarketDataAvailabilityApiResponse apiResponseLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> source, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLog = false;
-            AfterGetMarketDataAvailability(ref suppressDefaultLog, apiResponseLocalVar, symbol, instrumentId, assetType, xFinaticEnvironment);
+            AfterGetMarketDataAvailability(ref suppressDefaultLog, apiResponseLocalVar, symbol, instrumentId, assetType, source, xFinaticEnvironment);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -1179,8 +1182,9 @@ namespace Finatic.Server.Api
         /// <param name="symbol"></param>
         /// <param name="instrumentId"></param>
         /// <param name="assetType"></param>
+        /// <param name="source"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void AfterGetMarketDataAvailability(ref bool suppressDefaultLog, IGetMarketDataAvailabilityApiResponse apiResponseLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> xFinaticEnvironment);
+        partial void AfterGetMarketDataAvailability(ref bool suppressDefaultLog, IGetMarketDataAvailabilityApiResponse apiResponseLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> source, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -1191,11 +1195,12 @@ namespace Finatic.Server.Api
         /// <param name="symbol"></param>
         /// <param name="instrumentId"></param>
         /// <param name="assetType"></param>
+        /// <param name="source"></param>
         /// <param name="xFinaticEnvironment"></param>
-        private void OnErrorGetMarketDataAvailabilityDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> xFinaticEnvironment)
+        private void OnErrorGetMarketDataAvailabilityDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> source, Option<string?> xFinaticEnvironment)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetMarketDataAvailability(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, symbol, instrumentId, assetType, xFinaticEnvironment);
+            OnErrorGetMarketDataAvailability(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, symbol, instrumentId, assetType, source, xFinaticEnvironment);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -1210,8 +1215,9 @@ namespace Finatic.Server.Api
         /// <param name="symbol"></param>
         /// <param name="instrumentId"></param>
         /// <param name="assetType"></param>
+        /// <param name="source"></param>
         /// <param name="xFinaticEnvironment"></param>
-        partial void OnErrorGetMarketDataAvailability(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> xFinaticEnvironment);
+        partial void OnErrorGetMarketDataAvailability(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> symbol, Option<string?> instrumentId, Option<string?> assetType, Option<string?> source, Option<string?> xFinaticEnvironment);
 
         /// <summary>
         /// Get Market Data Availability What market data exists for one instrument for this caller, and why not.  &#x60;live&#x60; and &#x60;history&#x60; each say &#x60;available&#x60; with the &#x60;sourceClass&#x60; (&#x60;your_connection&#x60;, &#x60;public&#x60;, &#x60;vendor&#x60;, &#x60;finatic&#x60;), the source, delay and channels or intervals, or &#x60;available: false&#x60; with a reason &#x60;code&#x60;, &#x60;message&#x60; and &#x60;docs&#x60;. It uses the same decision as a websocket subscribe and as &#x60;/quotes&#x60; and &#x60;/bars&#x60;, and considers only this user&#39;s connections granted to your company. Needs the &#x60;market_data.read&#x60; key ability.
@@ -1219,14 +1225,15 @@ namespace Finatic.Server.Api
         /// <param name="symbol">Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)</param>
         /// <param name="instrumentId">Finatic instrument id. (optional)</param>
         /// <param name="assetType">Asset type of &#x60;symbol&#x60;. (optional)</param>
+        /// <param name="source">Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMarketDataAvailabilityApiResponse"/>&gt;</returns>
-        public async Task<IGetMarketDataAvailabilityApiResponse?> GetMarketDataAvailabilityOrDefaultAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetMarketDataAvailabilityApiResponse?> GetMarketDataAvailabilityOrDefaultAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> source = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetMarketDataAvailabilityAsync(symbol, instrumentId, assetType, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
+                return await GetMarketDataAvailabilityAsync(symbol, instrumentId, assetType, source, xFinaticEnvironment, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -1241,16 +1248,17 @@ namespace Finatic.Server.Api
         /// <param name="symbol">Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)</param>
         /// <param name="instrumentId">Finatic instrument id. (optional)</param>
         /// <param name="assetType">Asset type of &#x60;symbol&#x60;. (optional)</param>
+        /// <param name="source">Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)</param>
         /// <param name="xFinaticEnvironment"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMarketDataAvailabilityApiResponse"/>&gt;</returns>
-        public async Task<IGetMarketDataAvailabilityApiResponse> GetMarketDataAvailabilityAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetMarketDataAvailabilityApiResponse> GetMarketDataAvailabilityAsync(Option<string?> symbol = default, Option<string?> instrumentId = default, Option<string?> assetType = default, Option<string?> source = default, Option<string?> xFinaticEnvironment = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetMarketDataAvailability(ref symbol, ref instrumentId, ref assetType, ref xFinaticEnvironment);
+                FormatGetMarketDataAvailability(ref symbol, ref instrumentId, ref assetType, ref source, ref xFinaticEnvironment);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -1271,6 +1279,9 @@ namespace Finatic.Server.Api
 
                     if (assetType.IsSet)
                         parseQueryStringLocalVar["assetType"] = ClientUtils.ParameterToString(assetType.Value);
+
+                    if (source.IsSet)
+                        parseQueryStringLocalVar["source"] = ClientUtils.ParameterToString(source.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -1306,7 +1317,7 @@ namespace Finatic.Server.Api
                             }
                         }
 
-                        AfterGetMarketDataAvailabilityDefaultImplementation(apiResponseLocalVar, symbol, instrumentId, assetType, xFinaticEnvironment);
+                        AfterGetMarketDataAvailabilityDefaultImplementation(apiResponseLocalVar, symbol, instrumentId, assetType, source, xFinaticEnvironment);
 
                         Events.ExecuteOnGetMarketDataAvailability(apiResponseLocalVar);
 
@@ -1316,7 +1327,7 @@ namespace Finatic.Server.Api
             }
             catch(Exception e)
             {
-                OnErrorGetMarketDataAvailabilityDefaultImplementation(e, "/api/v1/market-data/availability", uriBuilderLocalVar.Path, symbol, instrumentId, assetType, xFinaticEnvironment);
+                OnErrorGetMarketDataAvailabilityDefaultImplementation(e, "/api/v1/market-data/availability", uriBuilderLocalVar.Path, symbol, instrumentId, assetType, source, xFinaticEnvironment);
                 Events.ExecuteOnErrorGetMarketDataAvailability(e);
                 throw;
             }
