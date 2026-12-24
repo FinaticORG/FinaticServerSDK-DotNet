@@ -314,6 +314,8 @@ namespace Finatic.Server.Client
                 return SessionStatusValueConverter.ToJsonValue(sessionStatus);
             if (obj is SessionSyncAccountStatus.UnavailableResourceReasonEnum sessionSyncAccountStatusUnavailableResourceReasonEnum)
                 return SessionSyncAccountStatus.UnavailableResourceReasonEnumToJsonValue(sessionSyncAccountStatusUnavailableResourceReasonEnum);
+            if (obj is SessionSyncStatusResponse.StageEnum sessionSyncStatusResponseStageEnum)
+                return SessionSyncStatusResponse.StageEnumToJsonValue(sessionSyncStatusResponseStageEnum);
             if (obj is Streak.KindEnum streakKindEnum)
                 return Streak.KindEnumToJsonValue(streakKindEnum);
             if (obj is StreamCapability streamCapability)
