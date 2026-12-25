@@ -36,20 +36,138 @@ namespace Finatic.Server.Model
         /// <param name="accounts">accounts</param>
         /// <param name="companyId">companyId</param>
         /// <param name="sessionId">sessionId</param>
-        /// <param name="status">Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user&#39;s existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes.  - &#x60;pending&#x60;: nothing to report yet (user not signed in, or still in Connect). - &#x60;syncing&#x60;: at least one account&#39;s initial sync is running. - &#x60;ready&#x60;: every account finished its initial sync. - &#x60;limited&#x60;: synced, but the provider cannot supply some resources. - &#x60;reauth_required&#x60;: an account&#39;s connection needs the user to sign in again. - &#x60;failed&#x60;: an account&#39;s sync failed; see &#x60;syncError&#x60;. Terminal. - &#x60;awaiting_agent&#x60;: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user&#39;s terminal runs the agent. Terminal for the   session; keep polling &#x60;GET /accounts&#x60; or listen for webhooks. - &#x60;no_accounts_selected&#x60;: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.</param>
+        /// <param name="stage">How far this session got in Connect. It adds detail to &#x60;status&#x60; (mostly to &#x60;pending&#x60;) and never replaces it.  - &#x60;broker_not_selected&#x60;: no broker connect was started in this session (the   user may not be signed in to Finatic yet). - &#x60;sign_in_pending&#x60;: a broker connect was started; the broker sign-in (or the   push agent&#39;s first contact) has not finished, or it returned no accounts. - &#x60;accounts_awaiting_confirmation&#x60;: the broker sign-in worked, but the user   has not pressed Connect, so nothing is shared. - &#x60;syncing&#x60;: accounts are shared and their first sync is not finished. - &#x60;ready&#x60;: accounts are shared and no sync is running; &#x60;status&#x60; says how it   ended (&#x60;ready&#x60;, &#x60;limited&#x60;, &#x60;failed&#x60; or &#x60;reauth_required&#x60;).  With &#x60;status&#x60; &#x60;no_accounts_selected&#x60; it shows where the user stopped. When the &#x60;accounts&#x60; listed were shared in an earlier session (see &#x60;status&#x60;), &#x60;stage&#x60; still describes this session: &#x60;status&#x60; &#x60;ready&#x60; with &#x60;stage&#x60; &#x60;broker_not_selected&#x60; means the user has started nothing here yet, so keep polling (or rely on webhooks) if you expect a new connection.  New values may be added.</param>
+        /// <param name="status">Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user&#39;s existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes. Before any connect attempt is started they are reported at once, even while the user is still choosing a broker (&#x60;stage&#x60; is then &#x60;broker_not_selected&#x60;).  - &#x60;pending&#x60;: nothing to report yet (user not signed in, or still in Connect). - &#x60;syncing&#x60;: at least one account&#39;s initial sync is running. - &#x60;ready&#x60;: every account finished its initial sync. - &#x60;limited&#x60;: synced, but the provider cannot supply some resources. - &#x60;reauth_required&#x60;: an account&#39;s connection needs the user to sign in again. - &#x60;failed&#x60;: an account&#39;s sync failed; see &#x60;syncError&#x60;. Terminal. - &#x60;awaiting_agent&#x60;: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user&#39;s terminal runs the agent. Terminal for the   session; keep polling &#x60;GET /accounts&#x60; or listen for webhooks. - &#x60;no_accounts_selected&#x60;: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.</param>
         /// <param name="syncError">syncError</param>
         [JsonConstructor]
-        public SessionSyncStatusResponse(List<SessionSyncAccountStatus> accounts, string companyId, string sessionId, string status, Option<string?> syncError = default)
+        public SessionSyncStatusResponse(List<SessionSyncAccountStatus> accounts, string companyId, string sessionId, StageEnum stage, string status, Option<string?> syncError = default)
         {
             Accounts = accounts;
             CompanyId = companyId;
             SessionId = sessionId;
+            Stage = stage;
             Status = status;
             SyncErrorOption = syncError;
             OnCreated();
         }
 
         partial void OnCreated();
+
+        /// <summary>
+        /// How far this session got in Connect. It adds detail to &#x60;status&#x60; (mostly to &#x60;pending&#x60;) and never replaces it.  - &#x60;broker_not_selected&#x60;: no broker connect was started in this session (the   user may not be signed in to Finatic yet). - &#x60;sign_in_pending&#x60;: a broker connect was started; the broker sign-in (or the   push agent&#39;s first contact) has not finished, or it returned no accounts. - &#x60;accounts_awaiting_confirmation&#x60;: the broker sign-in worked, but the user   has not pressed Connect, so nothing is shared. - &#x60;syncing&#x60;: accounts are shared and their first sync is not finished. - &#x60;ready&#x60;: accounts are shared and no sync is running; &#x60;status&#x60; says how it   ended (&#x60;ready&#x60;, &#x60;limited&#x60;, &#x60;failed&#x60; or &#x60;reauth_required&#x60;).  With &#x60;status&#x60; &#x60;no_accounts_selected&#x60; it shows where the user stopped. When the &#x60;accounts&#x60; listed were shared in an earlier session (see &#x60;status&#x60;), &#x60;stage&#x60; still describes this session: &#x60;status&#x60; &#x60;ready&#x60; with &#x60;stage&#x60; &#x60;broker_not_selected&#x60; means the user has started nothing here yet, so keep polling (or rely on webhooks) if you expect a new connection.  New values may be added.
+        /// </summary>
+        /// <value>How far this session got in Connect. It adds detail to &#x60;status&#x60; (mostly to &#x60;pending&#x60;) and never replaces it.  - &#x60;broker_not_selected&#x60;: no broker connect was started in this session (the   user may not be signed in to Finatic yet). - &#x60;sign_in_pending&#x60;: a broker connect was started; the broker sign-in (or the   push agent&#39;s first contact) has not finished, or it returned no accounts. - &#x60;accounts_awaiting_confirmation&#x60;: the broker sign-in worked, but the user   has not pressed Connect, so nothing is shared. - &#x60;syncing&#x60;: accounts are shared and their first sync is not finished. - &#x60;ready&#x60;: accounts are shared and no sync is running; &#x60;status&#x60; says how it   ended (&#x60;ready&#x60;, &#x60;limited&#x60;, &#x60;failed&#x60; or &#x60;reauth_required&#x60;).  With &#x60;status&#x60; &#x60;no_accounts_selected&#x60; it shows where the user stopped. When the &#x60;accounts&#x60; listed were shared in an earlier session (see &#x60;status&#x60;), &#x60;stage&#x60; still describes this session: &#x60;status&#x60; &#x60;ready&#x60; with &#x60;stage&#x60; &#x60;broker_not_selected&#x60; means the user has started nothing here yet, so keep polling (or rely on webhooks) if you expect a new connection.  New values may be added.</value>
+        public enum StageEnum
+        {
+            /// <summary>
+            /// Enum BrokerNotSelected for value: broker_not_selected
+            /// </summary>
+            BrokerNotSelected = 1,
+
+            /// <summary>
+            /// Enum SignInPending for value: sign_in_pending
+            /// </summary>
+            SignInPending = 2,
+
+            /// <summary>
+            /// Enum AccountsAwaitingConfirmation for value: accounts_awaiting_confirmation
+            /// </summary>
+            AccountsAwaitingConfirmation = 3,
+
+            /// <summary>
+            /// Enum Syncing for value: syncing
+            /// </summary>
+            Syncing = 4,
+
+            /// <summary>
+            /// Enum Ready for value: ready
+            /// </summary>
+            Ready = 5
+        }
+
+        /// <summary>
+        /// Returns a <see cref="StageEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static StageEnum StageEnumFromString(string value)
+        {
+            if (value.Equals("broker_not_selected"))
+                return StageEnum.BrokerNotSelected;
+
+            if (value.Equals("sign_in_pending"))
+                return StageEnum.SignInPending;
+
+            if (value.Equals("accounts_awaiting_confirmation"))
+                return StageEnum.AccountsAwaitingConfirmation;
+
+            if (value.Equals("syncing"))
+                return StageEnum.Syncing;
+
+            if (value.Equals("ready"))
+                return StageEnum.Ready;
+
+            throw new NotImplementedException($"Could not convert value to type StageEnum: '{value}'");
+        }
+
+        /// <summary>
+        /// Returns a <see cref="StageEnum"/>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static StageEnum? StageEnumFromStringOrDefault(string value)
+        {
+            if (value.Equals("broker_not_selected"))
+                return StageEnum.BrokerNotSelected;
+
+            if (value.Equals("sign_in_pending"))
+                return StageEnum.SignInPending;
+
+            if (value.Equals("accounts_awaiting_confirmation"))
+                return StageEnum.AccountsAwaitingConfirmation;
+
+            if (value.Equals("syncing"))
+                return StageEnum.Syncing;
+
+            if (value.Equals("ready"))
+                return StageEnum.Ready;
+
+            return null;
+        }
+
+        /// <summary>
+        /// Converts the <see cref="StageEnum"/> to the json value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public static string StageEnumToJsonValue(StageEnum value)
+        {
+            if (value == StageEnum.BrokerNotSelected)
+                return "broker_not_selected";
+
+            if (value == StageEnum.SignInPending)
+                return "sign_in_pending";
+
+            if (value == StageEnum.AccountsAwaitingConfirmation)
+                return "accounts_awaiting_confirmation";
+
+            if (value == StageEnum.Syncing)
+                return "syncing";
+
+            if (value == StageEnum.Ready)
+                return "ready";
+
+            throw new NotImplementedException($"Value could not be handled: '{value}'");
+        }
+
+        /// <summary>
+        /// How far this session got in Connect. It adds detail to &#x60;status&#x60; (mostly to &#x60;pending&#x60;) and never replaces it.  - &#x60;broker_not_selected&#x60;: no broker connect was started in this session (the   user may not be signed in to Finatic yet). - &#x60;sign_in_pending&#x60;: a broker connect was started; the broker sign-in (or the   push agent&#39;s first contact) has not finished, or it returned no accounts. - &#x60;accounts_awaiting_confirmation&#x60;: the broker sign-in worked, but the user   has not pressed Connect, so nothing is shared. - &#x60;syncing&#x60;: accounts are shared and their first sync is not finished. - &#x60;ready&#x60;: accounts are shared and no sync is running; &#x60;status&#x60; says how it   ended (&#x60;ready&#x60;, &#x60;limited&#x60;, &#x60;failed&#x60; or &#x60;reauth_required&#x60;).  With &#x60;status&#x60; &#x60;no_accounts_selected&#x60; it shows where the user stopped. When the &#x60;accounts&#x60; listed were shared in an earlier session (see &#x60;status&#x60;), &#x60;stage&#x60; still describes this session: &#x60;status&#x60; &#x60;ready&#x60; with &#x60;stage&#x60; &#x60;broker_not_selected&#x60; means the user has started nothing here yet, so keep polling (or rely on webhooks) if you expect a new connection.  New values may be added.
+        /// </summary>
+        /// <value>How far this session got in Connect. It adds detail to &#x60;status&#x60; (mostly to &#x60;pending&#x60;) and never replaces it.  - &#x60;broker_not_selected&#x60;: no broker connect was started in this session (the   user may not be signed in to Finatic yet). - &#x60;sign_in_pending&#x60;: a broker connect was started; the broker sign-in (or the   push agent&#39;s first contact) has not finished, or it returned no accounts. - &#x60;accounts_awaiting_confirmation&#x60;: the broker sign-in worked, but the user   has not pressed Connect, so nothing is shared. - &#x60;syncing&#x60;: accounts are shared and their first sync is not finished. - &#x60;ready&#x60;: accounts are shared and no sync is running; &#x60;status&#x60; says how it   ended (&#x60;ready&#x60;, &#x60;limited&#x60;, &#x60;failed&#x60; or &#x60;reauth_required&#x60;).  With &#x60;status&#x60; &#x60;no_accounts_selected&#x60; it shows where the user stopped. When the &#x60;accounts&#x60; listed were shared in an earlier session (see &#x60;status&#x60;), &#x60;stage&#x60; still describes this session: &#x60;status&#x60; &#x60;ready&#x60; with &#x60;stage&#x60; &#x60;broker_not_selected&#x60; means the user has started nothing here yet, so keep polling (or rely on webhooks) if you expect a new connection.  New values may be added.</value>
+        [JsonPropertyName("stage")]
+        public StageEnum Stage { get; set; }
 
         /// <summary>
         /// Gets or Sets Accounts
@@ -70,9 +188,9 @@ namespace Finatic.Server.Model
         public string SessionId { get; set; }
 
         /// <summary>
-        /// Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user&#39;s existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes.  - &#x60;pending&#x60;: nothing to report yet (user not signed in, or still in Connect). - &#x60;syncing&#x60;: at least one account&#39;s initial sync is running. - &#x60;ready&#x60;: every account finished its initial sync. - &#x60;limited&#x60;: synced, but the provider cannot supply some resources. - &#x60;reauth_required&#x60;: an account&#39;s connection needs the user to sign in again. - &#x60;failed&#x60;: an account&#39;s sync failed; see &#x60;syncError&#x60;. Terminal. - &#x60;awaiting_agent&#x60;: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user&#39;s terminal runs the agent. Terminal for the   session; keep polling &#x60;GET /accounts&#x60; or listen for webhooks. - &#x60;no_accounts_selected&#x60;: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.
+        /// Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user&#39;s existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes. Before any connect attempt is started they are reported at once, even while the user is still choosing a broker (&#x60;stage&#x60; is then &#x60;broker_not_selected&#x60;).  - &#x60;pending&#x60;: nothing to report yet (user not signed in, or still in Connect). - &#x60;syncing&#x60;: at least one account&#39;s initial sync is running. - &#x60;ready&#x60;: every account finished its initial sync. - &#x60;limited&#x60;: synced, but the provider cannot supply some resources. - &#x60;reauth_required&#x60;: an account&#39;s connection needs the user to sign in again. - &#x60;failed&#x60;: an account&#39;s sync failed; see &#x60;syncError&#x60;. Terminal. - &#x60;awaiting_agent&#x60;: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user&#39;s terminal runs the agent. Terminal for the   session; keep polling &#x60;GET /accounts&#x60; or listen for webhooks. - &#x60;no_accounts_selected&#x60;: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.
         /// </summary>
-        /// <value>Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user&#39;s existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes.  - &#x60;pending&#x60;: nothing to report yet (user not signed in, or still in Connect). - &#x60;syncing&#x60;: at least one account&#39;s initial sync is running. - &#x60;ready&#x60;: every account finished its initial sync. - &#x60;limited&#x60;: synced, but the provider cannot supply some resources. - &#x60;reauth_required&#x60;: an account&#39;s connection needs the user to sign in again. - &#x60;failed&#x60;: an account&#39;s sync failed; see &#x60;syncError&#x60;. Terminal. - &#x60;awaiting_agent&#x60;: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user&#39;s terminal runs the agent. Terminal for the   session; keep polling &#x60;GET /accounts&#x60; or listen for webhooks. - &#x60;no_accounts_selected&#x60;: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.</value>
+        /// <value>Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user&#39;s existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes. Before any connect attempt is started they are reported at once, even while the user is still choosing a broker (&#x60;stage&#x60; is then &#x60;broker_not_selected&#x60;).  - &#x60;pending&#x60;: nothing to report yet (user not signed in, or still in Connect). - &#x60;syncing&#x60;: at least one account&#39;s initial sync is running. - &#x60;ready&#x60;: every account finished its initial sync. - &#x60;limited&#x60;: synced, but the provider cannot supply some resources. - &#x60;reauth_required&#x60;: an account&#39;s connection needs the user to sign in again. - &#x60;failed&#x60;: an account&#39;s sync failed; see &#x60;syncError&#x60;. Terminal. - &#x60;awaiting_agent&#x60;: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user&#39;s terminal runs the agent. Terminal for the   session; keep polling &#x60;GET /accounts&#x60; or listen for webhooks. - &#x60;no_accounts_selected&#x60;: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.</value>
         [JsonPropertyName("status")]
         public string Status { get; set; }
 
@@ -100,6 +218,7 @@ namespace Finatic.Server.Model
             sb.Append("  Accounts: ").Append(Accounts).Append("\n");
             sb.Append("  CompanyId: ").Append(CompanyId).Append("\n");
             sb.Append("  SessionId: ").Append(SessionId).Append("\n");
+            sb.Append("  Stage: ").Append(Stage).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");
             sb.Append("  SyncError: ").Append(SyncError).Append("\n");
             sb.Append("}\n");
@@ -142,6 +261,7 @@ namespace Finatic.Server.Model
             Option<List<SessionSyncAccountStatus>?> accounts = default;
             Option<string?> companyId = default;
             Option<string?> sessionId = default;
+            Option<SessionSyncStatusResponse.StageEnum?> stage = default;
             Option<string?> status = default;
             Option<string?> syncError = default;
 
@@ -169,6 +289,11 @@ namespace Finatic.Server.Model
                         case "sessionId":
                             sessionId = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
+                        case "stage":
+                            string? stageRawValue = utf8JsonReader.GetString();
+                            if (stageRawValue != null)
+                                stage = new Option<SessionSyncStatusResponse.StageEnum?>(SessionSyncStatusResponse.StageEnumFromStringOrDefault(stageRawValue));
+                            break;
                         case "status":
                             status = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
@@ -190,6 +315,9 @@ namespace Finatic.Server.Model
             if (!sessionId.IsSet)
                 throw new ArgumentException("Property is required for class SessionSyncStatusResponse.", nameof(sessionId));
 
+            if (!stage.IsSet)
+                throw new ArgumentException("Property is required for class SessionSyncStatusResponse.", nameof(stage));
+
             if (!status.IsSet)
                 throw new ArgumentException("Property is required for class SessionSyncStatusResponse.", nameof(status));
 
@@ -202,10 +330,13 @@ namespace Finatic.Server.Model
             if (sessionId.IsSet && sessionId.Value == null)
                 throw new ArgumentNullException(nameof(sessionId), "Property is not nullable for class SessionSyncStatusResponse.");
 
+            if (stage.IsSet && stage.Value == null)
+                throw new ArgumentNullException(nameof(stage), "Property is not nullable for class SessionSyncStatusResponse.");
+
             if (status.IsSet && status.Value == null)
                 throw new ArgumentNullException(nameof(status), "Property is not nullable for class SessionSyncStatusResponse.");
 
-            return new SessionSyncStatusResponse(accounts.Value!, companyId.Value!, sessionId.Value!, status.Value!, syncError);
+            return new SessionSyncStatusResponse(accounts.Value!, companyId.Value!, sessionId.Value!, stage.Value!.Value!, status.Value!, syncError);
         }
 
         /// <summary>
@@ -250,6 +381,8 @@ namespace Finatic.Server.Model
 
             writer.WriteString("sessionId", sessionSyncStatusResponse.SessionId);
 
+            var stageRawValue = SessionSyncStatusResponse.StageEnumToJsonValue(sessionSyncStatusResponse.Stage);
+            writer.WriteString("stage", stageRawValue);
             writer.WriteString("status", sessionSyncStatusResponse.Status);
 
             if (sessionSyncStatusResponse.SyncErrorOption.IsSet)
