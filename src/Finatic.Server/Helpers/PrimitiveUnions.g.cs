@@ -136,6 +136,7 @@ namespace Finatic.Server
             typeof(Finatic.Server.Model.FDXV1AccountListEnvelope),
             typeof(Finatic.Server.Model.FDXV1Balance),
             typeof(Finatic.Server.Model.FDXV1BalanceListEnvelope),
+            typeof(Finatic.Server.Model.FDXV1ResourceAvailability),
             typeof(Finatic.Server.Model.FDXV1Transaction),
             typeof(Finatic.Server.Model.FDXV1TransactionListEnvelope),
             typeof(Finatic.Server.Model.FDXWebhookEventDefinition),

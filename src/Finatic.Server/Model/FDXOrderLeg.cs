@@ -35,7 +35,6 @@ namespace Finatic.Server.Model
         /// </summary>
         /// <param name="assetType">assetType</param>
         /// <param name="legIndex">Leg index (0 for single-leg)</param>
-        /// <param name="quantity">Requested quantity</param>
         /// <param name="securityId">Symbol or instrument identifier</param>
         /// <param name="securityIdType">securityIdType</param>
         /// <param name="side">side</param>
@@ -53,6 +52,7 @@ namespace Finatic.Server.Model
         /// <param name="notional">notional</param>
         /// <param name="optionType">optionType</param>
         /// <param name="positionIntent">positionIntent</param>
+        /// <param name="quantity">quantity</param>
         /// <param name="quoteCurrency">quoteCurrency</param>
         /// <param name="remainingQuantity">remainingQuantity</param>
         /// <param name="stopPrice">stopPrice</param>
@@ -61,11 +61,10 @@ namespace Finatic.Server.Model
         /// <param name="tickValue">tickValue</param>
         /// <param name="underlyingSymbol">underlyingSymbol</param>
         [JsonConstructor]
-        public FDXOrderLeg(Assettype assetType, int legIndex, decimal quantity, string securityId, Securityidtype securityIdType, Side2 side, Option<decimal?> averageFillPrice = default, Option<string?> brokerProvidedSymbol = default, Option<string?> contractCode = default, Option<decimal?> contractMultiplier = default, Option<string?> cryptoBaseSymbol = default, Option<string?> cryptoQuoteSymbol = default, Option<DateOnly?> expirationDate = default, Option<decimal?> filledQuantity = default, Option<Futureunderlyingassettype?> futureUnderlyingAssetType = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<decimal?> limitPrice = default, Option<decimal?> notional = default, Option<string?> optionType = default, Option<Positionintent?> positionIntent = default, Option<string?> quoteCurrency = default, Option<decimal?> remainingQuantity = default, Option<decimal?> stopPrice = default, Option<decimal?> strikePrice = default, Option<decimal?> tickSize = default, Option<decimal?> tickValue = default, Option<string?> underlyingSymbol = default)
+        public FDXOrderLeg(Assettype assetType, int legIndex, string securityId, Securityidtype securityIdType, Side2 side, Option<decimal?> averageFillPrice = default, Option<string?> brokerProvidedSymbol = default, Option<string?> contractCode = default, Option<decimal?> contractMultiplier = default, Option<string?> cryptoBaseSymbol = default, Option<string?> cryptoQuoteSymbol = default, Option<DateOnly?> expirationDate = default, Option<decimal?> filledQuantity = default, Option<Futureunderlyingassettype?> futureUnderlyingAssetType = default, Option<FDXInstrumentDescriptor?> instrument = default, Option<decimal?> limitPrice = default, Option<decimal?> notional = default, Option<string?> optionType = default, Option<Positionintent?> positionIntent = default, decimal? quantity = default, Option<string?> quoteCurrency = default, Option<decimal?> remainingQuantity = default, Option<decimal?> stopPrice = default, Option<decimal?> strikePrice = default, Option<decimal?> tickSize = default, Option<decimal?> tickValue = default, Option<string?> underlyingSymbol = default)
         {
             AssetType = assetType;
             LegIndex = legIndex;
-            Quantity = quantity;
             SecurityId = securityId;
             SecurityIdType = securityIdType;
             Side = side;
@@ -83,6 +82,7 @@ namespace Finatic.Server.Model
             NotionalOption = notional;
             OptionTypeOption = optionType;
             PositionIntentOption = positionIntent;
+            Quantity = quantity;
             QuoteCurrencyOption = quoteCurrency;
             RemainingQuantityOption = remainingQuantity;
             StopPriceOption = stopPrice;
@@ -107,13 +107,6 @@ namespace Finatic.Server.Model
         /// <value>Leg index (0 for single-leg)</value>
         [JsonPropertyName("legIndex")]
         public int LegIndex { get; set; }
-
-        /// <summary>
-        /// Requested quantity
-        /// </summary>
-        /// <value>Requested quantity</value>
-        [JsonPropertyName("quantity")]
-        public decimal Quantity { get; set; }
 
         /// <summary>
         /// Symbol or instrument identifier
@@ -317,6 +310,12 @@ namespace Finatic.Server.Model
         public Positionintent? PositionIntent { get { return this.PositionIntentOption; } set { this.PositionIntentOption = new(value); } }
 
         /// <summary>
+        /// Gets or Sets Quantity
+        /// </summary>
+        [JsonPropertyName("quantity")]
+        public decimal? Quantity { get; set; }
+
+        /// <summary>
         /// Used to track the state of QuoteCurrency
         /// </summary>
         [JsonIgnore]
@@ -423,7 +422,6 @@ namespace Finatic.Server.Model
             sb.Append("class FDXOrderLeg {\n");
             sb.Append("  AssetType: ").Append(AssetType).Append("\n");
             sb.Append("  LegIndex: ").Append(LegIndex).Append("\n");
-            sb.Append("  Quantity: ").Append(Quantity).Append("\n");
             sb.Append("  SecurityId: ").Append(SecurityId).Append("\n");
             sb.Append("  SecurityIdType: ").Append(SecurityIdType).Append("\n");
             sb.Append("  Side: ").Append(Side).Append("\n");
@@ -441,6 +439,7 @@ namespace Finatic.Server.Model
             sb.Append("  Notional: ").Append(Notional).Append("\n");
             sb.Append("  OptionType: ").Append(OptionType).Append("\n");
             sb.Append("  PositionIntent: ").Append(PositionIntent).Append("\n");
+            sb.Append("  Quantity: ").Append(Quantity).Append("\n");
             sb.Append("  QuoteCurrency: ").Append(QuoteCurrency).Append("\n");
             sb.Append("  RemainingQuantity: ").Append(RemainingQuantity).Append("\n");
             sb.Append("  StopPrice: ").Append(StopPrice).Append("\n");
@@ -493,7 +492,6 @@ namespace Finatic.Server.Model
 
             Option<Assettype?> assetType = default;
             Option<int?> legIndex = default;
-            Option<decimal?> quantity = default;
             Option<string?> securityId = default;
             Option<Securityidtype?> securityIdType = default;
             Option<Side2?> side = default;
@@ -511,6 +509,7 @@ namespace Finatic.Server.Model
             Option<decimal?> notional = default;
             Option<string?> optionType = default;
             Option<Positionintent?> positionIntent = default;
+            Option<decimal?> quantity = default;
             Option<string?> quoteCurrency = default;
             Option<decimal?> remainingQuantity = default;
             Option<decimal?> stopPrice = default;
@@ -539,9 +538,6 @@ namespace Finatic.Server.Model
                             break;
                         case "legIndex":
                             legIndex = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
-                            break;
-                        case "quantity":
-                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
                             break;
                         case "securityId":
                             securityId = new Option<string?>(utf8JsonReader.GetString()!);
@@ -594,6 +590,9 @@ namespace Finatic.Server.Model
                         case "positionIntent":
                             positionIntent = new Option<Positionintent?>(JsonSerializer.Deserialize<Positionintent>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
+                        case "quantity":
+                            quantity = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : global::Finatic.Server.FinaticDecimal.Read(ref utf8JsonReader));
+                            break;
                         case "quoteCurrency":
                             quoteCurrency = new Option<string?>(utf8JsonReader.GetString());
                             break;
@@ -627,9 +626,6 @@ namespace Finatic.Server.Model
             if (!legIndex.IsSet)
                 throw new ArgumentException("Property is required for class FDXOrderLeg.", nameof(legIndex));
 
-            if (!quantity.IsSet)
-                throw new ArgumentException("Property is required for class FDXOrderLeg.", nameof(quantity));
-
             if (!securityId.IsSet)
                 throw new ArgumentException("Property is required for class FDXOrderLeg.", nameof(securityId));
 
@@ -639,14 +635,14 @@ namespace Finatic.Server.Model
             if (!side.IsSet)
                 throw new ArgumentException("Property is required for class FDXOrderLeg.", nameof(side));
 
+            if (!quantity.IsSet)
+                throw new ArgumentException("Property is required for class FDXOrderLeg.", nameof(quantity));
+
             if (assetType.IsSet && assetType.Value == null)
                 throw new ArgumentNullException(nameof(assetType), "Property is not nullable for class FDXOrderLeg.");
 
             if (legIndex.IsSet && legIndex.Value == null)
                 throw new ArgumentNullException(nameof(legIndex), "Property is not nullable for class FDXOrderLeg.");
-
-            if (quantity.IsSet && quantity.Value == null)
-                throw new ArgumentNullException(nameof(quantity), "Property is not nullable for class FDXOrderLeg.");
 
             if (securityId.IsSet && securityId.Value == null)
                 throw new ArgumentNullException(nameof(securityId), "Property is not nullable for class FDXOrderLeg.");
@@ -657,7 +653,7 @@ namespace Finatic.Server.Model
             if (side.IsSet && side.Value == null)
                 throw new ArgumentNullException(nameof(side), "Property is not nullable for class FDXOrderLeg.");
 
-            return new FDXOrderLeg(assetType.Value!, legIndex.Value!.Value!, quantity.Value!.Value!, securityId.Value!, securityIdType.Value!, side.Value!, averageFillPrice, brokerProvidedSymbol, contractCode, contractMultiplier, cryptoBaseSymbol, cryptoQuoteSymbol, expirationDate, filledQuantity, futureUnderlyingAssetType, instrument, limitPrice, notional, optionType, positionIntent, quoteCurrency, remainingQuantity, stopPrice, strikePrice, tickSize, tickValue, underlyingSymbol);
+            return new FDXOrderLeg(assetType.Value!, legIndex.Value!.Value!, securityId.Value!, securityIdType.Value!, side.Value!, averageFillPrice, brokerProvidedSymbol, contractCode, contractMultiplier, cryptoBaseSymbol, cryptoQuoteSymbol, expirationDate, filledQuantity, futureUnderlyingAssetType, instrument, limitPrice, notional, optionType, positionIntent, quantity.Value!, quoteCurrency, remainingQuantity, stopPrice, strikePrice, tickSize, tickValue, underlyingSymbol);
         }
 
         /// <summary>
@@ -699,8 +695,6 @@ namespace Finatic.Server.Model
             writer.WritePropertyName("assetType");
             JsonSerializer.Serialize(writer, fDXOrderLeg.AssetType, jsonSerializerOptions);
             writer.WriteNumber("legIndex", fDXOrderLeg.LegIndex);
-
-            writer.WriteNumber("quantity", fDXOrderLeg.Quantity);
 
             writer.WriteString("securityId", fDXOrderLeg.SecurityId);
 
@@ -798,6 +792,11 @@ namespace Finatic.Server.Model
                 }
                 else
                     writer.WriteNull("positionIntent");
+            if (fDXOrderLeg.Quantity != null)
+                writer.WriteNumber("quantity", fDXOrderLeg.Quantity.Value);
+            else
+                writer.WriteNull("quantity");
+
             if (fDXOrderLeg.QuoteCurrencyOption.IsSet)
                 if (fDXOrderLeg.QuoteCurrencyOption.Value != null)
                     writer.WriteString("quoteCurrency", fDXOrderLeg.QuoteCurrency);
