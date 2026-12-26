@@ -194,6 +194,7 @@ namespace Finatic.Server
             typeof(Finatic.Server.Model.PublicIntegrationCatalogPayload),
             typeof(Finatic.Server.Model.PublicIntegrationHealth),
             typeof(Finatic.Server.Model.PublicIntegrationTimings),
+            typeof(Finatic.Server.Model.PublicOrderFeatures),
             typeof(Finatic.Server.Model.PublicPlatformHealth),
             typeof(Finatic.Server.Model.PublicServiceHealth),
             typeof(Finatic.Server.Model.PublicStreamHealth),
