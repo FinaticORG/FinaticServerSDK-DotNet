@@ -49,13 +49,14 @@ namespace Finatic.Server.Model
         /// <param name="ordersSyncedAt">ordersSyncedAt</param>
         /// <param name="positionsSyncedAt">positionsSyncedAt</param>
         /// <param name="providerHealth">unknown, healthy, degraded, maintenance or offline. (default to &quot;unknown&quot;)</param>
+        /// <param name="resourceAvailability">Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.</param>
         /// <param name="syncError">syncError</param>
         /// <param name="transactionsSyncedAt">transactionsSyncedAt</param>
         /// <param name="unavailableResourceReason">unavailableResourceReason</param>
         /// <param name="unavailableResources">Resources this broker or account cannot provide.</param>
         /// <param name="updatedAt">updatedAt</param>
         [JsonConstructor]
-        public FDXV1Account(string accountId, string brokerId, string syncStatus, Option<string?> accountName = default, Option<string?> accountNumber = default, Option<string?> accountStatus = default, Option<string?> accountType = default, Option<List<string>?> availableResources = default, Option<DateTime?> balancesSyncedAt = default, Option<DateTime?> createdAt = default, Option<string?> currencyCode = default, Option<bool?> isPaperAccount = default, Option<DateTime?> lastSyncedAt = default, Option<DateTime?> ordersSyncedAt = default, Option<DateTime?> positionsSyncedAt = default, Option<string?> providerHealth = default, Option<string?> syncError = default, Option<DateTime?> transactionsSyncedAt = default, Option<string?> unavailableResourceReason = default, Option<List<string>?> unavailableResources = default, Option<DateTime?> updatedAt = default)
+        public FDXV1Account(string accountId, string brokerId, string syncStatus, Option<string?> accountName = default, Option<string?> accountNumber = default, Option<string?> accountStatus = default, Option<string?> accountType = default, Option<List<string>?> availableResources = default, Option<DateTime?> balancesSyncedAt = default, Option<DateTime?> createdAt = default, Option<string?> currencyCode = default, Option<bool?> isPaperAccount = default, Option<DateTime?> lastSyncedAt = default, Option<DateTime?> ordersSyncedAt = default, Option<DateTime?> positionsSyncedAt = default, Option<string?> providerHealth = default, Option<Dictionary<string, FDXV1ResourceAvailability>?> resourceAvailability = default, Option<string?> syncError = default, Option<DateTime?> transactionsSyncedAt = default, Option<string?> unavailableResourceReason = default, Option<List<string>?> unavailableResources = default, Option<DateTime?> updatedAt = default)
         {
             AccountId = accountId;
             BrokerId = brokerId;
@@ -73,6 +74,7 @@ namespace Finatic.Server.Model
             OrdersSyncedAtOption = ordersSyncedAt;
             PositionsSyncedAtOption = positionsSyncedAt;
             ProviderHealthOption = providerHealth;
+            ResourceAvailabilityOption = resourceAvailability;
             SyncErrorOption = syncError;
             TransactionsSyncedAtOption = transactionsSyncedAt;
             UnavailableResourceReasonOption = unavailableResourceReason;
@@ -276,6 +278,20 @@ namespace Finatic.Server.Model
         public string? ProviderHealth { get { return this.ProviderHealthOption; } set { this.ProviderHealthOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of ResourceAvailability
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<Dictionary<string, FDXV1ResourceAvailability>?> ResourceAvailabilityOption { get; private set; }
+
+        /// <summary>
+        /// Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.
+        /// </summary>
+        /// <value>Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.</value>
+        [JsonPropertyName("resourceAvailability")]
+        public Dictionary<string, FDXV1ResourceAvailability>? ResourceAvailability { get { return this.ResourceAvailabilityOption; } set { this.ResourceAvailabilityOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of SyncError
         /// </summary>
         [JsonIgnore]
@@ -371,6 +387,7 @@ namespace Finatic.Server.Model
             sb.Append("  OrdersSyncedAt: ").Append(OrdersSyncedAt).Append("\n");
             sb.Append("  PositionsSyncedAt: ").Append(PositionsSyncedAt).Append("\n");
             sb.Append("  ProviderHealth: ").Append(ProviderHealth).Append("\n");
+            sb.Append("  ResourceAvailability: ").Append(ResourceAvailability).Append("\n");
             sb.Append("  SyncError: ").Append(SyncError).Append("\n");
             sb.Append("  TransactionsSyncedAt: ").Append(TransactionsSyncedAt).Append("\n");
             sb.Append("  UnavailableResourceReason: ").Append(UnavailableResourceReason).Append("\n");
@@ -465,6 +482,7 @@ namespace Finatic.Server.Model
             Option<DateTime?> ordersSyncedAt = default;
             Option<DateTime?> positionsSyncedAt = default;
             Option<string?> providerHealth = default;
+            Option<Dictionary<string, FDXV1ResourceAvailability>?> resourceAvailability = default;
             Option<string?> syncError = default;
             Option<DateTime?> transactionsSyncedAt = default;
             Option<string?> unavailableResourceReason = default;
@@ -534,6 +552,9 @@ namespace Finatic.Server.Model
                         case "providerHealth":
                             providerHealth = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
+                        case "resourceAvailability":
+                            resourceAvailability = new Option<Dictionary<string, FDXV1ResourceAvailability>?>(JsonSerializer.Deserialize<Dictionary<string, FDXV1ResourceAvailability>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "syncError":
                             syncError = new Option<string?>(utf8JsonReader.GetString());
                             break;
@@ -579,10 +600,13 @@ namespace Finatic.Server.Model
             if (providerHealth.IsSet && providerHealth.Value == null)
                 throw new ArgumentNullException(nameof(providerHealth), "Property is not nullable for class FDXV1Account.");
 
+            if (resourceAvailability.IsSet && resourceAvailability.Value == null)
+                throw new ArgumentNullException(nameof(resourceAvailability), "Property is not nullable for class FDXV1Account.");
+
             if (unavailableResources.IsSet && unavailableResources.Value == null)
                 throw new ArgumentNullException(nameof(unavailableResources), "Property is not nullable for class FDXV1Account.");
 
-            return new FDXV1Account(accountId.Value!, brokerId.Value!, syncStatus.Value!, accountName, accountNumber, accountStatus, accountType, availableResources, balancesSyncedAt, createdAt, currencyCode, isPaperAccount, lastSyncedAt, ordersSyncedAt, positionsSyncedAt, providerHealth, syncError, transactionsSyncedAt, unavailableResourceReason, unavailableResources, updatedAt);
+            return new FDXV1Account(accountId.Value!, brokerId.Value!, syncStatus.Value!, accountName, accountNumber, accountStatus, accountType, availableResources, balancesSyncedAt, createdAt, currencyCode, isPaperAccount, lastSyncedAt, ordersSyncedAt, positionsSyncedAt, providerHealth, resourceAvailability, syncError, transactionsSyncedAt, unavailableResourceReason, unavailableResources, updatedAt);
         }
 
         /// <summary>
@@ -623,6 +647,9 @@ namespace Finatic.Server.Model
 
             if (fDXV1Account.ProviderHealthOption.IsSet && fDXV1Account.ProviderHealth == null)
                 throw new ArgumentNullException(nameof(fDXV1Account.ProviderHealth), "Property is required for class FDXV1Account.");
+
+            if (fDXV1Account.ResourceAvailabilityOption.IsSet && fDXV1Account.ResourceAvailability == null)
+                throw new ArgumentNullException(nameof(fDXV1Account.ResourceAvailability), "Property is required for class FDXV1Account.");
 
             if (fDXV1Account.UnavailableResourcesOption.IsSet && fDXV1Account.UnavailableResources == null)
                 throw new ArgumentNullException(nameof(fDXV1Account.UnavailableResources), "Property is required for class FDXV1Account.");
@@ -707,6 +734,11 @@ namespace Finatic.Server.Model
             if (fDXV1Account.ProviderHealthOption.IsSet)
                 writer.WriteString("providerHealth", fDXV1Account.ProviderHealth);
 
+            if (fDXV1Account.ResourceAvailabilityOption.IsSet)
+            {
+                writer.WritePropertyName("resourceAvailability");
+                JsonSerializer.Serialize(writer, fDXV1Account.ResourceAvailability, jsonSerializerOptions);
+            }
             if (fDXV1Account.SyncErrorOption.IsSet)
                 if (fDXV1Account.SyncErrorOption.Value != null)
                     writer.WriteString("syncError", fDXV1Account.SyncError);

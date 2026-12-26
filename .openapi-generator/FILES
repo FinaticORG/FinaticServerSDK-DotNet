@@ -152,6 +152,7 @@ src/Finatic.Server/Model/FDXV1AccountEnvelope.cs
 src/Finatic.Server/Model/FDXV1AccountListEnvelope.cs
 src/Finatic.Server/Model/FDXV1Balance.cs
 src/Finatic.Server/Model/FDXV1BalanceListEnvelope.cs
+src/Finatic.Server/Model/FDXV1ResourceAvailability.cs
 src/Finatic.Server/Model/FDXV1Transaction.cs
 src/Finatic.Server/Model/FDXV1TransactionListEnvelope.cs
 src/Finatic.Server/Model/FDXWebhookEventDefinition.cs

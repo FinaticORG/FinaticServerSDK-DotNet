@@ -39,11 +39,12 @@ namespace Finatic.Server.Model
         /// <param name="brokerId">brokerId</param>
         /// <param name="lastSyncedAt">lastSyncedAt</param>
         /// <param name="providerHealth">providerHealth (default to &quot;unknown&quot;)</param>
+        /// <param name="resourceAvailability">resourceAvailability</param>
         /// <param name="syncError">syncError</param>
         /// <param name="unavailableResourceReason">unavailableResourceReason</param>
         /// <param name="unavailableResources">unavailableResources</param>
         [JsonConstructor]
-        public SessionSyncAccountStatus(string syncStatus, Option<string?> accountId = default, Option<List<string>?> availableResources = default, Option<string?> brokerId = default, Option<Lastsyncedat?> lastSyncedAt = default, Option<string?> providerHealth = default, Option<string?> syncError = default, Option<UnavailableResourceReasonEnum?> unavailableResourceReason = default, Option<List<string>?> unavailableResources = default)
+        public SessionSyncAccountStatus(string syncStatus, Option<string?> accountId = default, Option<List<string>?> availableResources = default, Option<string?> brokerId = default, Option<Lastsyncedat?> lastSyncedAt = default, Option<string?> providerHealth = default, Option<Dictionary<string, FDXV1ResourceAvailability>?> resourceAvailability = default, Option<string?> syncError = default, Option<UnavailableResourceReasonEnum?> unavailableResourceReason = default, Option<List<string>?> unavailableResources = default)
         {
             SyncStatus = syncStatus;
             AccountIdOption = accountId;
@@ -51,6 +52,7 @@ namespace Finatic.Server.Model
             BrokerIdOption = brokerId;
             LastSyncedAtOption = lastSyncedAt;
             ProviderHealthOption = providerHealth;
+            ResourceAvailabilityOption = resourceAvailability;
             SyncErrorOption = syncError;
             UnavailableResourceReasonOption = unavailableResourceReason;
             UnavailableResourcesOption = unavailableResources;
@@ -72,7 +74,12 @@ namespace Finatic.Server.Model
             /// <summary>
             /// Enum SelectedAccountScopeUnimplemented for value: selected_account_scope_unimplemented
             /// </summary>
-            SelectedAccountScopeUnimplemented = 2
+            SelectedAccountScopeUnimplemented = 2,
+
+            /// <summary>
+            /// Enum BrokerPermissionMissing for value: broker_permission_missing
+            /// </summary>
+            BrokerPermissionMissing = 3
         }
 
         /// <summary>
@@ -89,6 +96,9 @@ namespace Finatic.Server.Model
             if (value.Equals("selected_account_scope_unimplemented"))
                 return UnavailableResourceReasonEnum.SelectedAccountScopeUnimplemented;
 
+            if (value.Equals("broker_permission_missing"))
+                return UnavailableResourceReasonEnum.BrokerPermissionMissing;
+
             throw new NotImplementedException($"Could not convert value to type UnavailableResourceReasonEnum: '{value}'");
         }
 
@@ -104,6 +114,9 @@ namespace Finatic.Server.Model
 
             if (value.Equals("selected_account_scope_unimplemented"))
                 return UnavailableResourceReasonEnum.SelectedAccountScopeUnimplemented;
+
+            if (value.Equals("broker_permission_missing"))
+                return UnavailableResourceReasonEnum.BrokerPermissionMissing;
 
             return null;
         }
@@ -124,6 +137,9 @@ namespace Finatic.Server.Model
 
             if (value == UnavailableResourceReasonEnum.SelectedAccountScopeUnimplemented)
                 return "selected_account_scope_unimplemented";
+
+            if (value == UnavailableResourceReasonEnum.BrokerPermissionMissing)
+                return "broker_permission_missing";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
@@ -213,6 +229,19 @@ namespace Finatic.Server.Model
         public string? ProviderHealth { get { return this.ProviderHealthOption; } set { this.ProviderHealthOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of ResourceAvailability
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<Dictionary<string, FDXV1ResourceAvailability>?> ResourceAvailabilityOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets ResourceAvailability
+        /// </summary>
+        [JsonPropertyName("resourceAvailability")]
+        public Dictionary<string, FDXV1ResourceAvailability>? ResourceAvailability { get { return this.ResourceAvailabilityOption; } set { this.ResourceAvailabilityOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of SyncError
         /// </summary>
         [JsonIgnore]
@@ -252,6 +281,7 @@ namespace Finatic.Server.Model
             sb.Append("  BrokerId: ").Append(BrokerId).Append("\n");
             sb.Append("  LastSyncedAt: ").Append(LastSyncedAt).Append("\n");
             sb.Append("  ProviderHealth: ").Append(ProviderHealth).Append("\n");
+            sb.Append("  ResourceAvailability: ").Append(ResourceAvailability).Append("\n");
             sb.Append("  SyncError: ").Append(SyncError).Append("\n");
             sb.Append("  UnavailableResourceReason: ").Append(UnavailableResourceReason).Append("\n");
             sb.Append("  UnavailableResources: ").Append(UnavailableResources).Append("\n");
@@ -298,6 +328,7 @@ namespace Finatic.Server.Model
             Option<string?> brokerId = default;
             Option<Lastsyncedat?> lastSyncedAt = default;
             Option<string?> providerHealth = default;
+            Option<Dictionary<string, FDXV1ResourceAvailability>?> resourceAvailability = default;
             Option<string?> syncError = default;
             Option<SessionSyncAccountStatus.UnavailableResourceReasonEnum?> unavailableResourceReason = default;
             Option<List<string>?> unavailableResources = default;
@@ -335,6 +366,9 @@ namespace Finatic.Server.Model
                         case "providerHealth":
                             providerHealth = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
+                        case "resourceAvailability":
+                            resourceAvailability = new Option<Dictionary<string, FDXV1ResourceAvailability>?>(JsonSerializer.Deserialize<Dictionary<string, FDXV1ResourceAvailability>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "syncError":
                             syncError = new Option<string?>(utf8JsonReader.GetString());
                             break;
@@ -364,10 +398,13 @@ namespace Finatic.Server.Model
             if (providerHealth.IsSet && providerHealth.Value == null)
                 throw new ArgumentNullException(nameof(providerHealth), "Property is not nullable for class SessionSyncAccountStatus.");
 
+            if (resourceAvailability.IsSet && resourceAvailability.Value == null)
+                throw new ArgumentNullException(nameof(resourceAvailability), "Property is not nullable for class SessionSyncAccountStatus.");
+
             if (unavailableResources.IsSet && unavailableResources.Value == null)
                 throw new ArgumentNullException(nameof(unavailableResources), "Property is not nullable for class SessionSyncAccountStatus.");
 
-            return new SessionSyncAccountStatus(syncStatus.Value!, accountId, availableResources, brokerId, lastSyncedAt, providerHealth, syncError, unavailableResourceReason, unavailableResources);
+            return new SessionSyncAccountStatus(syncStatus.Value!, accountId, availableResources, brokerId, lastSyncedAt, providerHealth, resourceAvailability, syncError, unavailableResourceReason, unavailableResources);
         }
 
         /// <summary>
@@ -403,6 +440,9 @@ namespace Finatic.Server.Model
             if (sessionSyncAccountStatus.ProviderHealthOption.IsSet && sessionSyncAccountStatus.ProviderHealth == null)
                 throw new ArgumentNullException(nameof(sessionSyncAccountStatus.ProviderHealth), "Property is required for class SessionSyncAccountStatus.");
 
+            if (sessionSyncAccountStatus.ResourceAvailabilityOption.IsSet && sessionSyncAccountStatus.ResourceAvailability == null)
+                throw new ArgumentNullException(nameof(sessionSyncAccountStatus.ResourceAvailability), "Property is required for class SessionSyncAccountStatus.");
+
             if (sessionSyncAccountStatus.UnavailableResourcesOption.IsSet && sessionSyncAccountStatus.UnavailableResources == null)
                 throw new ArgumentNullException(nameof(sessionSyncAccountStatus.UnavailableResources), "Property is required for class SessionSyncAccountStatus.");
 
@@ -436,6 +476,11 @@ namespace Finatic.Server.Model
             if (sessionSyncAccountStatus.ProviderHealthOption.IsSet)
                 writer.WriteString("providerHealth", sessionSyncAccountStatus.ProviderHealth);
 
+            if (sessionSyncAccountStatus.ResourceAvailabilityOption.IsSet)
+            {
+                writer.WritePropertyName("resourceAvailability");
+                JsonSerializer.Serialize(writer, sessionSyncAccountStatus.ResourceAvailability, jsonSerializerOptions);
+            }
             if (sessionSyncAccountStatus.SyncErrorOption.IsSet)
                 if (sessionSyncAccountStatus.SyncErrorOption.Value != null)
                     writer.WriteString("syncError", sessionSyncAccountStatus.SyncError);
