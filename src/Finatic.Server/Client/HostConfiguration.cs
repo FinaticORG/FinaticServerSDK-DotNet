@@ -178,6 +178,7 @@ namespace Finatic.Server.Client
             _jsonOptions.Converters.Add(new FDXV1AccountListEnvelopeJsonConverter());
             _jsonOptions.Converters.Add(new FDXV1BalanceJsonConverter());
             _jsonOptions.Converters.Add(new FDXV1BalanceListEnvelopeJsonConverter());
+            _jsonOptions.Converters.Add(new FDXV1ResourceAvailabilityJsonConverter());
             _jsonOptions.Converters.Add(new FDXV1TransactionJsonConverter());
             _jsonOptions.Converters.Add(new FDXV1TransactionListEnvelopeJsonConverter());
             _jsonOptions.Converters.Add(new FDXWebhookEventDefinitionJsonConverter());

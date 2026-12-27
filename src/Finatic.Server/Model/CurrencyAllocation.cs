@@ -46,10 +46,10 @@ namespace Finatic.Server.Model
         /// <param name="cash">cash</param>
         /// <param name="currency">currency</param>
         /// <param name="missingAccountIds">Ids of the missing accounts.</param>
-        /// <param name="missingAccounts">Accounts without a recent snapshot. (default to 0)</param>
+        /// <param name="missingAccounts">Accounts without a recent (or any) snapshot. (default to 0)</param>
         /// <param name="openPositions">Every open position (up to 500): valued ones first by absolute value, then the ones without a value.</param>
         /// <param name="openPositionsTotal">Open positions before the row cap. (default to 0)</param>
-        /// <param name="partial">True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only. (default to false)</param>
+        /// <param name="partial">True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only. (default to false)</param>
         /// <param name="totalValue">totalValue</param>
         /// <param name="unattributedValue">unattributedValue</param>
         [JsonConstructor]
@@ -176,9 +176,9 @@ namespace Finatic.Server.Model
         public Option<int?> MissingAccountsOption { get; private set; }
 
         /// <summary>
-        /// Accounts without a recent snapshot.
+        /// Accounts without a recent (or any) snapshot.
         /// </summary>
-        /// <value>Accounts without a recent snapshot.</value>
+        /// <value>Accounts without a recent (or any) snapshot.</value>
         [JsonPropertyName("missingAccounts")]
         public int? MissingAccounts { get { return this.MissingAccountsOption; } set { this.MissingAccountsOption = new(value); } }
 
@@ -218,9 +218,9 @@ namespace Finatic.Server.Model
         public Option<bool?> PartialOption { get; private set; }
 
         /// <summary>
-        /// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.
+        /// True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.
         /// </summary>
-        /// <value>True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.</value>
+        /// <value>True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.</value>
         [JsonPropertyName("partial")]
         public bool? Partial { get { return this.PartialOption; } set { this.PartialOption = new(value); } }
 

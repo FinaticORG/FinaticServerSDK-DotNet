@@ -230,6 +230,10 @@ namespace Finatic.Server.Client
                 return FDXSecurityIdTypeValueConverter.ToJsonValue(fDXSecurityIdType);
             if (obj is FDXTimeInForce fDXTimeInForce)
                 return FDXTimeInForceValueConverter.ToJsonValue(fDXTimeInForce);
+            if (obj is FDXV1ResourceAvailability.StatusEnum fDXV1ResourceAvailabilityStatusEnum)
+                return FDXV1ResourceAvailability.StatusEnumToJsonValue(fDXV1ResourceAvailabilityStatusEnum);
+            if (obj is FDXV1ResourceAvailability.ReasonEnum fDXV1ResourceAvailabilityReasonEnum)
+                return FDXV1ResourceAvailability.ReasonEnumToJsonValue(fDXV1ResourceAvailabilityReasonEnum);
             if (obj is FDXWebhookEventDefinition.EnvironmentsEnum fDXWebhookEventDefinitionEnvironmentsEnum)
                 return FDXWebhookEventDefinition.EnvironmentsEnumToJsonValue(fDXWebhookEventDefinitionEnvironmentsEnum);
             if (obj is FDXWebhookPayload.VarEnvironmentEnum fDXWebhookPayloadVarEnvironmentEnum)

@@ -38,19 +38,21 @@ namespace Finatic.Server.Model
         /// <param name="extendedHoursOrderTypes">extendedHoursOrderTypes</param>
         /// <param name="fractional">fractional</param>
         /// <param name="notional">notional</param>
+        /// <param name="orderClasses">orderClasses</param>
         /// <param name="overnight24h">overnight24h</param>
         /// <param name="shortSelling">shortSelling</param>
         /// <param name="timeInForce">timeInForce</param>
         /// <param name="tradingSessions">tradingSessions</param>
         /// <param name="unverifiedFeatures">Features Finatic accepts and sends that are not yet proven with the broker; each is null above.</param>
         [JsonConstructor]
-        public PublicOrderFeatures(List<string> brokerOffersNotWired, bool? extendedHours = default, List<string>? extendedHoursOrderTypes = default, bool? fractional = default, bool? notional = default, bool? overnight24h = default, bool? shortSelling = default, List<string>? timeInForce = default, List<string>? tradingSessions = default, Option<List<string>?> unverifiedFeatures = default)
+        public PublicOrderFeatures(List<string> brokerOffersNotWired, bool? extendedHours = default, List<string>? extendedHoursOrderTypes = default, bool? fractional = default, bool? notional = default, Option<List<string>?> orderClasses = default, bool? overnight24h = default, bool? shortSelling = default, List<string>? timeInForce = default, List<string>? tradingSessions = default, Option<List<string>?> unverifiedFeatures = default)
         {
             BrokerOffersNotWired = brokerOffersNotWired;
             ExtendedHours = extendedHours;
             ExtendedHoursOrderTypes = extendedHoursOrderTypes;
             Fractional = fractional;
             Notional = notional;
+            OrderClassesOption = orderClasses;
             Overnight24h = overnight24h;
             ShortSelling = shortSelling;
             TimeInForce = timeInForce;
@@ -93,6 +95,19 @@ namespace Finatic.Server.Model
         public bool? Notional { get; set; }
 
         /// <summary>
+        /// Used to track the state of OrderClasses
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<string>?> OrderClassesOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets OrderClasses
+        /// </summary>
+        [JsonPropertyName("orderClasses")]
+        public List<string>? OrderClasses { get { return this.OrderClassesOption; } set { this.OrderClassesOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets Overnight24h
         /// </summary>
         [JsonPropertyName("overnight24h")]
@@ -131,6 +146,12 @@ namespace Finatic.Server.Model
         public List<string>? UnverifiedFeatures { get { return this.UnverifiedFeaturesOption; } set { this.UnverifiedFeaturesOption = new(value); } }
 
         /// <summary>
+        /// Gets or Sets additional properties
+        /// </summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement> AdditionalProperties { get; } = new Dictionary<string, JsonElement>();
+
+        /// <summary>
         /// Returns the string presentation of the object
         /// </summary>
         /// <returns>String presentation of the object</returns>
@@ -143,11 +164,13 @@ namespace Finatic.Server.Model
             sb.Append("  ExtendedHoursOrderTypes: ").Append(ExtendedHoursOrderTypes).Append("\n");
             sb.Append("  Fractional: ").Append(Fractional).Append("\n");
             sb.Append("  Notional: ").Append(Notional).Append("\n");
+            sb.Append("  OrderClasses: ").Append(OrderClasses).Append("\n");
             sb.Append("  Overnight24h: ").Append(Overnight24h).Append("\n");
             sb.Append("  ShortSelling: ").Append(ShortSelling).Append("\n");
             sb.Append("  TimeInForce: ").Append(TimeInForce).Append("\n");
             sb.Append("  TradingSessions: ").Append(TradingSessions).Append("\n");
             sb.Append("  UnverifiedFeatures: ").Append(UnverifiedFeatures).Append("\n");
+            sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -190,6 +213,7 @@ namespace Finatic.Server.Model
             Option<List<string>?> extendedHoursOrderTypes = default;
             Option<bool?> fractional = default;
             Option<bool?> notional = default;
+            Option<List<string>?> orderClasses = default;
             Option<bool?> overnight24h = default;
             Option<bool?> shortSelling = default;
             Option<List<string>?> timeInForce = default;
@@ -225,6 +249,9 @@ namespace Finatic.Server.Model
                             break;
                         case "notional":
                             notional = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
+                            break;
+                        case "orderClasses":
+                            orderClasses = new Option<List<string>?>(JsonSerializer.Deserialize<List<string>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "overnight24h":
                             overnight24h = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -280,7 +307,7 @@ namespace Finatic.Server.Model
             if (unverifiedFeatures.IsSet && unverifiedFeatures.Value == null)
                 throw new ArgumentNullException(nameof(unverifiedFeatures), "Property is not nullable for class PublicOrderFeatures.");
 
-            return new PublicOrderFeatures(brokerOffersNotWired.Value!, extendedHours.Value!, extendedHoursOrderTypes.Value!, fractional.Value!, notional.Value!, overnight24h.Value!, shortSelling.Value!, timeInForce.Value!, tradingSessions.Value!, unverifiedFeatures);
+            return new PublicOrderFeatures(brokerOffersNotWired.Value!, extendedHours.Value!, extendedHoursOrderTypes.Value!, fractional.Value!, notional.Value!, orderClasses, overnight24h.Value!, shortSelling.Value!, timeInForce.Value!, tradingSessions.Value!, unverifiedFeatures);
         }
 
         /// <summary>
@@ -337,6 +364,14 @@ namespace Finatic.Server.Model
             else
                 writer.WriteNull("notional");
 
+            if (publicOrderFeatures.OrderClassesOption.IsSet)
+                if (publicOrderFeatures.OrderClassesOption.Value != null)
+                {
+                    writer.WritePropertyName("orderClasses");
+                    JsonSerializer.Serialize(writer, publicOrderFeatures.OrderClasses, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("orderClasses");
             if (publicOrderFeatures.Overnight24h != null)
                 writer.WriteBoolean("overnight24h", publicOrderFeatures.Overnight24h.Value);
             else
